@@ -79,14 +79,18 @@ export const EXCEPTIONS = [
   {
     name: /^lightningcss(-.+)?$/,
     license: 'MPL-2.0',
-    lockfiles: [...MOBILE_LOCKFILES, 'backend/worker/package-lock.json'],
+    lockfiles: [
+      ...MOBILE_LOCKFILES,
+      'apps/simplerituals/package-lock.json',
+      'backend/worker/package-lock.json',
+    ],
     reason:
-      'Build-time CSS compiler pulled in by @expo/metro-config in the Expo apps and by vitest\'s vite (dev only) in the worker; not shipped in any bundle or image, and unmodified, so MPL file-level obligations do not arise.',
+      'Build-time CSS compiler pulled in by @expo/metro-config in the Expo apps (including Simple Rituals) and by vitest\'s vite (dev only) in the worker; not shipped in any bundle or image, and unmodified, so MPL file-level obligations do not arise.',
   },
   {
     name: /^@sentry\/cli(-.+)?$/,
     license: 'FSL-1.1-MIT',
-    lockfiles: MOBILE_LOCKFILES,
+    lockfiles: [...MOBILE_LOCKFILES, 'apps/simplerituals/package-lock.json'],
     reason:
       'Build-time source-map upload tool for @sentry/react-native. Functional Source License only restricts building a competing product; each release becomes MIT after two years.',
   },
@@ -122,7 +126,7 @@ export const EXCEPTIONS = [
  * Elections for compound SPDX expressions (GOO-641).
  *
  * WHY THIS IS NOT AN `EXCEPTIONS` ENTRY. An exception is consulted only when a license falls
- * OUTSIDE the allowlist. All four expressions below are already accepted by
+ * OUTSIDE the allowlist. The expressions below are already accepted by
  * `isAllowedExpression` — an OR whose permissive side is allowed, or an AND whose sides all
  * are — so `checkLockfiles` never reaches for an exception, the entry would report as UNUSED,
  * and the repo test that asserts no stale exceptions would fail. The mechanisms are not

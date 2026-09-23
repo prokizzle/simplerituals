@@ -1,0 +1,131 @@
+import React, { useCallback, useEffect, useState } from 'react';
+import { AppState, View, StyleSheet } from 'react-native';
+import { useFonts } from 'expo-font';
+import * as SplashScreen from 'expo-splash-screen';
+import { StatusBar } from 'expo-status-bar';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { FeedScreen } from './src/components/FeedScreen';
+import { OnboardingView } from './src/components/OnboardingView';
+import { StartupErrorView } from './src/components/StartupErrorView';
+import { RevenueCatProvider } from './src/revenuecat/provider';
+import { refreshAfterRollover, useRitualStore } from './src/store/ritualStore';
+import { isOnboardingComplete } from './src/utils/onboardingStorage';
+import { ReminderSync } from './src/notifications/ReminderSync';
+import * as Sentry from '@sentry/react-native';
+import { reportHandledError } from './src/utils/reportHandledError';
+import { useOTAUpdates } from './src/hooks/useOTAUpdates';
+import { UpdateBanner } from './src/components/UpdateBanner';
+
+SplashScreen.preventAutoHideAsync().catch((e) => console.warn('preventAutoHideAsync failed', e));
+
+// Crash/error reporting self-disables when no DSN is configured (same pattern as
+// RevenueCat) — set EXPO_PUBLIC_SENTRY_DSN in a build to turn it on.
+const SENTRY_DSN = process.env.EXPO_PUBLIC_SENTRY_DSN;
+if (SENTRY_DSN) {
+  Sentry.init({
+    dsn: SENTRY_DSN,
+    // Keep performance tracing modest in prod; raise per environment if needed.
+    tracesSampleRate: 0.2,
+  });
+}
+
+function App() {
+  const [fontsLoaded, fontError] = useFonts({
+    'DMSerifDisplay-Regular': require('./assets/fonts/DMSerifDisplay-400.ttf'),
+    'DMSans-Regular': require('./assets/fonts/DMSans-400.ttf'),
+    'DMSans-Medium': require('./assets/fonts/DMSans-500.ttf'),
+    'DMSans-Bold': require('./assets/fonts/DMSans-700.ttf'),
+  });
+
+  const initialize = useRitualStore((s) => s.initialize);
+  const isLoading = useRitualStore((s) => s.isLoading);
+  const startupError = useRitualStore((s) => s.error);
+  // null = flag not yet read; avoids flashing onboarding to returning users.
+  const [showOnboarding, setShowOnboarding] = useState<boolean | null>(null);
+
+  // Fetches an OTA update in the background on launch and on each foreground.
+  // Nothing reloads on its own — the banner offers it. See ADR 025.
+  const { updateReady, reloadNow, dismiss } = useOTAUpdates();
+
+  useEffect(() => {
+    initialize();
+  }, [initialize]);
+
+  useEffect(() => {
+    isOnboardingComplete().then((done) => setShowOnboarding(!done));
+  }, []);
+
+  // A backgrounded app can be resumed on a later day with yesterday's per-day
+  // `done` overlay still in memory. Drop it on foreground, and reload today's
+  // completions so the fresh day starts from the server's record. A failed
+  // reload un-stamps the day so the next foreground tries again — see
+  // refreshAfterRollover.
+  useEffect(() => {
+    const subscription = AppState.addEventListener('change', (nextState) => {
+      if (nextState !== 'active') return;
+      void refreshAfterRollover();
+    });
+    return () => subscription.remove();
+  }, []);
+
+  // Reported from an effect rather than the render body: `fontError` stays set
+  // for the life of the mount, so reporting inline would fire on every render.
+  useEffect(() => {
+    if (fontError) reportHandledError('Font loading failed', fontError);
+  }, [fontError]);
+
+  const onLayout = useCallback(async () => {
+    if (fontsLoaded || fontError) {
+      await SplashScreen.hideAsync();
+    }
+  }, [fontsLoaded, fontError]);
+
+  if (!fontsLoaded && !fontError) {
+    return null;
+  }
+
+  return (
+    <RevenueCatProvider>
+      {/* Inside the provider so the launch sync can see entitlement. */}
+      <ReminderSync />
+      <SafeAreaProvider>
+        <View style={styles.root} onLayout={onLayout}>
+          <StatusBar style="dark" />
+          {/* Above the content, below the status bar. The editor is a pageSheet
+              Modal, so this is unreachable while someone is typing a ritual
+              name — the reload can't land mid-edit. */}
+          {updateReady && <UpdateBanner onReload={reloadNow} onDismiss={dismiss} />}
+          {startupError ? (
+            <StartupErrorView onRetry={() => { void initialize(); }} />
+          ) : showOnboarding === null || isLoading ? (
+            /* Onboarding waits on initialize() as well as the flag read. It sets
+               `uid` before its completion and ritual reads finish, and
+               finishSetup() skips initialize() once a uid exists — so rendering
+               onboarding inside that window let hasRestoredLibrary() call a
+               populated account empty, and let the in-flight load land on top of
+               the starter pack it had just written. `isLoading` starts true, so
+               this gate is closed from the first frame. */
+            <View style={styles.loading} />
+          ) : showOnboarding ? (
+            <OnboardingView onComplete={() => setShowOnboarding(false)} />
+          ) : (
+            <FeedScreen />
+          )}
+        </View>
+      </SafeAreaProvider>
+    </RevenueCatProvider>
+  );
+}
+
+// Sentry.wrap is a no-op until Sentry.init runs (i.e. when a DSN is set).
+export default Sentry.wrap(App);
+
+const styles = StyleSheet.create({
+  root: {
+    flex: 1,
+  },
+  loading: {
+    flex: 1,
+    backgroundColor: '#EFEAE2',
+  },
+});

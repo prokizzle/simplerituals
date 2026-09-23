@@ -1,0 +1,185 @@
+import React, { useState } from 'react';
+import { View, Text, ScrollView, TouchableOpacity, StyleSheet, Modal, Alert } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Colors } from '../design-tokens/colors';
+import { Typography } from '../design-tokens/typography';
+import { PACKS, FILTERS, Pack } from '../data/packs';
+import { CurrentSetCard } from './CurrentSetCard';
+import { PackRow } from './PackRow';
+import { TIMES } from '../data/rituals';
+import { useRitualStore } from '../store/ritualStore';
+import { useRevenueCat } from '../revenuecat/provider';
+import { PaywallView } from './PaywallView';
+import { PackPreviewSheet } from './PackPreviewSheet';
+
+export function PacksView() {
+  const { isPro } = useRevenueCat();
+  const insets = useSafeAreaInsets();
+  const store = useRitualStore();
+  const [paywallVisible, setPaywallVisible] = useState(false);
+  const [preview, setPreview] = useState<Pack | null>(null);
+  const [activeFilter, setActiveFilter] = useState('all');
+
+  const current = PACKS.find((p) => p.id === store.activePackId) || PACKS[0];
+  const others = PACKS.filter((p) => p.id !== current.id);
+  const featured = others[0];
+
+  let grid = others.slice(1);
+  if (activeFilter === 'morn') grid = grid.filter((p) => p.tone === 'morning');
+  if (activeFilter === 'focus') grid = grid.filter((p) => p.tone === 'afternoon');
+  if (activeFilter === 'wind') grid = grid.filter((p) => p.tone === 'evening');
+  if (activeFilter === 'plus') grid = grid.filter((p) => !p.free);
+
+  const handleSwitch = async (pack: Pack) => {
+    if (!pack.free && !isPro) {
+      setPreview(null);
+      setPaywallVisible(true);
+      return;
+    }
+    // A second tap while the first switch is still running resolves false
+    // because the store refuses concurrent switches — not because anything
+    // failed. Dropping it here keeps that from raising a false alarm.
+    if (store.isSwitching) return;
+    // switchToPack resolves false for a rejected or timed-out pack write, and
+    // dismissing the sheet before the promise settled made that outcome look
+    // exactly like success: the user watched the preview close and landed back
+    // on the set they already had, with nothing said. Wait for the answer, and
+    // close only on a switch that is known to have landed.
+    const applied = await store.switchToPack(pack);
+    if (!applied) {
+      Alert.alert(
+        'Could not switch sets',
+        'Your rituals were not changed. Check your connection and try again.',
+      );
+      return;
+    }
+    setPreview(null);
+  };
+
+  const SKY = TIMES[featured.tone];
+
+  return (
+    <View style={styles.root}>
+      <ScrollView contentContainerStyle={{ paddingTop: insets.top + 10, paddingBottom: 120 }} showsVerticalScrollIndicator={false}>
+        {/* Header */}
+        <View style={styles.header}>
+          <Text style={[Typography.sectionEyebrow, { color: 'rgba(30,30,30,0.5)' }]}>LIBRARY</Text>
+          <Text style={Typography.largeTitle}>Borrowed rituals<Text style={{ color: Colors.accent }}>.</Text></Text>
+          <Text style={[Typography.subheadline, { marginTop: 10, color: 'rgba(30,30,30,0.6)', fontStyle: 'italic', lineHeight: 22 }]}>
+            Each pack is a complete ritual set. Adopt one and it replaces your current rituals. Switch back any time from the Library.
+          </Text>
+        </View>
+
+        {/* Current set card */}
+        <CurrentSetCard pack={current} onPreview={() => setPreview(current)} accent={Colors.accent} />
+
+        {/* Editor's Pick hero */}
+        <View style={styles.featuredCard}>
+          <View style={[styles.featuredHero, { backgroundColor: `${SKY.skyTop}44` }]}>
+            <View style={[styles.featuredSky, { backgroundColor: SKY.skyMid }]} />
+            <View style={[styles.featuredSkyBot, { backgroundColor: SKY.skyBot || SKY.skyMid }]} />
+            <View style={[styles.featuredSun, { backgroundColor: SKY.sun }]} />
+            <View style={styles.featuredEyebrow}>
+              <Text style={styles.featuredEyebrowText}>Editor's pick · June</Text>
+            </View>
+          </View>
+          <View style={styles.featuredBody}>
+            <Text style={[Typography.largeTitle, { fontSize: 26, color: '#1a1a1a' }]}>{featured.name}<Text style={{ color: Colors.accent }}>.</Text></Text>
+            <Text style={[Typography.subheadline, { marginTop: 6, color: 'rgba(30,30,30,0.6)', fontStyle: 'italic' }]}>{featured.sub}</Text>
+            {!featured.free && (
+              <View style={styles.plusBadge}>
+                <Text style={styles.plusBadgeText}>Rituals+</Text>
+              </View>
+            )}
+            <View style={styles.featuredActions}>
+              <TouchableOpacity style={styles.switchBtn} onPress={() => void handleSwitch(featured)} activeOpacity={0.85}>
+                <Text style={styles.switchBtnText}>Switch to this set</Text>
+              </TouchableOpacity>
+              <TouchableOpacity style={styles.previewBtn} onPress={() => setPreview(featured)} activeOpacity={0.85}>
+                <Text style={styles.previewBtnText}>Preview</Text>
+              </TouchableOpacity>
+            </View>
+            <Text style={styles.switchNote}>
+              Replaces {current.name} · kept so you can switch back
+            </Text>
+          </View>
+        </View>
+
+        {/* Filter chips */}
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.filterRail}>
+          {FILTERS.map((f) => (
+            <TouchableOpacity
+              key={f.id}
+              style={[styles.filterChip, activeFilter === f.id && styles.filterChipActive]}
+              onPress={() => setActiveFilter(f.id)}
+              activeOpacity={0.8}
+            >
+              <Text style={[styles.filterChipText, activeFilter === f.id && styles.filterChipTextActive]}>{f.label}</Text>
+            </TouchableOpacity>
+          ))}
+        </ScrollView>
+
+        {/* Switch to another set — featured-list rows */}
+        {grid.length > 0 && (
+          <View style={styles.sectionHeader}>
+            <Text style={[Typography.sectionEyebrow, { color: 'rgba(30,30,30,0.5)' }]}>SWITCH TO ANOTHER SET</Text>
+          </View>
+        )}
+        {grid.map((pack) => (
+          <PackRow key={pack.id} pack={pack} onPreview={() => setPreview(pack)} accent={Colors.accent} />
+        ))}
+
+        <View style={{ height: 40 }} />
+      </ScrollView>
+
+      <PackPreviewSheet
+        pack={preview}
+        currentId={store.activePackId}
+        accent={Colors.accent}
+        onClose={() => setPreview(null)}
+        onSwitch={(pack) => void handleSwitch(pack)}
+      />
+
+      <Modal visible={paywallVisible} animationType="slide" presentationStyle="fullScreen" onRequestClose={() => setPaywallVisible(false)}>
+        <PaywallView onDismiss={() => setPaywallVisible(false)} />
+      </Modal>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  root: { flex: 1, backgroundColor: Colors.cream },
+  header: { paddingHorizontal: 24, paddingBottom: 14 },
+
+  // Editor's Pick
+  featuredCard: {
+    marginHorizontal: 18, marginBottom: 14, borderRadius: 22, overflow: 'hidden',
+    backgroundColor: '#fff', borderWidth: 0.5, borderColor: Colors.hairline,
+  },
+  featuredHero: { height: 130, position: 'relative', overflow: 'hidden' },
+  featuredSky: { position: 'absolute', top: 0, left: 0, right: 0, bottom: '40%' },
+  featuredSkyBot: { position: 'absolute', left: 0, right: 0, bottom: 0, height: '50%' },
+  featuredSun: { position: 'absolute', top: '40%', left: '15%', width: 36, height: 36, borderRadius: 18, opacity: 0.7 },
+  featuredEyebrow: { position: 'absolute', top: 14, left: 14, paddingHorizontal: 10, paddingVertical: 5, borderRadius: 999, backgroundColor: 'rgba(255,255,255,0.6)' },
+  featuredEyebrowText: { fontFamily: 'DM Sans', fontSize: 9, fontWeight: '700', letterSpacing: 2, textTransform: 'uppercase', color: 'rgba(30,30,30,0.55)' },
+  featuredBody: { padding: 18 },
+  plusBadge: { alignSelf: 'flex-start', marginTop: 8, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 6, backgroundColor: Colors.accent + '22' },
+  plusBadgeText: { fontFamily: 'DM Sans', fontSize: 9, fontWeight: '700', letterSpacing: 1.5, textTransform: 'uppercase', color: Colors.accent },
+  featuredActions: { flexDirection: 'row', gap: 10, marginTop: 14 },
+  switchBtn: { flex: 1, height: 44, borderRadius: 999, backgroundColor: Colors.accent, alignItems: 'center', justifyContent: 'center' },
+  switchBtnText: { fontFamily: 'DM Sans', fontSize: 13.5, fontWeight: '700', color: '#fff', letterSpacing: 0.3 },
+  previewBtn: { height: 44, paddingHorizontal: 16, borderRadius: 999, borderWidth: 1.5, borderColor: Colors.accent + '33', alignItems: 'center', justifyContent: 'center' },
+  previewBtnText: { fontFamily: 'DM Sans', fontSize: 13.5, fontWeight: '600', color: Colors.accent, letterSpacing: 0.3 },
+  switchNote: { marginTop: 12, fontSize: 11.5, fontStyle: 'italic', color: 'rgba(30,30,30,0.5)', textAlign: 'center' },
+
+  // Filters
+  filterRail: { paddingHorizontal: 18, paddingBottom: 10, gap: 8 },
+  filterChip: { paddingHorizontal: 14, paddingVertical: 7, borderRadius: 999, backgroundColor: 'rgba(255,255,255,0.6)', borderWidth: 0.5, borderColor: 'rgba(30,30,30,0.08)' },
+  filterChipActive: { backgroundColor: '#1a1a1a', borderColor: '#1a1a1a' },
+  filterChipText: { fontFamily: 'DM Sans', fontSize: 12, fontWeight: '600', color: 'rgba(30,30,30,0.7)' },
+  filterChipTextActive: { color: '#fff' },
+
+  // Section
+  sectionHeader: { paddingHorizontal: 22, paddingBottom: 10 },
+
+});

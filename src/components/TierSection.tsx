@@ -1,0 +1,87 @@
+import React from 'react';
+import { View, Text, StyleSheet } from 'react-native';
+import { Colors } from '../design-tokens/colors';
+import { Typography } from '../design-tokens/typography';
+import { RitualRow } from './RitualRow';
+import { Ritual, Tier, TIERS } from '../data/rituals';
+
+interface TierSectionProps {
+  tier: Tier;
+  items: Ritual[];
+  accent?: string;
+  onToggle: (id: string) => void;
+  onOpenDetail: (ritual: Ritual) => void;
+}
+
+export function TierSection({
+  tier,
+  items,
+  accent = Colors.accent,
+  onToggle,
+  onOpenDetail,
+}: TierSectionProps) {
+  const cfg = TIERS[tier];
+  const done = items.filter((r) => r.done).length;
+
+  return (
+    <View style={styles.section}>
+      <View style={[styles.header, { borderBottomColor: accent + '22' }]}>
+        <View>
+          <View style={styles.tierLabel}>
+            <Text style={[styles.tierMark, { color: accent }]}>{cfg.mark}</Text>
+            <Text style={[Typography.captionBold, { color: accent, letterSpacing: 2.2 }]}>
+              {cfg.label.toUpperCase()}
+            </Text>
+          </View>
+          <Text style={[Typography.caption, { marginTop: 3, fontStyle: 'italic', color: 'rgba(30,30,30,0.45)' }]}>
+            {cfg.sub}
+          </Text>
+        </View>
+        <View style={styles.countRow}>
+          <Text style={[Typography.title2, { color: accent }]}>{done}</Text>
+          <Text style={[Typography.denominator, { color: accent + '59' }]}>/{items.length}</Text>
+        </View>
+      </View>
+      {items.map((ritual, i) => (
+        <RitualRow
+          key={ritual.id}
+          ritual={ritual}
+          accent={accent}
+          isLast={i === items.length - 1}
+          onToggle={() => onToggle(ritual.id)}
+          onOpenDetail={() => onOpenDetail(ritual)}
+        />
+      ))}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  section: {
+    marginBottom: 22,
+  },
+  header: {
+    flexDirection: 'row',
+    alignItems: 'flex-end',
+    justifyContent: 'space-between',
+    paddingHorizontal: 4,
+    paddingBottom: 10,
+    borderBottomWidth: 1,
+    marginBottom: 4,
+  },
+  tierLabel: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  tierMark: {
+    fontFamily: Typography.title3Serif.fontFamily,
+    fontSize: 18,
+    lineHeight: 22,
+  },
+  countRow: {
+    flexDirection: 'row',
+    alignItems: 'baseline',
+    gap: 0,
+  },
+});

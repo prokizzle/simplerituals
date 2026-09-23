@@ -1,0 +1,43 @@
+import { useSupabaseBackend } from './flags';
+import {
+  writeCompletionFirebase,
+  writeRitualFirebase,
+  writeRitualOrderFirebase,
+  deleteRitualFirebase,
+} from '../firebase/writes';
+import {
+  writeCompletionSupabase,
+  writeRitualSupabase,
+  writeRitualOrderSupabase,
+  deleteRitualSupabase,
+} from '../supabase/writes';
+import type { Ritual, TimeOfDay } from '../data/rituals';
+
+// Write facade. Selects the Firebase (default) or Supabase implementation per
+// flag. With the flag off the store's write path is byte-identical to today.
+export const writeCompletion = (
+  uid: string,
+  dateId: string,
+  timeOfDay: TimeOfDay,
+  completedIds: string[],
+) =>
+  useSupabaseBackend
+    ? writeCompletionSupabase(uid, dateId, timeOfDay, completedIds)
+    : writeCompletionFirebase(uid, dateId, timeOfDay, completedIds);
+
+export const writeRitual = (ritual: Ritual, timeOfDay: TimeOfDay, position: number, uid: string) =>
+  useSupabaseBackend
+    ? writeRitualSupabase(ritual, timeOfDay, position, uid)
+    : writeRitualFirebase(ritual, timeOfDay, position, uid);
+
+export const deleteRitual = (uid: string, id: string) =>
+  useSupabaseBackend ? deleteRitualSupabase(uid, id) : deleteRitualFirebase(uid, id);
+
+// Both sides write the whole order in one operation (a Firestore batch, a
+// single bulk upsert). Fanning the Supabase side out into one upsert per ritual
+// broke that: one failure left the remote partially reordered while the store
+// reported failure and rolled the local order back.
+export const writeRitualOrder = (rituals: Ritual[], timeOfDay: TimeOfDay, uid: string) =>
+  useSupabaseBackend
+    ? writeRitualOrderSupabase(rituals, timeOfDay, uid)
+    : writeRitualOrderFirebase(rituals, timeOfDay, uid);

@@ -1,0 +1,201 @@
+# Firestore Rules Audit — UID Scoping (SIM-209)
+
+**Date:** 2026-09-21
+**Scope:** Confirm that every Firestore document SimpleRituals writes is readable and
+writable only by its owning uid, in the shared `goodparts-prod` project.
+
+## Deployed artifact
+
+| Field | Value |
+|---|---|
+| Project | `goodparts-prod` |
+| Database | `(default)` |
+| Release | `projects/goodparts-prod/releases/cloud.firestore` |
+| Ruleset | `projects/goodparts-prod/rulesets/9170d047-12da-4d4d-933b-890dd1560e3d` |
+| Ruleset createTime | `2026-06-21T08:03:30.293887Z` |
+| Release updateTime | `2026-06-21T08:03:32.985277Z` |
+| Source of truth | `feeling-mindful-backend/firestore.rules` |
+| Deployed sha256 | `3602c673c242a61729a619d00b918bd189dd4c7b0a8f9efd9e8e44cf1dc80456` |
+| Repo sha256 | `3602c673c242a61729a619d00b918bd189dd4c7b0a8f9efd9e8e44cf1dc80456` |
+| Diff verdict | **IN SYNC** — deployed rules are byte-identical to the repo source |
+
+Fetched via the Firebase Rules REST API (`firebaserules.googleapis.com`) using
+`gcloud auth print-access-token` with `x-goog-user-project: goodparts-prod`.
+
+<details>
+<summary>Deployed rules (86 lines, verbatim)</summary>
+
+```
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isOwner(userId) {
+      return request.auth != null && request.auth.uid == userId;
+    }
+
+    // Profile fields that are server-managed (Admin SDK only). Clients must never
+    // set or change these — they gate billing (subscriptionStatus / trialEntriesUsed)
+    // and notification scheduling.
+    function serverOnlyProfileFields() {
+      return ['subscriptionStatus', 'trialEntriesUsed', 'subscriptionUpdatedAt',
+              'subscriptionExpiresAt', 'lastForecastNotified'];
+    }
+
+    // User-scoped data: only the authenticated user can read/write their own data.
+    // insights, profile, rateLimits, rcWebhookEvents have restricted rules below.
+    match /users/{userId}/{subcollection}/{docId} {
+      allow read, write: if isOwner(userId)
+                         && !(subcollection in ['insights', 'profile', 'rateLimits', 'rcWebhookEvents']);
+    }
+
+    // Also allow reads/writes on deeper nested paths (e.g., entries/{id}/parts/{id})
+    match /users/{userId}/{sub1}/{doc1}/{sub2}/{doc2} {
+      allow read, write: if isOwner(userId);
+    }
+
+    // Profile: the client may read and edit its own profile, but cannot touch the
+    // server-managed billing/scheduling fields (those are written only via Admin SDK,
+    // e.g. the RevenueCat webhook). This is the paywall + cost-cap integrity gate.
+    match /users/{userId}/profile/{profileDoc} {
+      allow read: if isOwner(userId);
+      allow create: if isOwner(userId)
+                    && !request.resource.data.keys().hasAny(serverOnlyProfileFields());
+      allow update: if isOwner(userId)
+                    && !request.resource.data.diff(resource.data).affectedKeys().hasAny(serverOnlyProfileFields());
+    }
+
+    // Rate limits + webhook dedupe: server-managed only (Admin SDK bypasses rules).
+    // Client-writable rate limits would let a user reset their own quota.
+    match /users/{userId}/rateLimits/{docId} {
+      allow read, write: if false;
+    }
+    match /users/{userId}/rcWebhookEvents/{docId} {
+      allow read, write: if false;
+    }
+
+    match /users/{userId} {
+      // User root document
+      allow read, write: if isOwner(userId);
+
+      // Server-generated insights — users can read and only mark as read
+      match /insights/{insightId} {
+        allow read: if isOwner(userId);
+        allow update: if isOwner(userId)
+                      && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['isRead'])
+                      && request.resource.data.isRead is bool;
+      }
+    }
+
+    // Content collections: any authenticated user can read (shared app content)
+    match /meditations/{document=**} {
+      allow read: if request.auth != null;
+    }
+    match /courses/{document=**} {
+      allow read: if request.auth != null;
+    }
+    match /chunks/{document=**} {
+      allow read: if request.auth != null;
+    }
+    match /chunkSubtypes/{document=**} {
+      allow read: if request.auth != null;
+    }
+    match /systemPrompts/{document=**} {
+      allow read: if request.auth != null;
+    }
+
+    // partsKnowledgeBase: server-only (Cloud Functions) — no client read/write.
+    // Contains corpus entries and user-learned entries with embeddings.
+    // Queried by Cloud Functions via Admin SDK (bypasses rules).
+    match /partsKnowledgeBase/{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
+```
+
+</details>
+
+## Collection inventory & scoping matrix
+
+Every path the app touches was enumerated from source. There is no `collectionGroup`
+query anywhere in `src/` (verified by grep).
+
+| Collection | Written by (file:line) | Read by (file:line) | Governing rule | Verdict |
+|---|---|---|---|---|
+| `users/{uid}/rituals/{ritualId}` | `src/firebase/writes.ts:34`, `writes.ts:39` (delete), `writes.ts:51` (batch order), `src/store/packOperations.ts:31`, `packOperations.ts:43` (delete) | `src/store/ritualLoadOperations.ts:14` | block 1, lines 19–22 (`rituals` not in exclusion list) | **owner-only** ✅ |
+| `users/{uid}/completions/{dateId}_{timeOfDay}` | `src/firebase/writes.ts:21` (set-or-delete), `src/firebase/accountMigration.ts:164` | `src/store/completionOperations.ts:20` | block 1, lines 19–22 (`completions` not in exclusion list) | **owner-only** ✅ |
+| `users/{uid}/profile/data` | `src/store/packOperations.ts:37` (`setDoc(..., {merge:true})`), `src/firebase/accountMigration.ts:171` | `src/store/ritualLoadOperations.ts:33` | block 3, lines 32–38 (profile carve-out) | **owner-only** ✅ |
+
+Account deletion (`src/firebase/dataReset.ts:5,10-11`) deletes the three subcollections
+above; it introduces no fourth path. The migration journal is device-local
+(`AsyncStorage`, `src/firebase/accountMigration.ts:25,98-100`), never Firestore.
+
+The only permissive rules are authenticated **reads** on `meditations`, `courses`,
+`chunks`, `chunkSubtypes`, `systemPrompts` (shared content). SimpleRituals writes none
+of these. **No rule contains `allow read, write: if true` on any `users/*` path.**
+
+## Findings
+
+### F1 — UID scoping holds (core claim verified)
+`rituals` and `completions` are not in the block-1 exclusion list, so they fall through
+to `isOwner(userId)`; `profile` is owner-scoped by its own block with the server-managed
+fields protected. No collection this app writes is reachable by another uid or by an
+unauthenticated client.
+
+### F2 — The guarantee is not enforced by a test (coverage gap)
+`feeling-mindful-backend/functions/src/__tests__/firestore-rules.test.ts` (run by
+`npm run test:rules` in that repo's CI) covers `profile`, `rateLimits`, `insights`,
+`entries/{id}/parts|persons`, shared content, `partsKnowledgeBase` and `collectionGroup`
+— but **never** `rituals` or `completions`. The one "user-scoped documents" case uses
+`users/alice/profile/data`, which is governed by the profile block, not block 1. So
+block 1's *allow* path is effectively untested for the two collections this app depends
+on. A future edit to the exclusion list or to block 1 could silently break SIM.
+
+### F3 — The rules suite has never run in CI (verification gap, confirmed)
+The rules suite is `describe.skip` unless `FIRESTORE_EMULATOR_HOST` is set
+(`firestore-rules.test.ts:16`). No file or workflow step in the backend repo sets that
+variable, and CI invokes `npm run test:rules` directly with no `firebase emulators:exec`
+wrapper — so the self-hosted runner never has an emulator to point at.
+
+Confirmed from the CI log of `main` run
+[`30789475476`](https://github.com/feeling-mindful/feeling-mindful-backend/actions/runs/30789475476)
+(2026-08-03), which shows both the `npm test` step and the dedicated step skipping the
+file:
+
+```
+src/__tests__/firestore-rules.test.ts (9 tests | 9 skipped)
+...
+##[group]Run npm run test:rules
+> goodparts-functions@1.0.0 test:rules
+ Test Files  1 skipped (1)
+      Tests  9 skipped (9)
+...
+Tests  1330 passed | 9 skipped (1339)
+```
+
+Reproduced locally too (`env -u FIRESTORE_EMULATOR_HOST npm run test:rules` → `9 skipped
+(9)`, exit 0). The "Run Firestore rules tests" step has therefore been green while
+testing nothing. Fix in SIM-209 Task 4: wrap the step in
+`firebase emulators:exec --only firestore`, which starts the emulator, sets
+`FIRESTORE_EMULATOR_HOST`, and runs the suite for real (verified locally: 10 tests run
+and pass).
+
+### F4 — Cross-app isolation rests on uids alone (architectural risk)
+Rules are uid-scoped with no app/tenant namespace. SimpleRituals and the sibling IFS app
+share the `users/{uid}` tree in `goodparts-prod`. In one Firebase project the same
+Apple/Google identity resolves to the **same** Firebase uid, so a person linked in both
+apps would have a single uid whose `rituals`/`completions`/`profile` are reachable by the
+other app's client. Additionally, `match /users/{userId}/{sub1}/{doc1}/{sub2}/{doc2}`
+(lines 25–27) grants owner read/write on **any** two-deep path with no exclusion list, so
+the `profile`/`rateLimits` server-field lock can be bypassed by nesting. Both are
+architectural and are tracked by the sibling team's **FMA-71** (Firebase backend
+multi-app scoping, ADR-0004) and **FMA-72** (Firestore: named databases for new apps).
+This audit records and links the risk; it does not re-architect the shared project here.
+
+## Linked issues
+
+- SIM-209 — this audit's parent issue
+- FMA-71 — Firebase backend multi-app scoping (ADR-0004)
+- FMA-72 — Firestore: named databases for new apps
+- Decision: `context/decisions/027-firestore-rules-custody-and-testing.md`

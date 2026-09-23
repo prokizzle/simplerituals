@@ -1,0 +1,154 @@
+import React, { useState } from 'react';
+import { View, Text, ScrollView, TouchableOpacity, StyleSheet, Modal } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Colors } from '../design-tokens/colors';
+import { Typography } from '../design-tokens/typography';
+import { SectionGroup } from './settings/SectionGroup';
+import { Row } from './settings/Row';
+import { SettingsHeader } from './settings/SettingsHeader';
+import { SettingsDaysRow } from './settings/SettingsDaysRow';
+import { PremiumCard } from './settings/PremiumCard';
+import { useRevenueCat } from '../revenuecat/provider';
+import { isRevenueCatConfigured } from '../revenuecat/config';
+import { auth } from '../firebase/config';
+import { PaywallView } from './PaywallView';
+import { SignInSheet } from './SignInSheet';
+import { GoogleReauthenticationSheet } from './GoogleReauthenticationSheet';
+import { useNudgesToggle } from '../notifications/useNudgesToggle';
+import { useSettingsActions } from './settings/useSettingsActions';
+import { useDeleteData } from './settings/useDeleteData';
+import { APP_VERSION } from '../config/links';
+
+interface SettingsViewProps {
+  // Provided in single-page mode (no tab bar) to return to Today.
+  onBack?: () => void;
+}
+
+export function SettingsView({ onBack }: SettingsViewProps) {
+  const insets = useSafeAreaInsets();
+  const { isPro } = useRevenueCat();
+  // Only offer "Create an account" to anonymous users; a linked user tapping it
+  // would hit a confusing link-failure.
+  const isAnonymous = auth?.currentUser?.isAnonymous !== false;
+  const [paywallVisible, setPaywallVisible] = useState(false);
+  const [signInVisible, setSignInVisible] = useState(false);
+  const { nudges, toggleNudges } = useNudgesToggle();
+  const actions = useSettingsActions();
+  const del = useDeleteData();
+
+  return (
+    <View style={styles.root}>
+      <ScrollView contentContainerStyle={{ paddingTop: insets.top + 10, paddingBottom: onBack ? 48 : 120 }} showsVerticalScrollIndicator={false}>
+        <SettingsHeader onBack={onBack} />
+
+        <View style={styles.profileCard}>
+          <View style={styles.profileAvatar}>
+            <Text style={styles.profileInitial}>S</Text>
+          </View>
+          <View style={{ flex: 1 }}>
+            <Text style={Typography.title2}>Simple Rituals</Text>
+            <Text style={[Typography.caption, { color: 'rgba(30,30,30,0.55)', marginTop: 3, fontStyle: 'italic' }]}>
+              Small things, done daily.
+            </Text>
+          </View>
+        </View>
+
+        {isAnonymous && (
+          <TouchableOpacity
+            style={styles.accountCard}
+            onPress={() => setSignInVisible(true)}
+            activeOpacity={0.85}
+            accessibilityRole="button"
+            accessibilityLabel="Create an account or sign in"
+          >
+            <View style={{ flex: 1 }}>
+              <Text style={Typography.title2}>Create an account</Text>
+              <Text style={[Typography.caption, { color: 'rgba(30,30,30,0.55)', marginTop: 3 }]}>
+                Save your rituals across reinstalls and devices.
+              </Text>
+            </View>
+            <Text style={styles.accountChevron}>›</Text>
+          </TouchableOpacity>
+        )}
+
+        {!isPro && isRevenueCatConfigured && (
+          <PremiumCard onUnlock={() => setPaywallVisible(true)} />
+        )}
+
+        <SectionGroup header="Reminders">
+          <Row icon="bell" title="Gentle nudges" toggle={nudges} onToggle={toggleNudges} isLast />
+        </SectionGroup>
+
+        {/* Single-page mode only (onBack is set iff no tab bar): the calendar
+            lives here because the Today header shows the settings gear instead.
+            In tab mode the calendar returns to the Today header, so omit it. */}
+        {onBack && <SettingsDaysRow />}
+
+        {isRevenueCatConfigured && (
+          <SectionGroup header="Purchases">
+            <Row icon="rotate-ccw" title="Restore lifetime purchase" onPress={actions.restore} isLast />
+          </SectionGroup>
+        )}
+
+        <SectionGroup header="About">
+          <Row icon="lock" title="Privacy policy" onPress={actions.openPrivacy} />
+          <Row icon="file-text" title="Terms of use" onPress={actions.openTerms} />
+          <Row icon="mail" title="Contact support" onPress={actions.contactSupport} />
+          <Row icon="star" title="Rate Simple Rituals" onPress={actions.rate} isLast />
+        </SectionGroup>
+
+        <SectionGroup header="Account">
+          <Row
+            icon="trash-2" title={del.busy ? 'Deleting account…' : 'Delete account'}
+            onPress={del.busy ? undefined : del.confirmDelete} isLast
+          />
+        </SectionGroup>
+
+        <View style={{ alignItems: 'center', paddingVertical: 24 }}>
+          <Text style={[Typography.title2, { color: 'rgba(30,30,30,0.45)', fontStyle: 'italic', textAlign: 'center', fontSize: 16 }]}>
+            "Small things, done daily."
+          </Text>
+          {/* Version only. The SDK half was a hardcoded "Expo SDK 57" with no
+              source of truth, so the first SDK bump would have made it silently
+              wrong — and which toolchain built the app is not something a person
+              reading Settings has any use for. */}
+          <Text style={[Typography.caption, { color: 'rgba(30,30,30,0.35)', marginTop: 14 }]}>{`Simple Rituals v${APP_VERSION}`}</Text>
+        </View>
+      </ScrollView>
+      <Modal visible={paywallVisible} animationType="slide" presentationStyle="fullScreen" onRequestClose={() => setPaywallVisible(false)}>
+        <PaywallView
+          headline="Unlock your full day"
+          subcopy="Morning is always free. Open the afternoon and evening windows with a one-time purchase."
+          features={['Afternoon window, unlocked', 'Evening window, unlocked', 'Pay once, yours to keep']}
+          onDismiss={() => setPaywallVisible(false)}
+        />
+      </Modal>
+      <SignInSheet visible={signInVisible} onClose={() => setSignInVisible(false)} />
+      {del.googleReauthVisible && (
+        <GoogleReauthenticationSheet
+          onToken={del.continueWithGoogle} onCancel={del.cancelGoogle} onError={del.handleGoogleError}
+        />
+      )}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  root: { flex: 1, backgroundColor: Colors.cream },
+  profileCard: {
+    marginHorizontal: 18, marginBottom: 18, padding: 18, borderRadius: 22,
+    backgroundColor: '#fff', flexDirection: 'row', alignItems: 'center', gap: 14,
+    borderWidth: 0.5, borderColor: Colors.hairline, shadowColor: 'rgba(30,30,30,0.04)', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 1, shadowRadius: 12,
+  },
+  profileAvatar: {
+    width: 52, height: 52, borderRadius: 26, backgroundColor: `#1f3320`, alignItems: 'center', justifyContent: 'center',
+    shadowColor: Colors.accent, shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.2, shadowRadius: 8,
+  },
+  profileInitial: { fontFamily: Typography.count.fontFamily, fontSize: 22, color: '#fff' },
+  accountCard: {
+    marginHorizontal: 18, marginBottom: 18, padding: 18, borderRadius: 22,
+    backgroundColor: '#fff', flexDirection: 'row', alignItems: 'center', gap: 14,
+    borderWidth: 0.5, borderColor: Colors.hairline,
+  },
+  accountChevron: { fontSize: 22, color: 'rgba(30,30,30,0.3)', fontFamily: Typography.count.fontFamily },
+});

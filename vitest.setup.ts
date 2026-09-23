@@ -1,0 +1,43 @@
+import '@testing-library/jest-dom/vitest';
+import { cleanup } from '@testing-library/react';
+import { afterEach, vi } from 'vitest';
+
+// @sentry/react-native pulls in native modules that do not resolve under jsdom,
+// and any file reporting an error transitively imports it. Stub it once here
+// rather than in every suite that happens to touch a catch path.
+vi.mock('@sentry/react-native', () => ({
+  init: vi.fn(),
+  wrap: (component: unknown) => component,
+  captureException: vi.fn(),
+}));
+
+// @expo/vector-icons resolves `createIconSet` without a file extension, which only
+// Metro can follow — under Node ESM it throws at import time and takes the whole
+// suite file down with it.
+//
+// The stub renders a hidden marker rather than null so both things stay testable:
+// `[data-icon="lock"]` lets a test assert an icon IS shown (TopBar's premium locks),
+// while `aria-hidden` keeps it out of computed accessible names, which is what the
+// Row tests assert. Returning null would have silently deleted the lock coverage.
+// expo-updates is a native module; under jsdom it has no implementation. Stubbed
+// as spies rather than no-ops so a test can assert reloadAsync is NEVER called —
+// that is the whole OTA policy (see src/updates/otaUpdates.ts).
+vi.mock('expo-updates', () => ({
+  isEnabled: true,
+  checkForUpdateAsync: vi.fn(),
+  fetchUpdateAsync: vi.fn(),
+  reloadAsync: vi.fn(),
+}));
+
+vi.mock('@expo/vector-icons', async () => {
+  const React = await import('react');
+  return {
+    Feather: ({ name }: { name: string }) =>
+      React.createElement('span', { 'data-icon': name, 'aria-hidden': true }),
+  };
+});
+
+// Unmount React trees between tests so the jsdom document stays clean.
+afterEach(() => {
+  cleanup();
+});

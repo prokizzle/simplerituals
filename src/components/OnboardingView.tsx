@@ -1,0 +1,247 @@
+import React, { useState } from 'react';
+import { View, Text, TouchableOpacity, StyleSheet, Alert } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { ensureNotificationPermission, rescheduleWindowReminders } from '../notifications/scheduler';
+import { setNotificationsEnabled, setEnabledWindows as persistEnabledWindows, windowSetToRecord } from '../notifications/prefs';
+import { Colors } from '../design-tokens/colors';
+import { Typography } from '../design-tokens/typography';
+import { TimeOfDay } from '../data/rituals';
+import { PACKS } from '../data/packs';
+import { useRitualStore } from '../store/ritualStore';
+import { markOnboardingComplete } from '../utils/onboardingStorage';
+import { useRevenueCat } from '../revenuecat/provider';
+import { isRevenueCatConfigured } from '../revenuecat/config';
+import { getAvailableOnboardingPacks, isWindowUnlocked } from '../config/windowAccess';
+import { isPacksEnabled } from '../config/featureFlags';
+import { WelcomeScreen } from './onboarding/WelcomeScreen';
+import { PackScreen } from './onboarding/PackScreen';
+import { NotifyScreen } from './onboarding/NotifyScreen';
+import { DoneScreen } from './onboarding/DoneScreen';
+import { SignInSheet } from './SignInSheet';
+import { AddRitualSheet, RitualEditorValue } from './AddRitualSheet';
+import { OnboardingFooter } from './onboarding/OnboardingFooter';
+import { useSubmitGuard } from './onboarding/useSubmitGuard';
+import { buildOnboardingPreview } from './onboarding/onboardingPreview';
+
+const TOTAL_STEPS = 4;
+const WINDOWS: TimeOfDay[] = ['morning', 'afternoon', 'evening'];
+
+/** True when the store already holds rituals — i.e. a returning user's library. */
+const hasRestoredLibrary = (): boolean => {
+  const { rituals } = useRitualStore.getState();
+  return WINDOWS.some((window) => rituals[window].length > 0);
+};
+
+interface OnboardingViewProps {
+  onComplete: () => void;
+}
+
+export function OnboardingView({ onComplete }: OnboardingViewProps) {
+  const [step, setStep] = useState(0);
+  const insets = useSafeAreaInsets();
+  const { isPro } = useRevenueCat();
+
+  const [selectedPackId, setSelectedPackId] = useState('');
+  const [signInVisible, setSignInVisible] = useState(false);
+  const [customEditorOpen, setCustomEditorOpen] = useState(false);
+  const [customRitual, setCustomRitual] = useState<RitualEditorValue | null>(null);
+  // Completion writes a ritual with a freshly generated id and can switch packs, so a
+  // second run duplicates rituals rather than being a no-op — and both terminal buttons
+  // stay live across the notification prompt, which is seconds long.
+  const submit = useSubmitGuard();
+
+  const handleNext = () => {
+    if (step < TOTAL_STEPS - 1) setStep(step + 1);
+  };
+  const handleBack = () => setStep((current) => Math.max(0, current - 1));
+
+  const handleSkip = async () => {
+    if (!submit.begin()) return;
+    await markOnboardingComplete();
+    onComplete();
+  };
+
+  // Signing in with a credential that already had an account makes this a
+  // returning user, not a first-run one — their library has just been merged
+  // back in. Leave onboarding immediately: walking on to the pack step would
+  // run switchToPack, which deletes every ritual outside the chosen pack.
+  const handleAccountRestored = async () => {
+    setSignInVisible(false);
+    await markOnboardingComplete();
+    onComplete();
+  };
+
+  const handleComplete = async () => {
+    if (!submit.begin()) return;
+    await finishSetup();
+  };
+
+  /** The completion write itself. Callers own the submit guard. */
+  const finishSetup = async () => {
+    try {
+      // switchToPack silently no-ops if auth isn't ready yet; ensure a uid first
+      // and verify the write happened before marking onboarding complete.
+      if (!useRitualStore.getState().uid) {
+        await useRitualStore.getState().initialize();
+      }
+      if (customRitual) {
+        const saved = await useRitualStore.getState().addRitual({
+          n: customRitual.name,
+          sub: '',
+          t: customRitual.time,
+          tier: customRitual.tier,
+          done: false,
+        }, customRitual.window);
+        if (!saved) throw new Error('Custom ritual not saved');
+        useRitualStore.getState().setTimeSegment(customRitual.window);
+      } else if (isPacksEnabled && selectedPack && !hasRestoredLibrary()) {
+        // Only apply a starter pack to an empty account. If rituals are already
+        // present the store holds a returning user's restored library, and
+        // switchToPack would deleteDoc every ritual outside the chosen pack.
+        // The sign-in bail-out covers the common case; this guards the site
+        // itself, so paths that bypass it (a merge that throws after the session
+        // already switched, then a relaunch) cannot destroy the library either.
+        // Onboarding is marked complete below and never offered again, so an
+        // unconfirmed pack write has to stop the flow here. Otherwise the user
+        // lands on an empty feed with no way back to the pack step.
+        const applied = await useRitualStore.getState().switchToPack(selectedPack);
+        if (!applied) throw new Error('Starter pack not saved');
+        useRitualStore.getState().setTimeSegment(selectedPack.tone);
+      }
+      if (!useRitualStore.getState().uid) {
+        throw new Error('Not authenticated. Pack not saved');
+      }
+      await persistEnabledWindows(windowSetToRecord(selectedWindows));
+      await markOnboardingComplete();
+      onComplete();
+    } catch {
+      // Release only here: the success path calls onComplete() and this view goes
+      // away, but a failure has to leave the buttons usable for a retry.
+      submit.release();
+      Alert.alert(
+        'Could not finish setup',
+        'Your rituals were not saved. Check your connection and try again.',
+      );
+    }
+  };
+
+  const availableWindows = WINDOWS.filter((window) =>
+    isWindowUnlocked(window, isPro, isRevenueCatConfigured));
+  const availablePacks = isPacksEnabled
+    ? getAvailableOnboardingPacks(
+      PACKS, new Set(availableWindows),
+      isPro,
+      isRevenueCatConfigured,
+    )
+    : [];
+  // Resolve strictly against what is currently on offer, with no fallback. If the
+  // chosen pack stops being available mid-flow, substituting a different one would
+  // silently hand the person rituals they did not pick, and resolving it from the full
+  // catalogue instead would hand them a pack they are not entitled to. Dropping the
+  // selection is the only honest option: `canContinue` goes false and the step asks
+  // them to choose again. `previewPack` exists only so the preview and footer have
+  // something to render before a choice is made.
+  const selectedPack = availablePacks.find((pack) => pack.id === selectedPackId);
+  const previewPack = selectedPack ?? PACKS[0];
+  const preview = buildOnboardingPreview(customRitual, previewPack);
+  const selectedWindows = new Set<TimeOfDay>([preview.window]);
+
+  const handleRequestNotifications = async () => {
+    if (!submit.begin()) return;
+    try {
+      const windows = windowSetToRecord(selectedWindows);
+      const granted = await ensureNotificationPermission();
+      if (granted) {
+        await persistEnabledWindows(windows);
+        await rescheduleWindowReminders(windows);
+        await setNotificationsEnabled(true);
+      } else {
+        await setNotificationsEnabled(false);
+      }
+    } catch {
+      // Notifications are optional; the personal ritual still gets saved.
+    } finally {
+      // Keeps the guard held straight through into the write.
+      await finishSetup();
+    }
+  };
+
+  return (
+    <View style={[styles.root, { paddingTop: insets.top }]}>
+      <View style={styles.skipRow}>
+        {step > 0 ? (
+          <TouchableOpacity onPress={handleBack} style={styles.topAction} accessibilityRole="button" accessibilityLabel="Back">
+            <Text style={styles.skipText}>Back</Text>
+          </TouchableOpacity>
+        ) : <View style={styles.topAction} />}
+        <TouchableOpacity
+          onPress={handleSkip}
+          style={styles.topAction}
+          disabled={submit.busy}
+          accessibilityRole="button"
+          accessibilityLabel="Skip setup and open Today"
+          accessibilityState={{ disabled: submit.busy, busy: submit.busy }}
+        >
+          <Text style={styles.skipText}>Skip for now</Text>
+        </TouchableOpacity>
+      </View>
+
+      {step === 0 && <WelcomeScreen onNext={handleNext} onSignIn={() => setSignInVisible(true)} />}
+      {step === 1 && (
+        <PackScreen
+          selectedId={selectedPackId}
+          hasCustomRitual={!!customRitual}
+          customRitualName={customRitual?.name}
+          options={availablePacks}
+          onSelect={(id) => {
+            setSelectedPackId(id);
+            setCustomRitual(null);
+          }}
+          onStartCustom={() => setCustomEditorOpen(true)}
+        />
+      )}
+      {step === 2 && <DoneScreen preview={preview} />}
+      {step === 3 && (
+        <NotifyScreen
+          enabledWindows={selectedWindows}
+          firstRitualName={preview.rituals[0]?.n}
+        />
+      )}
+
+      <OnboardingFooter
+        step={step}
+        totalSteps={TOTAL_STEPS}
+        packName={previewPack.name}
+        hasCustomRitual={!!customRitual}
+        canContinue={step !== 1 || !!customRitual || !!selectedPack}
+        busy={submit.busy}
+        onNext={handleNext}
+        onRequestNotifications={handleRequestNotifications}
+        onComplete={handleComplete}
+      />
+      <SignInSheet
+        visible={signInVisible}
+        onClose={() => setSignInVisible(false)}
+        onAccountRestored={handleAccountRestored}
+      />
+      <AddRitualSheet
+        visible={customEditorOpen}
+        initialWindow={availableWindows[0] ?? 'morning'}
+        availableWindows={availableWindows}
+        onClose={() => setCustomEditorOpen(false)}
+        onSave={(ritual) => {
+          setCustomRitual(ritual);
+          setCustomEditorOpen(false);
+          handleNext();
+        }}
+      />
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  root: { flex: 1, backgroundColor: Colors.cream },
+  skipRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 12, paddingTop: 4 },
+  topAction: { minWidth: 88, minHeight: 44, justifyContent: 'center', paddingHorizontal: 8 },
+  skipText: { fontFamily: Typography.captionBold.fontFamily, fontSize: 12, fontWeight: '600', color: 'rgba(30,30,30,0.72)', letterSpacing: 0.2 },
+});

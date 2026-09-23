@@ -1,0 +1,73 @@
+import React from 'react';
+import {
+  Modal,
+  SafeAreaView,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native';
+import { useGoogleIdToken } from '../auth/useGoogleSignIn';
+import { Colors } from '../design-tokens/colors';
+import { Typography } from '../design-tokens/typography';
+
+interface GoogleReauthenticationSheetProps {
+  onToken: (idToken: string) => void;
+  onCancel: () => void;
+  onError: (error: unknown) => void;
+}
+
+export function GoogleReauthenticationSheet({
+  onToken,
+  onCancel,
+  onError,
+}: GoogleReauthenticationSheetProps) {
+  const { promptGoogle, ready } = useGoogleIdToken(onToken, onError);
+  return (
+    <Modal visible animationType="slide" presentationStyle="pageSheet" onRequestClose={onCancel}>
+      <SafeAreaView style={styles.root}>
+        <View style={styles.body}>
+          <Text style={Typography.title}>Confirm it’s you</Text>
+          <Text style={[Typography.subheadline, styles.copy]}>
+            Sign in with Google again before permanently deleting your account.
+          </Text>
+          <TouchableOpacity
+            style={styles.google}
+            onPress={promptGoogle}
+            disabled={!ready}
+            accessibilityRole="button"
+            accessibilityLabel="Sign in with Google to confirm account deletion"
+            accessibilityState={{ disabled: !ready }}
+            accessibilityHint={ready ? undefined : 'Google sign-in is still getting ready'}
+          >
+            <Text style={styles.googleText}>Continue with Google</Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            onPress={onCancel}
+            accessibilityRole="button"
+            accessibilityLabel="Cancel and keep your account"
+          >
+            <Text style={styles.cancel}>Cancel</Text>
+          </TouchableOpacity>
+        </View>
+      </SafeAreaView>
+    </Modal>
+  );
+}
+
+const styles = StyleSheet.create({
+  root: { flex: 1, backgroundColor: Colors.surface },
+  body: { flex: 1, padding: 28, justifyContent: 'center' },
+  copy: { color: 'rgba(30,30,30,0.55)', marginTop: 8, marginBottom: 28 },
+  google: {
+    height: 52,
+    borderRadius: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#fff',
+    borderWidth: 1,
+    borderColor: 'rgba(30,30,30,0.18)',
+  },
+  googleText: { color: '#1A1A1A', fontFamily: Typography.bodyMedium.fontFamily, fontWeight: '600' },
+  cancel: { color: Colors.textSecondary, textAlign: 'center', padding: 18 },
+});

@@ -1,0 +1,384 @@
+# Changelog
+
+## 2026-09-22
+
+- Google sign-in now self-disables unless the current platform's OAuth client ID is configured.
+- Reminder cancellation now serializes with rescheduling, so an in-flight schedule cannot outlive a disable or account deletion.
+- Onboarding Skip now shares the terminal-write guard and stays accessibly disabled until setup persistence finishes.
+
+## [Current State] - Context Mesh Added
+
+### Existing Features (documented)
+
+- Instant start without signup
+- Optional account linking
+- Returning-account restore and merge
+- Permanent account deletion
+- The day's ritual feed
+- Morning, afternoon and evening windows
+- Create, edit, move and delete rituals
+- Curated ritual sets (built, ships behind a default-off build flag)
+- Kept days, gaps, and consistency over time (calendar shipped; stats behind a
+  default-off build flag)
+- One-time full-day unlock
+- Gentle nudges
+- Guided first-run setup
+- Recoverable startup and honest save failures
+- Quiet settings, legal and support
+- Assistive-technology-navigable interface
+
+### Tech Stack (documented)
+
+- Expo SDK 57 / React Native / TypeScript stack with generated native projects
+- Anonymous-first auth, persisted on device, with optional provider linking
+- Per-day completion is derived, keyed by a local-time date id, never persisted
+  on the ritual
+- Optimistic store state with merge-aware rollback, and derived reads through
+  memoized selectors
+- Serialize writes per target, deadline every write, and order destructive
+  replaces write-before-delete
+- Everything reaches persistence through a thin flag-dispatching facade
+- Firestore remains the production backend; the alternate backend ships
+  hard-disabled
+- A known credential becomes a restore, driven by a durable journal with
+  existing-first merge and read-back verification
+- Account deletion as an ordered state machine with injected side effects
+- Apple token revocation runs on a server endpoint, never in the client
+- RevenueCat for purchases, allowlisted to one lifetime product, bound to the
+  account uid
+- One pure function decides which parts of the day are unlocked
+- Reminders are on-device only, replaced wholesale, with a switch that reports
+  the OS state
+- Configuration self-disables its feature, and a build-time preflight blocks a
+  misconfigured release
+- Setup leads with the person's own ritual, and guards the destructive
+  starter-list write twice
+- A one-useState navigation shell over five explicit startup states
+- Hand-rolled design tokens, one light theme, and hand-drawn controls instead
+  of libraries
+- Every touchable declares its role, label and state inline
+- A hard 200-line file cap, one component per file, and growth behind hooks
+- One test runner: Vitest in jsdom over a react-native-web alias, module mocks,
+  and a single device smoke flow
+
+### Patterns Identified
+
+- Flag-dispatching backend facade
+- Self-disabling config and pure gate modules
+- Derive per-day state by overlaying, never by persisting
+- Stamp derived per-day state with its day, and guard at the write choke point
+- Optimistic update, await the write, roll back merge-aware
+- Keyed promise-chain write queue with a deadline on every write
+- Crash-safe replace: write all new, then best-effort remove old
+- Staged durable journal with restore, existing-first merge and read-back
+  verification
+- Ordered destructive flow with injected side effects and a re-entrancy guard
+- Hooks that own screen state, busy state, and effect-following toggles
+- Catalog allowlist enforced at both the render and the purchase boundary
+- Accessible touchable declaration, doubling as the test selector
+- Design-token imports, a bottom StyleSheet block, and the house typographic
+  motifs
+- Component test through the react-native-web alias
+- Hoisted module mocks for backends, native modules, hooks and build scripts
+
+---
+
+*Context Mesh added: 2026-08-04*
+
+*This changelog documents the state when Context Mesh was added.*
+
+*Future changes will be tracked below.*
+
+## Related
+
+- [Project Intent](../intent/project-intent.md)
+
+## Status
+- **Created**: 2026-08-04 (Phase: Intent)
+- **Status**: Active
+- **Note**: Seeded from the Context Mesh extraction index. Each bullet
+  corresponds to a file in `intent/`, `decisions/` or `knowledge/patterns/`.
+  Entries for future work are appended beneath the footer above.
+
+---
+
+## 2026-08-05 — One Today hero
+
+### Removed
+- `SundialHero`, `RingHero`, `settings/HeroGlyph`, the "TODAY'S VIEW" picker in
+  `SettingsView`, and the `heroVariant` / `setHeroVariant` / `HeroVariant` surface in the
+  store. `TodayTab` renders `NextRitualHero` unconditionally.
+
+### Why
+Two of the three heroes misrepresented state — `RingHero` quantised progress to quarters,
+and `SundialHero` labelled its axis in clock time while driving the sun from `done/total`.
+Neither carried revenue weight, and a hero picker changes what the primary screen *is*,
+which is the one thing minimalist products hold stable. Recorded in
+[Decision: One Today hero, chosen by us](../decisions/021-one-today-hero-no-picker.md).
+
+### Consequences
+- SIM-175 (persist the hero variant) is obsolete — there is no longer a choice to persist.
+- SIM-179 and SIM-180 close as won't-do, removing the only reason to add `react-native-svg`.
+- Docs corrected for the deletion: decisions 017 and 019, and the `async-state-hook` and
+  `rn-web-component-test` patterns, all referenced components or code that no longer exist.
+
+---
+
+## 2026-08-05 — Four-step onboarding
+
+### Changed
+- Onboarding is four steps (Welcome, Pack, Done, Notify); `PhilosophyScreen` and
+  `TimesScreen` are deleted. Reminder windows are inferred from the window of the ritual
+  the person chose rather than toggled on their own step, the pack step honours
+  `isPacksEnabled`, and the notify step is terminal.
+- Named the five remaining onboarding touchables, completing the accessibility sweep
+  that [Decision: Explicit accessibility on every touchable](../decisions/018-explicit-accessibility-on-every-touchable.md)
+  requires. Repo-wide gaps 13 → 8; the rest sit behind `packs: false`.
+
+### Note on the docs
+`intent/feature-guided-first-run-setup.md` and
+[Decision: Onboarding leads with the person's own ritual](../decisions/015-onboarding-custom-first-with-destructive-guard.md)
+already described this four-step flow — they were extracted while it existed only as
+uncommitted work, so they ran ahead of `main`. This entry is the point where the code
+catches up with them; no rewrite was needed.
+
+---
+
+## 2026-08-05 — Brand mark and launch screen
+
+### Changed
+- Replaced Expo's scaffold art on both first-impression surfaces. The launch screen is the
+  `Simple / Rituals.` wordmark in `charcoal` on `backgroundBase` with the period in `sage`;
+  the app icon is a serif `S.` in `cream` on `forest`. iOS uses the iOS 26 `.icon` bundle,
+  Android the three adaptive layers, per
+  [Decision: Brand mark and launch screen as native assets](../decisions/022-brand-mark-and-launch-screen.md).
+- `assets/splash-icon.png` deleted; `assets/icon.png` kept opaque (the App Store rejects an
+  alpha channel).
+
+### Learned the hard way
+Two defects shipped past every automated gate and were caught only by looking at the device:
+
+- The new splash **never reached the binary**. `expo run:ios` reuses an existing `ios/`, and
+  splash art is baked in at prebuild time, so the app launched with placeholder art dated
+  weeks earlier — no error, no warning.
+- The icon rendered **near-blank**. The `.icon` layer PNG was transparent while `icon.json`
+  still said `"fill": "automatic"`, so iOS supplied a light background and the `cream` glyph
+  disappeared into it.
+
+Both are recorded in
+[Anti-pattern: Stale native assets survive an incremental prebuild](../knowledge/anti-patterns/stale-native-assets-survive-incremental-prebuild.md),
+along with the rule they share: for anything whose only correct output is visual, a rendered
+preview is not evidence.
+
+---
+
+## 2026-08-05 — Pre-submission audit fixes
+
+### Changed
+- **Handled failures now reach Sentry.** Thirteen enabled-path catch sites logged only to
+  `console.error`, which is invisible in a release build — so a failed purchase, deletion or
+  ritual sync produced no signal at all. All now route through
+  `src/utils/reportHandledError.ts`, per
+  [Decision: Handled failures are reported, not just logged](../decisions/023-report-handled-errors-to-sentry.md).
+- **The privacy manifest declares what the app collects.** `NSPrivacyCollectedDataTypes` was
+  empty while the app writes `users/{uid}/rituals` and `users/{uid}/completions` with the uid
+  embedded. Declared user ID, other user content, and product interaction — all linked, none
+  tracking — via `ios.privacyManifests` in `app.json`, and verified against the file Expo
+  actually generates rather than the config that requests it.
+- App Store Connect version record renamed `1.0` → `1.0.0` to match every uploaded build. ASC
+  only offers builds whose `CFBundleShortVersionString` matches the version record, so no
+  build could be attached until these agreed.
+- `npm run test:e2e` and `npm run test:smoke` now exist; both are release gates, not PR CI,
+  because each needs a booted simulator and a Release build.
+
+### Corrected
+Two statements in the repo were factually wrong and had been misleading readers:
+- `AGENTS.md` claimed seven components "stay `it.todo` stubs". There are **zero** `it.todo`
+  occurrences in `src/` and all seven have real test files — it was instructing agents not to
+  write tests that already exist.
+- `DayDetailCard.tsx` said "Per-ritual history is not persisted". It is: every completion doc
+  carries `completedIds` (`src/firebase/writes.ts`). The real constraint is that ritual
+  definitions are not versioned, so old ids cannot be resolved to names. Three independent
+  analyses reached the wrong conclusion from that comment.
+
+- **Source maps now upload on production builds.** `SENTRY_DISABLE_AUTO_UPLOAD: "true"` is
+  removed from the `production` EAS profile; it stays on `development` and `preview`, where
+  it keeps local builds from failing. Copying it to `production` was the original mistake —
+  it would have made every release stack trace minified and unreadable. Unblocked by a
+  `SENTRY_AUTH_TOKEN` account-scoped EAS secret; without one the upload phase fails the
+  build outright, so the flag could not come off any earlier.
+
+### Corrected the same day
+Removing `SENTRY_DISABLE_AUTO_UPLOAD` turned out to be necessary but **not sufficient**.
+Build 21 was cut with the flag off and `SENTRY_AUTH_TOKEN` present, succeeded, and shipped a
+bundle with **no Sentry debug ID in it** — found by extracting `main.jsbundle` from the IPA.
+Without a debug ID an uploaded source map cannot be matched to the bundle, so traces stay
+minified. The build reports nothing wrong either way.
+
+The repo had no `metro.config.js`, so Expo's default Metro config was used and Sentry's
+serializer never ran. Added one built on `getSentryExpoConfig`. Verified by local export:
+zero `sentry-dbid-*` markers before, one real ID after.
+
+### Still open
+That a real error symbolicates end-to-end in Sentry. The bundle now carries a debug ID and
+upload is enabled, but only a triggered error on a shipped build proves the full chain.
+
+---
+
+## 2026-08-06 — Ritual editor toolbar, Feather icons
+
+### Changed
+- **Delete moved out from under the keyboard.** The ritual editor's delete button sat at the
+  bottom of the scroll content, below the note — so the keyboard covered it exactly when
+  someone was editing a ritual's name. It is now a trash icon in the sheet's toolbar, and the
+  toolbar itself moved *outside* the `ScrollView` so Cancel / Delete / Save stay put whatever
+  the keyboard does. The icon is grouped with Cancel rather than beside Save, keeping the
+  destructive action away from the primary one; the confirmation alert is unchanged.
+- **Colour emoji replaced with Feather icons**, per
+  [Decision: Feather icons for affordances, emoji for nothing](../decisions/024-feather-icons-over-emoji.md).
+  `📅 🔒 🔔 📄 🗑 📖` and `✉️` rendered as full-colour stickers on iOS next to a serif
+  wordmark and could not be tinted. Nine call sites across `TopBar`, `SettingsView`,
+  `settings/Row`, `settings/SettingsDaysRow`, `LockedWindowState`, `TabBar` and
+  `components/tabs.ts` now use `@expo/vector-icons` Feather, tinted from tokens.
+- `Row.icon` and `TabDef.icon` are typed as Feather glyph names, so a typo is a compile
+  error rather than a blank row. `tabs.ts` stays runtime-pure via a type-only import.
+- `Colors.destructive` (`#A33A32`) added — it was a hardcoded literal in the delete button.
+
+### Learned
+Two test-infrastructure notes, both the same shape as the Sentry stub:
+- `@expo/vector-icons` resolves `createIconSet` without a file extension, which only Metro
+  follows. Under Node ESM it throws at *import* time and takes the entire suite file down —
+  7 files stopped loading at once, which reads as 46 missing tests rather than an error.
+- The stub renders a hidden `[data-icon]` marker rather than `null`. Returning `null` would
+  have quietly deleted TopBar's premium-lock coverage, since those tests assert an icon *is*
+  shown. `aria-hidden` keeps it out of accessible names, which is what the `Row` tests assert.
+
+---
+
+## 2026-08-07 — EAS Update
+
+### Added
+- **Over-the-air updates**, which the app had never had — `expo-updates` was absent, no
+  `updates`/`runtimeVersion` config existed, no channels were declared, and the generated
+  `Expo.plist` read `EXUpdatesEnabled: false`. Per
+  [Decision: EAS Update, gated by a fingerprint runtime version](../decisions/025-eas-update-fingerprint-runtime.md).
+- `runtimeVersion` uses the **`fingerprint`** policy so an update can never reach a binary
+  whose native code differs. Verified by measurement, not assumption: a JS-only edit leaves
+  the fingerprint identical (update allowed) while a native config change moves it (update
+  blocked).
+- One channel per build profile: `development`, `preview`, `production`.
+
+### Changed
+- `expo` 57.0.10 → 57.0.11 and `expo-notifications` 57.0.8 → 57.0.9, restoring
+  `expo-doctor` to 20/20. Folded in here rather than split out because this change already
+  forces a rebuild, and a release-affecting PR cannot claim its own Definition of Done with
+  a failing doctor check. `expo-notifications` 57.0.9 fixes an Android crash on notification
+  tap and a web crash when browser storage is blocked — neither affects the iOS submission.
+
+### Watch out
+`eas update:configure` writes `runtimeVersion: { policy: "appVersion" }` by default and
+overwrites whatever was there. It did exactly that here and had to be corrected by hand.
+Re-check the policy after ever running that command.
+
+### Still unproven
+That an update actually **reaches** an installed binary. Publishing one proves nothing about
+delivery — that needs a build carrying `expo-updates`, installed on a device, with an update
+published to its channel and observed to arrive. Build 22 and earlier can never receive one:
+`expo-updates` is native, so coverage starts with the next build.
+
+### Update-apply policy (same change)
+- **A downloaded update is offered, never taken.** Nothing reloads automatically. A thin
+  dismissible banner offers "Reload now"; ignore it and the update lands on the next cold
+  start regardless. A banner rather than a modal because a fifteen-second ritual check-in is
+  the wrong moment to demand a decision — and the editor is a `pageSheet` Modal, so the banner
+  is unreachable while someone is typing a ritual name.
+- `reloadForUpdate` drains the completion write queue before restarting the runtime.
+  `reloadAsync` destroys the JS runtime, and a write still in flight would take a just-ticked
+  ritual with it, silently.
+- **Foreground checks added**, which is the part that actually matters.
+  `EXUpdatesCheckOnLaunch: ALWAYS` fires on cold start only, and this app is opened for
+  seconds and backgrounded; iOS can keep it resident for days, so a launch-only check would
+  leave a resident app never seeing an update. `useOTAUpdates` re-checks on every foreground,
+  throttled to 15 minutes.
+- Decided by surveying the org's other Expo apps rather than by preference. **No app reloads
+  automatically**, but they split on offering it: `wafflecamp-mobile` shows a dialog with an
+  explicit Update button, `cutengine` shows an informational banner, `goodparts` does nothing
+  and waits for the next cold start. This app follows `goodparts` — a fifteen-second ritual
+  check-in is the wrong moment for a modal about app updates. `src/updates/otaUpdates.ts`
+  mirrors goodparts' service, and a test asserts `reloadAsync` is never called so the policy
+  cannot be quietly reversed. 15 new tests, suite 522 → 537.
+
+---
+
+## 2026-08-07 — Settings footer
+
+### Changed
+- The Settings footer read `SimpleRituals v1.0.0 · Expo SDK 57`. The version comes from
+  `Constants.expoConfig.version`, but the SDK half was a string literal with no source of
+  truth — the first SDK bump would have made it silently wrong. It also exposed build-stack
+  detail that nobody reading Settings has any use for. Now just the version.
+- Two tests guard it: one asserts the version renders, one asserts nothing matching
+  `/Expo SDK/i` does. Verified both fail if the string is put back.
+
+---
+
+## 2026-08-07 — App Store listing, and three defects the listing audit surfaced
+
+### Changed
+- **App Store listing rewritten.** Keywords 75 → 100/100 characters with zero token overlap
+  against the app name or subtitle (`rituals` had been duplicating the name, spending a slot
+  for nothing); description 642 → 3856/4000; promotional text 49 → 162/170; subtitle
+  "Small rituals, calmer days" → "Three windows. No streaks."; categories set to
+  PRODUCTIVITY / LIFESTYLE. `meditation` and `wellness` were dropped as unwinnable head terms
+  that also misdescribe the product.
+- **App display name is now "Simple Rituals"** (`app.json` `expo.name`, previously
+  `SimpleRituals`). The store listing has always read "Simple Rituals", and a home-screen name
+  that differs from the store name is Guideline 2.3.8. `slug` and `scheme` are identity keys
+  and were deliberately left alone. User-facing copy followed: the Settings footer and Rate
+  row, the first-run notification preview, the notifications-denied alert, and the support
+  email subject. **This is a native change — it needs a new build and cannot ship over OTA.**
+- **The paywall says "Apple Account", not "Apple ID"** — Apple retired that name, and the new
+  description states the purchase is "charged once to your Apple Account".
+
+### Fixed
+- **Reminders no longer fire for a window the person cannot open.** `useNudgesToggle`
+  scheduled from `getEnabledWindows()`, which defaults to all three windows and knows nothing
+  about entitlement — so a free user turning on nudges was scheduled 12:00 and 19:00 reminders
+  for windows the paywall would then refuse to open. Two notifications a day advertising a
+  purchase is the opposite of what this product is. `filterUnlockedWindows` now intersects the
+  saved preferences with `isWindowUnlocked` at schedule time (the only moment the decision can
+  be made — a scheduled local notification fires whether or not the app is running), and an
+  entitlement change re-schedules so a purchase adds the windows immediately. Stored
+  preferences are never rewritten, so an evening nudge chosen before buying starts working the
+  moment it becomes available. See
+  [ADR 026](../decisions/026-reminders-never-fire-for-locked-windows.md).
+- **First-run no longer previews nudge times that never arrive.** `NotifyScreen` hardcoded
+  `13:00` and `19:30`; the scheduler fires afternoon at `12:00` and evening at `19:00`. Two
+  copies of the same fact, and the one people read first was wrong — it also contradicted the
+  feature intent ("6:00, 12:00 and 19:00") and the App Store description. `WINDOW_START` and
+  `windowStartLabel` now live in `src/data/rituals.ts`; `scheduler.ts` re-exports the constant
+  and `NotifyScreen` derives the label, so there is no second copy to drift. Found by rendering
+  the App Store screenshots and reading them against the source — **the existing tests asserted
+  `13:00` and `19:30`, so they had locked the defect in.**
+
+### Verified, not changed
+- The claim that the paywall could surface a renewing product was **wrong**. `provider.tsx`
+  already routes offerings through `filterLifetimePackages`, and `isLifetimePackage` requires
+  `productCategory === 'NON_SUBSCRIPTION'`. Nothing renewing can reach the paywall.
+- Description facts were checked against source rather than trusted: window times match
+  `TIMES` in `src/data/rituals.ts` verbatim, and `shouldPlaySound: false` /
+  `shouldSetBadge: false` back the "no sound and no badge" claim.
+
+### Learned
+- `Platform.select` copy is unreachable under the react-native-web test alias — `Platform.OS`
+  is always `'web'`, so only the fallback branch renders and a negative assertion passes for
+  the wrong reason. Platform-varying strings now live in a pure OS-taking function
+  (`paywallLegal.ts`). See
+  [Anti-pattern](../knowledge/anti-patterns/platform-select-is-unreachable-under-the-web-test-alias.md).
+- `asc metadata push` reported `errors: none` while Apple rejected the whole PATCH, because it
+  batched `whatsNew` — which **cannot be edited on an initial release** — with the other
+  fields. The failure was only visible by reading the values back. Never trust that command's
+  success output; verify with `asc localizations list`.
+
+Suite 537 → 562 tests, 89 files. `npm run typecheck`, `npm run lint` (0 errors) and
+`npm test` all green.

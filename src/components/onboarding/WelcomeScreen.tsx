@@ -1,0 +1,45 @@
+import React from 'react';
+import { View, Text, TouchableOpacity, ScrollView, StyleSheet } from 'react-native';
+import { Colors } from '../../design-tokens/colors';
+import { Typography } from '../../design-tokens/typography';
+import type { ScreenProps } from './types';
+
+export function WelcomeScreen({ onNext, onSignIn }: ScreenProps) {
+  return (
+    <ScrollView contentContainerStyle={styles.screen}>
+      <View style={styles.sunArc}>
+        <View style={[styles.sunHalo, { backgroundColor: '#e8a55c' }]} />
+        <View style={[styles.sunOuter, { backgroundColor: '#e8a55c' }]} />
+        <View style={[styles.sunInner, { backgroundColor: '#e8a55c' }]} />
+      </View>
+      <View style={{ flex: 1 }} />
+      <Text style={[styles.heroText, { textAlign: 'center' }]}>
+        One small ritual<Text style={{ color: Colors.accent }}>.</Text>{'\n'}Made yours.
+      </Text>
+      <Text style={[Typography.subheadline, { textAlign: 'center', marginTop: 14, maxWidth: 300, alignSelf: 'center', color: 'rgba(30,30,30,0.6)' }]}>
+        Create something personal in about a minute, or begin with a thoughtful starter list.
+      </Text>
+      <View style={{ flex: 1 }} />
+      <TouchableOpacity
+        onPress={onSignIn ?? onNext}
+        style={styles.signInBtn}
+        accessibilityRole="button"
+        accessibilityLabel="Sign in to an existing account"
+      >
+        <Text style={styles.signInText}>Already have an account? <Text style={{ color: Colors.accent, fontWeight: '700' }}>Sign in</Text></Text>
+      </TouchableOpacity>
+      <View style={{ flex: 1 }} />
+    </ScrollView>
+  );
+}
+
+const styles = StyleSheet.create({
+  screen: { padding: 32, paddingBottom: 160 },
+  heroText: { fontFamily: Typography.largeTitle.fontFamily, fontSize: 38, lineHeight: 42, color: '#1A1A1A', letterSpacing: -0.4 },
+  sunArc: { alignItems: 'center', justifyContent: 'center', height: 130, position: 'relative' },
+  sunHalo: { position: 'absolute', width: 120, height: 60, top: 30, borderRadius: 60, opacity: 0.12 },
+  sunOuter: { position: 'absolute', width: 36, height: 36, borderRadius: 18, top: 42, opacity: 0.4 },
+  sunInner: { position: 'absolute', width: 18, height: 18, borderRadius: 9, top: 51, opacity: 0.85 },
+  signInBtn: { alignSelf: 'center', marginBottom: 16 },
+  signInText: { fontFamily: Typography.caption.fontFamily, fontSize: 13, color: 'rgba(30,30,30,0.55)' },
+});

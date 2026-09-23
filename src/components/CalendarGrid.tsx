@@ -1,0 +1,80 @@
+import React from 'react';
+import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import { Colors } from '../design-tokens/colors';
+import { Typography } from '../design-tokens/typography';
+import { getDayStatus, type CompletionStatus } from '../utils/dateUtils';
+
+interface CalendarGridProps {
+  year: number;
+  month: number;
+  cells: Array<number | null>;
+  selected: { y: number; m: number; d: number };
+  onSelect: (d: number) => void;
+  completionData?: Record<string, CompletionStatus>;
+}
+
+export function CalendarGrid({ year, month, cells, selected, onSelect, completionData }: CalendarGridProps) {
+  return (
+    <>
+      <View style={styles.weekdayRow}>
+        {['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((d, i) => (
+          <Text key={i} style={styles.weekday}>{d}</Text>
+        ))}
+      </View>
+      <View style={styles.calGrid}>
+        {cells.map((d, i) => {
+          if (d === null) return <View key={i} style={styles.calCell} />;
+          const st = getDayStatus(year, month, d, completionData);
+          const isSel = selected.y === year && selected.m === month && selected.d === d;
+          const isTodayCell = st === 'today';
+          return (
+            <TouchableOpacity
+              key={i}
+              style={[
+                styles.calCell,
+                isTodayCell && styles.calCellToday,
+                isSel && { backgroundColor: Colors.accent + '16' },
+              ]}
+              onPress={() => onSelect(d)}
+              activeOpacity={0.7}
+              accessibilityRole="button"
+              accessibilityLabel={`${year}-${String(month + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}: ${st}`}
+              accessibilityState={{ selected: isSel }}
+            >
+              <Text style={[
+                styles.calDay,
+                st === 'future' && { color: 'rgba(30,30,30,0.3)' },
+                (isSel || isTodayCell) && { color: Colors.accent },
+              ]}>{d}</Text>
+              <View style={{ height: 6, justifyContent: 'center' }}>
+                {st === 'kept' && <View style={[styles.calDot, { backgroundColor: Colors.accent }]} />}
+                {st === 'missed' && <View style={[styles.calDot, { borderWidth: 1.5, borderColor: 'rgba(30,30,30,0.35)', borderStyle: 'dashed' }]} />}
+                {st === 'today' && <View style={[styles.calDot, { borderWidth: 1.5, borderColor: Colors.accent }]} />}
+                {st === 'unknown' && <View style={[styles.calDot, { backgroundColor: 'rgba(30,30,30,0.12)' }]} />}
+              </View>
+            </TouchableOpacity>
+          );
+        })}
+      </View>
+      <View style={styles.legend}>
+        <View style={styles.legendItem}><View style={[styles.calDot, { backgroundColor: Colors.accent }]} /><Text style={styles.legendText}>Kept</Text></View>
+        <View style={styles.legendItem}><View style={[styles.calDot, { borderWidth: 1.5, borderColor: 'rgba(30,30,30,0.35)', borderStyle: 'dashed' }]} /><Text style={styles.legendText}>Missed</Text></View>
+        <View style={styles.legendItem}><View style={[styles.calDot, { borderWidth: 1.5, borderColor: Colors.accent }]} /><Text style={styles.legendText}>Today</Text></View>
+        <View style={styles.legendItem}><View style={[styles.calDot, { backgroundColor: 'rgba(30,30,30,0.12)' }]} /><Text style={styles.legendText}>No record</Text></View>
+      </View>
+    </>
+  );
+}
+
+const styles = StyleSheet.create({
+  weekdayRow: { flexDirection: 'row', gap: 4, marginBottom: 4 },
+  weekday: { flex: 1, textAlign: 'center', fontFamily: Typography.captionBold.fontFamily, fontSize: 10, fontWeight: '700', color: 'rgba(30,30,30,0.4)' },
+  calGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 4 },
+  calCell: { width: '13.5%', aspectRatio: 1, borderRadius: 10, alignItems: 'center', justifyContent: 'center', gap: 3 },
+  calCellToday: { borderWidth: 1.5, borderColor: Colors.accent },
+  calDay: { fontFamily: Typography.body.fontFamily, fontSize: 12.5, fontWeight: '600', color: '#1A1A1A' },
+  calDot: { width: 6, height: 6, borderRadius: 3 },
+  legend: { flexDirection: 'row', gap: 14, marginTop: 14 },
+  legendItem: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  legendText: { fontFamily: Typography.caption.fontFamily, fontSize: 10.5, fontWeight: '600', color: 'rgba(30,30,30,0.5)' },
+});

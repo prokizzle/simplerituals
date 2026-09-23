@@ -1,0 +1,205 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { Alert } from 'react-native';
+import { TodayTab } from './TodayTab';
+
+const mocks = vi.hoisted(() => ({
+  updateRitual: vi.fn(),
+  deleteRitual: vi.fn(),
+  addRitual: vi.fn(),
+  toggleRitual: vi.fn(),
+  isPro: true,
+  timeSegment: 'morning',
+  addOpen: false,
+  ritual: {
+    id: 'r1',
+    n: 'Morning stretch',
+    sub: '',
+    t: '07:30',
+    tier: 'should' as const,
+    done: false,
+  },
+}));
+
+vi.mock('../revenuecat/provider', () => ({
+  useRevenueCat: () => ({ isPro: mocks.isPro }),
+}));
+
+vi.mock('../revenuecat/config', () => ({
+  isRevenueCatConfigured: true,
+}));
+
+vi.mock('../config/featureFlags', () => ({
+  isTabBarEnabled: false,
+}));
+
+vi.mock('../hooks/useTodayFeed', () => ({
+  useTodayFeed: () => ({
+    time: {
+      label: 'Morning',
+      copy: 'A quieter start.',
+      greeting: '',
+      skyTop: '',
+      skyMid: '',
+      skyBot: '',
+      sun: '',
+      sub: '',
+    },
+    list: [mocks.ritual],
+    grouped: {
+      must: [],
+      should: [mocks.ritual],
+      could: [],
+      wont: [],
+    },
+    doneCount: 0,
+    totalCount: 1,
+    next: mocks.ritual,
+    afterNext: undefined,
+    timeSegment: mocks.timeSegment,
+    setTimeSegment: vi.fn(),
+    insets: { top: 0, right: 0, bottom: 0, left: 0 },
+    daysOpen: false,
+    setDaysOpen: vi.fn(),
+    addOpen: mocks.addOpen,
+    setAddOpen: vi.fn(),
+    handleBegin: vi.fn(),
+    handleSkip: vi.fn(),
+  }),
+}));
+
+vi.mock('../store/ritualStore', () => {
+  const state = {
+    completions: {},
+    toggleRitual: mocks.toggleRitual,
+    updateRitual: mocks.updateRitual,
+    deleteRitual: mocks.deleteRitual,
+    addRitual: mocks.addRitual,
+  };
+  const useRitualStore = (selector?: (value: typeof state) => unknown) =>
+    selector ? selector(state) : state;
+  useRitualStore.getState = () => state;
+  return { useRitualStore };
+});
+
+vi.mock('./DaysSheet', () => ({ DaysSheet: () => null }));
+vi.mock('./PaywallView', () => ({ PaywallView: () => 'PAYWALL' }));
+
+describe('TodayTab ritual CRUD', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mocks.isPro = true;
+    mocks.timeSegment = 'morning';
+    mocks.addOpen = false;
+    mocks.addRitual.mockResolvedValue(true);
+    mocks.updateRitual.mockResolvedValue(true);
+    mocks.deleteRitual.mockResolvedValue(true);
+  });
+
+  it('opens the ritual editor when a row is pressed', () => {
+    render(<TodayTab />);
+    fireEvent.click(screen.getByRole('button', { name: 'View details for Morning stretch' }));
+    expect(screen.getByText('EDIT RITUAL')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Delete ritual' })).toBeInTheDocument();
+  });
+
+  it('saves edits and a new window through the store', () => {
+    render(<TodayTab />);
+    fireEvent.click(screen.getByRole('button', { name: 'View details for Morning stretch' }));
+    fireEvent.change(screen.getByLabelText('Ritual name'), {
+      target: { value: 'Evening stretch' },
+    });
+    fireEvent.click(screen.getByRole('radio', { name: 'Evening window' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Save ritual' }));
+
+    expect(mocks.updateRitual).toHaveBeenCalledWith(
+      'r1',
+      expect.objectContaining({ n: 'Evening stretch', t: '07:30', tier: 'should' }),
+      'evening',
+    );
+  });
+
+  it('confirms and deletes an existing ritual', () => {
+    const alert = vi.spyOn(Alert, 'alert').mockImplementation(() => {});
+    render(<TodayTab />);
+    fireEvent.click(screen.getByRole('button', { name: 'View details for Morning stretch' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Delete ritual' }));
+
+    const deleteAction = alert.mock.calls[0][2]?.find((button) => button.text === 'Delete');
+    deleteAction?.onPress?.();
+    expect(mocks.deleteRitual).toHaveBeenCalledWith('r1');
+  });
+
+  it('opens the paywall instead of an editor from a locked window', () => {
+    mocks.isPro = false;
+    mocks.timeSegment = 'afternoon';
+    render(<TodayTab />);
+    fireEvent.click(screen.getByRole('button', { name: 'Add new ritual' }));
+    expect(screen.getByText('PAYWALL')).toBeInTheDocument();
+    expect(screen.queryByText('NEW RITUAL')).toBeNull();
+  });
+
+  it('keeps the editor saving until a new ritual persists', async () => {
+    let resolveAdd!: (saved: boolean) => void;
+    mocks.addOpen = true;
+    mocks.addRitual.mockReturnValueOnce(new Promise((resolve) => {
+      resolveAdd = resolve;
+    }));
+    render(<TodayTab />);
+    fireEvent.change(screen.getByLabelText('Ritual name'), {
+      target: { value: 'Drink water' },
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Save ritual' }));
+    await waitFor(() => {
+      expect(mocks.addRitual).toHaveBeenCalledOnce();
+    });
+    expect(screen.getByText('Saving…')).toBeInTheDocument();
+
+    resolveAdd(true);
+    await waitFor(() => {
+      expect(screen.getByText('Save')).toBeInTheDocument();
+    });
+  });
+
+  it('reports a failed edit and leaves the editor open', async () => {
+    const alert = vi.spyOn(Alert, 'alert').mockImplementation(() => {});
+    mocks.updateRitual.mockResolvedValueOnce(false);
+    render(<TodayTab />);
+    fireEvent.click(screen.getByRole('button', { name: 'View details for Morning stretch' }));
+    fireEvent.change(screen.getByLabelText('Ritual name'), {
+      target: { value: 'Unsaved edit' },
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Save ritual' }));
+
+    await waitFor(() => {
+      expect(alert).toHaveBeenCalledWith(
+        'Could not save changes',
+        'Please check your connection and try again.',
+      );
+    });
+    expect(screen.getByText('EDIT RITUAL')).toBeInTheDocument();
+    alert.mockRestore();
+  });
+
+  it('reports a failed deletion and leaves the editor open', async () => {
+    const alert = vi.spyOn(Alert, 'alert').mockImplementation(() => {});
+    mocks.deleteRitual.mockResolvedValueOnce(false);
+    render(<TodayTab />);
+    fireEvent.click(screen.getByRole('button', { name: 'View details for Morning stretch' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Delete ritual' }));
+    const deleteAction = alert.mock.calls[0][2]?.find((button) => button.text === 'Delete');
+
+    deleteAction?.onPress?.();
+
+    await waitFor(() => {
+      expect(alert).toHaveBeenLastCalledWith(
+        'Could not delete ritual',
+        'Please check your connection and try again.',
+      );
+    });
+    expect(screen.getByText('EDIT RITUAL')).toBeInTheDocument();
+    alert.mockRestore();
+  });
+});

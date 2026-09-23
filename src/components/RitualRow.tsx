@@ -1,0 +1,91 @@
+import React from 'react';
+import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import { Colors } from '../design-tokens/colors';
+import { Typography } from '../design-tokens/typography';
+import { CheckView } from './CheckView';
+import { Ritual } from '../data/rituals';
+
+interface RitualRowProps {
+  ritual: Ritual;
+  accent?: string;
+  isLast: boolean;
+  onToggle: () => void;
+  onOpenDetail: () => void;
+}
+
+export function RitualRow({
+  ritual,
+  accent = Colors.accent,
+  isLast,
+  onToggle,
+  onOpenDetail,
+}: RitualRowProps) {
+  const isWont = ritual.tier === 'wont';
+  const isDone = ritual.done;
+
+  return (
+    <View style={[styles.row, isLast && styles.lastRow, isWont && styles.muted]}>
+      <CheckView
+        checked={isDone}
+        accent={accent}
+        onToggle={onToggle}
+        label={ritual.n}
+      />
+      <TouchableOpacity
+        style={styles.content}
+        onPress={onOpenDetail}
+        activeOpacity={0.7}
+        accessibilityRole="button"
+        accessibilityLabel={`View details for ${ritual.n}`}
+        accessibilityHint="Opens ritual details"
+      >
+        <View style={styles.titleColumn}>
+          <Text
+            style={[
+              Typography.ritualRowTitle,
+              isDone && styles.doneText,
+            ]}
+            numberOfLines={2}
+          >
+            {ritual.n}
+          </Text>
+          {ritual.sub ? <Text style={Typography.ritualRowSubtitle}>{ritual.sub}</Text> : null}
+        </View>
+        {ritual.t ? <Text style={Typography.ritualRowTime}>{ritual.t}</Text> : null}
+      </TouchableOpacity>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 14,
+    paddingVertical: 14,
+    paddingHorizontal: 4,
+    borderBottomWidth: 1,
+    borderBottomColor: Colors.hairline,
+  },
+  lastRow: {
+    borderBottomWidth: 0,
+  },
+  muted: {
+    opacity: 0.55,
+  },
+  content: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 14,
+  },
+  titleColumn: {
+    flex: 1,
+    minWidth: 0,
+  },
+  doneText: {
+    color: 'rgba(30,30,30,0.4)',
+    textDecorationLine: 'line-through',
+    textDecorationColor: 'rgba(30,30,30,0.3)',
+  },
+});

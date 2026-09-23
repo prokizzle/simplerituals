@@ -1,0 +1,45 @@
+import React from 'react';
+import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import { Typography } from '../design-tokens/typography';
+import type { Pack } from '../data/packs';
+
+interface CurrentSetCardProps {
+  pack: Pack;
+  onPreview: () => void;
+  accent: string;
+}
+
+export function CurrentSetCard({ pack, onPreview, accent }: CurrentSetCardProps) {
+  return (
+    <TouchableOpacity
+      onPress={onPreview}
+      activeOpacity={0.85}
+      style={[styles.currentCard, { borderColor: accent }]}
+      accessibilityRole="button"
+      accessibilityLabel={`Preview ${pack.name}, your current set, ${pack.count} rituals by ${pack.by}`}
+    >
+      <View style={styles.currentBody}>
+        <Text style={[Typography.largeTitle, { fontSize: 20, color: '#1a1a1a' }]}>{pack.name}</Text>
+        <View style={[styles.currentBadge, { backgroundColor: accent + '14' }]}>
+          <View style={[styles.currentBadgeDot, { backgroundColor: accent }]} />
+          <Text style={[styles.currentBadgeText, { color: accent }]}>Current</Text>
+        </View>
+      </View>
+      <Text style={[Typography.caption, { marginTop: 6, color: 'rgba(30,30,30,0.5)', fontStyle: 'italic' }]}>
+        Active now · {pack.count} rituals · {pack.by}
+      </Text>
+    </TouchableOpacity>
+  );
+}
+
+const styles = StyleSheet.create({
+  currentCard: {
+    marginHorizontal: 18, marginBottom: 14, padding: 16, borderRadius: 18,
+    backgroundColor: '#fff', borderWidth: 1.5,
+    position: 'relative', overflow: 'hidden',
+  },
+  currentBody: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  currentBadge: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 999 },
+  currentBadgeDot: { width: 5, height: 5, borderRadius: 3 },
+  currentBadgeText: { fontFamily: 'DM Sans', fontSize: 9, fontWeight: '700', letterSpacing: 1.5, textTransform: 'uppercase' },
+});

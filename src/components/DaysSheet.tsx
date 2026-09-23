@@ -1,0 +1,84 @@
+import React, { useState } from 'react';
+import { View, Text, ScrollView, TouchableOpacity, StyleSheet, Modal, SafeAreaView } from 'react-native';
+import { Colors } from '../design-tokens/colors';
+import { Typography } from '../design-tokens/typography';
+import { MONTHS, getDayStatus, buildCalendarCells } from '../utils/dateUtils';
+import { CalendarGrid } from './CalendarGrid';
+import { DayDetailCard } from './DayDetailCard';
+import { useRitualStore } from '../store/ritualStore';
+
+interface DaysSheetProps {
+  visible: boolean;
+  onClose: () => void;
+}
+
+export function DaysSheet({ visible, onClose }: DaysSheetProps) {
+  const today = new Date();
+  const [view, setView] = useState({ y: today.getFullYear(), m: today.getMonth() });
+  const [sel, setSel] = useState({ y: today.getFullYear(), m: today.getMonth(), d: today.getDate() });
+
+  const moveMonth = (delta: number) => setView((v) => {
+    let m = v.m + delta, y = v.y;
+    if (m < 0) { m = 11; y--; }
+    if (m > 11) { m = 0; y++; }
+    return { y, m };
+  });
+
+  const completionData = useRitualStore((s) => s.completions);
+  const cells = buildCalendarCells(view.y, view.m);
+  const selStatus = getDayStatus(sel.y, sel.m, sel.d, completionData);
+
+  return (
+    <Modal visible={visible} animationType="slide" presentationStyle="pageSheet" onRequestClose={onClose}>
+      <SafeAreaView style={{ flex: 1, backgroundColor: Colors.surface }}>
+        <View style={styles.handle} />
+        <ScrollView style={styles.body} contentContainerStyle={styles.bodyContent}>
+          <View style={styles.headerRow}>
+            <TouchableOpacity onPress={onClose} style={styles.closeBtn} accessibilityRole="button" accessibilityLabel="Close calendar">
+              <Text style={{ fontSize: 16, color: 'rgba(30,30,30,0.6)' }}>✕</Text>
+            </TouchableOpacity>
+            <Text style={[Typography.sectionEyebrow, { color: 'rgba(30,30,30,0.4)' }]}>YOUR DAYS</Text>
+            <View style={{ width: 32 }} />
+          </View>
+
+          <Text style={[Typography.title, { fontSize: 26 }]}>
+            Look back<Text style={{ color: Colors.accent }}>,</Text> and plan ahead.
+          </Text>
+
+          <View style={styles.monthRow}>
+            <TouchableOpacity onPress={() => moveMonth(-1)} style={styles.monthBtn} accessibilityRole="button" accessibilityLabel="Previous month">
+              <Text style={{ fontSize: 16, color: 'rgba(30,30,30,0.6)' }}>‹</Text>
+            </TouchableOpacity>
+            <Text style={[Typography.title2, { fontVariant: ['tabular-nums'] as any }]}>
+              {MONTHS[view.m]} {view.y}
+            </Text>
+            <TouchableOpacity onPress={() => moveMonth(1)} style={styles.monthBtn} accessibilityRole="button" accessibilityLabel="Next month">
+              <Text style={{ fontSize: 16, color: 'rgba(30,30,30,0.6)' }}>›</Text>
+            </TouchableOpacity>
+          </View>
+
+          <CalendarGrid
+            year={view.y}
+            month={view.m}
+            cells={cells}
+            selected={sel}
+            onSelect={(d) => setSel({ y: view.y, m: view.m, d })}
+            completionData={completionData}
+          />
+
+          <DayDetailCard selected={sel} status={selStatus} />
+        </ScrollView>
+      </SafeAreaView>
+    </Modal>
+  );
+}
+
+const styles = StyleSheet.create({
+  handle: { width: 36, height: 5, borderRadius: 3, backgroundColor: 'rgba(30,30,30,0.15)', alignSelf: 'center', marginTop: 10 },
+  body: { flex: 1 },
+  bodyContent: { paddingHorizontal: 22, paddingBottom: 40 },
+  headerRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 },
+  closeBtn: { width: 32, height: 32, borderRadius: 16, backgroundColor: 'rgba(30,30,30,0.05)', alignItems: 'center', justifyContent: 'center' },
+  monthRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginVertical: 20 },
+  monthBtn: { width: 34, height: 34, borderRadius: 17, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center', borderWidth: 0.5, borderColor: 'rgba(30,30,30,0.1)' },
+});

@@ -1,0 +1,88 @@
+import React from 'react';
+import {
+  View,
+  Text,
+  StyleSheet,
+  Modal,
+  SafeAreaView,
+  TouchableOpacity,
+  ActivityIndicator,
+} from 'react-native';
+import { Colors } from '../design-tokens/colors';
+import { Typography } from '../design-tokens/typography';
+import { isGoogleConfigured } from '../auth/googleConfig';
+import { useAccountSignIn } from '../auth/useAccountSignIn';
+import { useSupabaseBackend } from '../backend/flags';
+import { isLinkingEnabled } from '../supabase/linkingConfig';
+import { GoogleSignInButton } from './GoogleSignInButton';
+
+interface SignInSheetProps {
+  visible: boolean;
+  onClose: () => void;
+  /** Fires when the credential restored a pre-existing account (returning user). */
+  onAccountRestored?: () => void;
+}
+
+export function SignInSheet({ visible, onClose, onAccountRestored }: SignInSheetProps) {
+  const { appleAvailable, busy, signInApple, providerSignIn } = useAccountSignIn(
+    onClose,
+    onAccountRestored,
+  );
+  // Button-level self-disable: under the Supabase flag, Manual Linking is a
+  // dashboard toggle the client can't read — until isLinkingEnabled is set, the
+  // link path would error on tap, so hide the providers entirely. Flag off ⇒
+  // linkingActive true ⇒ no behavior change (matches the isGoogleConfigured gate).
+  const linkingActive = !useSupabaseBackend || isLinkingEnabled;
+  const appleEnabled = appleAvailable && linkingActive;
+  const googleEnabled = isGoogleConfigured && linkingActive;
+  const noProviders = !appleEnabled && !googleEnabled;
+
+  return (
+    <Modal visible={visible} animationType="slide" presentationStyle="pageSheet" onRequestClose={onClose}>
+      <SafeAreaView style={styles.container}>
+        <View style={styles.header}>
+          <TouchableOpacity onPress={onClose} accessibilityRole="button" accessibilityLabel="Close">
+            <Text style={styles.close}>✕</Text>
+          </TouchableOpacity>
+        </View>
+        <View style={styles.body}>
+          <Text style={Typography.title}>Keep your rituals safe</Text>
+          <Text style={[Typography.subheadline, styles.sub]}>
+            Link an account so your rituals and history survive a reinstall or a new phone.
+          </Text>
+          {busy && <ActivityIndicator color={Colors.accent} style={styles.spinner} />}
+          {appleEnabled && (
+            <TouchableOpacity
+              style={[styles.btn, styles.apple]}
+              onPress={signInApple}
+              disabled={busy}
+              accessibilityRole="button"
+              accessibilityLabel="Link your account with Apple"
+              accessibilityState={{ disabled: busy, busy }}
+              aria-busy={busy}
+            >
+              <Text style={styles.appleText}> Continue with Apple</Text>
+            </TouchableOpacity>
+          )}
+          {googleEnabled && <GoogleSignInButton signIn={providerSignIn} />}
+          {noProviders && (
+            <Text style={[Typography.caption, styles.note]}>Sign-in isn’t available in this build yet.</Text>
+          )}
+        </View>
+      </SafeAreaView>
+    </Modal>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: { flex: 1, backgroundColor: Colors.surface },
+  header: { flexDirection: 'row', justifyContent: 'flex-end', padding: 18 },
+  close: { fontSize: 18, color: Colors.textTertiary },
+  body: { flex: 1, paddingHorizontal: 28, paddingTop: 12 },
+  sub: { color: 'rgba(30,30,30,0.55)', marginTop: 8, marginBottom: 28 },
+  spinner: { marginBottom: 16 },
+  btn: { height: 52, borderRadius: 12, alignItems: 'center', justifyContent: 'center', marginBottom: 12 },
+  apple: { backgroundColor: '#000' },
+  appleText: { color: '#fff', fontFamily: Typography.bodyMedium.fontFamily, fontSize: 16, fontWeight: '600' },
+  note: { color: 'rgba(30,30,30,0.5)', marginTop: 8 },
+});

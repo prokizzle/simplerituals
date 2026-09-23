@@ -1,0 +1,95 @@
+import React from 'react';
+import { View, Text, TouchableOpacity, ScrollView, StyleSheet } from 'react-native';
+import { Colors } from '../../design-tokens/colors';
+import { Typography } from '../../design-tokens/typography';
+import { PACK_OPTIONS } from './types';
+import type { PackScreenProps } from './types';
+
+export function PackScreen({
+  selectedId,
+  hasCustomRitual = false,
+  customRitualName,
+  options = PACK_OPTIONS,
+  onSelect,
+  onStartCustom,
+}: PackScreenProps) {
+  return (
+    <ScrollView contentContainerStyle={styles.screen}>
+      <Text style={styles.heroText}>What would make tomorrow feel a little better<Text style={{ color: Colors.accent }}>?</Text></Text>
+      <Text style={styles.subheadline}>Begin with one act you can return to. You can grow the list whenever it feels useful.</Text>
+      <View style={styles.choices}>
+        {onStartCustom && (
+          <TouchableOpacity
+            style={[styles.customChoice, hasCustomRitual && styles.customChoiceSelected]}
+            onPress={onStartCustom}
+            activeOpacity={0.7}
+            accessibilityRole="radio"
+            accessibilityLabel={customRitualName ? `Edit ${customRitualName}` : 'Create one personal ritual'}
+            accessibilityState={{ checked: hasCustomRitual }}
+            aria-checked={hasCustomRitual}
+          >
+            <View style={styles.customCopy}>
+              <Text style={styles.customLabel}>{customRitualName ? 'YOUR FIRST RITUAL' : 'MAKE IT PERSONAL'}</Text>
+              <Text style={styles.customTitle}>{customRitualName ?? 'Create one ritual'}</Text>
+              <Text style={styles.customDetail}>{customRitualName ? 'Tap to make a change' : 'Name it, choose its moment, keep it small.'}</Text>
+            </View>
+            <Text style={styles.customAction}>{customRitualName ? 'Edit' : 'Create'}</Text>
+          </TouchableOpacity>
+        )}
+        {options.length > 0 && (
+          <>
+            <Text style={styles.orLabel}>OR START WITH A READY-MADE LIST</Text>
+            <View style={styles.packList}>
+              {options.map((p, index) => {
+                const selected = !hasCustomRitual && p.id === selectedId;
+                return (
+                  <TouchableOpacity
+                    key={p.id}
+                    style={[styles.packRow, index < options.length - 1 && styles.packDivider]}
+                    onPress={() => onSelect(p.id)}
+                    activeOpacity={0.7}
+                    accessibilityRole="radio"
+                    accessibilityLabel={`${p.name}, ${p.count} rituals`}
+                    accessibilityState={{ checked: selected }}
+                    aria-checked={selected}
+                  >
+                    <View style={{ flex: 1 }}>
+                      <Text style={styles.packTitle}>{p.name}</Text>
+                      <Text style={styles.packDetail}>{p.sub} · {p.count} rituals</Text>
+                    </View>
+                    <View style={[styles.radio, selected && styles.radioSelected]}>
+                      {selected && <View style={styles.radioDot} />}
+                    </View>
+                  </TouchableOpacity>
+                );
+              })}
+            </View>
+          </>
+        )}
+      </View>
+    </ScrollView>
+  );
+}
+
+const styles = StyleSheet.create({
+  screen: { paddingHorizontal: 32, paddingTop: 18, paddingBottom: 160 },
+  heroText: { fontFamily: Typography.largeTitle.fontFamily, fontSize: 36, lineHeight: 41, color: Colors.textPrimary, letterSpacing: -0.4 },
+  subheadline: { ...Typography.subheadline, marginTop: 12, color: 'rgba(30,30,30,0.72)' },
+  choices: { marginTop: 28 },
+  customChoice: { minHeight: 132, padding: 20, borderRadius: 16, backgroundColor: Colors.accentSoft, justifyContent: 'space-between', flexDirection: 'row', alignItems: 'flex-end' },
+  customChoiceSelected: { backgroundColor: '#DCE9D8' },
+  customCopy: { flex: 1, paddingRight: 18 },
+  customLabel: { ...Typography.captionBold, color: Colors.accentText, letterSpacing: 1.5 },
+  customTitle: { ...Typography.title2, fontSize: 24, marginTop: 18 },
+  customDetail: { ...Typography.caption, color: 'rgba(31,51,32,0.72)', marginTop: 5 },
+  customAction: { ...Typography.captionBold, color: Colors.accentText, minHeight: 44, textAlignVertical: 'center' },
+  orLabel: { ...Typography.captionBold, color: 'rgba(30,30,30,0.62)', letterSpacing: 1.2, marginTop: 26, marginBottom: 10 },
+  packList: { backgroundColor: Colors.surface, borderRadius: 16, paddingHorizontal: 16 },
+  packRow: { minHeight: 78, flexDirection: 'row', alignItems: 'center', gap: 16 },
+  packDivider: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: Colors.hairlineSolid },
+  packTitle: { ...Typography.bodyMedium, fontSize: 16 },
+  packDetail: { ...Typography.caption, color: 'rgba(30,30,30,0.65)', marginTop: 3 },
+  radio: { width: 22, height: 22, borderRadius: 11, borderWidth: 1.5, borderColor: 'rgba(30,30,30,0.18)', alignItems: 'center', justifyContent: 'center' },
+  radioSelected: { borderColor: Colors.accent },
+  radioDot: { width: 10, height: 10, borderRadius: 5, backgroundColor: Colors.accent },
+});

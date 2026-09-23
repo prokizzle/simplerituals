@@ -1,0 +1,59 @@
+import React from 'react';
+import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import { Feather } from '@expo/vector-icons';
+import { Colors } from '../design-tokens/colors';
+import { Typography } from '../design-tokens/typography';
+
+interface UpdateBannerProps {
+  onReload: () => void;
+  onDismiss: () => void;
+}
+
+/**
+ * A thin, dismissible offer to apply a downloaded update.
+ *
+ * Deliberately not a modal. Someone opens this app for fifteen seconds to tick
+ * one thing off, and a dialog demanding a decision about app updates is the kind
+ * of friction the product removed streaks to avoid. A strip they can ignore
+ * costs nothing; the update applies on the next cold start regardless.
+ */
+export function UpdateBanner({ onReload, onDismiss }: UpdateBannerProps) {
+  return (
+    <View style={styles.root} accessibilityRole="alert">
+      <Text style={styles.label} numberOfLines={1}>An update is ready</Text>
+      <TouchableOpacity
+        onPress={onReload}
+        style={styles.cta}
+        accessibilityRole="button"
+        accessibilityLabel="Reload now to apply the update"
+      >
+        <Text style={styles.ctaText}>Reload now</Text>
+      </TouchableOpacity>
+      <TouchableOpacity
+        onPress={onDismiss}
+        style={styles.dismiss}
+        accessibilityRole="button"
+        accessibilityLabel="Dismiss update notice"
+      >
+        <Feather name="x" size={15} color={Colors.textTertiary} />
+      </TouchableOpacity>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  root: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    paddingLeft: 16,
+    paddingRight: 6,
+    paddingVertical: 8,
+    backgroundColor: Colors.accentSoft,
+  },
+  label: { ...Typography.caption, color: Colors.accentText, flex: 1 },
+  cta: { minHeight: 32, paddingHorizontal: 10, justifyContent: 'center' },
+  ctaText: { ...Typography.captionBold, color: Colors.accentText },
+  // 44pt-wide target around a 15pt glyph, per the accessibility contract.
+  dismiss: { width: 44, minHeight: 32, alignItems: 'center', justifyContent: 'center' },
+});

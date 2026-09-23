@@ -1,0 +1,156 @@
+import React, { useEffect, useState } from 'react';
+import {
+  Modal,
+  SafeAreaView,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native';
+import { Colors } from '../design-tokens/colors';
+import { Typography } from '../design-tokens/typography';
+import { Ritual, TimeOfDay } from '../data/rituals';
+import {
+  RitualEditorFields,
+  RitualEditorValue,
+} from './RitualEditorFields';
+import { useRitualEditorActions } from '../hooks/useRitualEditorActions';
+import { Feather } from '@expo/vector-icons';
+
+export type { RitualEditorValue } from './RitualEditorFields';
+
+interface AddRitualSheetProps {
+  visible: boolean;
+  ritual?: Ritual | null;
+  initialWindow?: TimeOfDay;
+  availableWindows?: TimeOfDay[];
+  onClose: () => void;
+  onSave: (data: RitualEditorValue) => void | boolean | Promise<void | boolean>;
+  onDelete?: () => void | boolean | Promise<void | boolean>;
+}
+
+const ALL_WINDOWS: TimeOfDay[] = ['morning', 'afternoon', 'evening'];
+
+function valueForRitual(
+  ritual: Ritual | null | undefined,
+  initialWindow: TimeOfDay,
+): RitualEditorValue {
+  if (!ritual) return { name: '', tier: 'should', time: '', window: initialWindow };
+  return {
+    name: ritual.n,
+    tier: ritual.tier,
+    time: ritual.t,
+    window: initialWindow,
+  };
+}
+
+export function AddRitualSheet({
+  visible,
+  ritual,
+  initialWindow = 'morning',
+  availableWindows = ALL_WINDOWS,
+  onClose,
+  onSave,
+  onDelete,
+}: AddRitualSheetProps) {
+  const [value, setValue] = useState(() => valueForRitual(ritual, initialWindow));
+  const editing = !!ritual;
+  const {
+    busy,
+    canSave,
+    confirmDelete,
+    deleting,
+    handleSave,
+    saving,
+  } = useRitualEditorActions(value, onSave, onDelete, onClose);
+
+  useEffect(() => {
+    if (visible) setValue(valueForRitual(ritual, initialWindow));
+  }, [initialWindow, ritual, visible]);
+
+  return (
+    <Modal visible={visible} animationType="slide" presentationStyle="pageSheet" onRequestClose={busy ? () => {} : onClose}>
+      <SafeAreaView style={styles.safeArea}>
+        <View style={styles.handle} />
+        {/* Toolbar sits OUTSIDE the ScrollView so it stays put when the keyboard is
+            up. Delete used to live at the bottom of the scroll content, which the
+            keyboard covered exactly when someone was editing the name. */}
+        <View style={styles.headerRow}>
+          <View style={styles.leftCluster}>
+            <TouchableOpacity
+              onPress={onClose} disabled={busy}
+              style={[styles.headerAction, busy && styles.disabledAction]}
+              accessibilityRole="button" accessibilityLabel={editing ? 'Cancel editing' : 'Cancel new ritual'}
+              accessibilityState={{ disabled: busy }}
+            >
+              <Text style={styles.cancelText}>Cancel</Text>
+            </TouchableOpacity>
+            {/* Grouped with Cancel, deliberately not beside Save: the two
+                destructive-ish actions sit together and the primary stays isolated. */}
+            {editing && onDelete && (
+              <TouchableOpacity
+                onPress={confirmDelete} disabled={busy}
+                style={[styles.deleteButton, busy && styles.disabledAction]}
+                accessibilityRole="button"
+                accessibilityLabel={deleting ? 'Deleting ritual' : 'Delete ritual'}
+                accessibilityState={{ disabled: busy, busy: deleting }}
+              >
+                <Feather name="trash-2" size={18} color={Colors.destructive} />
+              </TouchableOpacity>
+            )}
+          </View>
+          {/* Absolutely centred, not a flex sibling: the left cluster's width changes
+              with the trash icon (edit vs new), so `space-between` — or a flex:1 title —
+              would shift the heading between the two modes.
+
+              pointerEvents lives on this WRAPPING VIEW, not on the Text. A full-width
+              overlay sits on top of Cancel and Save, and Android does not reliably honour
+              pointerEvents on a Text — which would have made both buttons dead there. */}
+          <View style={styles.titleWrap} pointerEvents="none">
+            <Text style={styles.eyebrow}>{editing ? 'EDIT RITUAL' : 'NEW RITUAL'}</Text>
+          </View>
+          <TouchableOpacity
+            onPress={handleSave}
+            disabled={!canSave}
+            style={[styles.saveButton, !canSave && styles.saveButtonDisabled]}
+            accessibilityRole="button"
+            accessibilityLabel="Save ritual"
+            accessibilityState={{ disabled: !canSave }}
+          >
+            <Text style={styles.saveText}>{saving ? 'Saving…' : 'Save'}</Text>
+          </TouchableOpacity>
+        </View>
+        <ScrollView style={styles.body} contentContainerStyle={styles.bodyContent} keyboardShouldPersistTaps="handled">
+          <RitualEditorFields
+            value={value}
+            availableWindows={availableWindows}
+            onChange={setValue}
+          />
+
+          <Text style={styles.note}>Keep it small enough to return to tomorrow.</Text>
+        </ScrollView>
+      </SafeAreaView>
+    </Modal>
+  );
+}
+
+const styles = StyleSheet.create({
+  safeArea: { flex: 1, backgroundColor: Colors.surface },
+  handle: { width: 36, height: 5, borderRadius: 3, backgroundColor: 'rgba(30,30,30,0.15)', alignSelf: 'center', marginTop: 10 },
+  body: { flex: 1 },
+  bodyContent: { paddingHorizontal: 24, paddingBottom: 40 },
+  headerRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12, paddingHorizontal: 24, position: 'relative' },
+  leftCluster: { flexDirection: 'row', alignItems: 'center' },
+  headerAction: { minWidth: 64, minHeight: 44, justifyContent: 'center' },
+  cancelText: { fontFamily: Typography.body.fontFamily, fontSize: 15, color: 'rgba(30,30,30,0.72)' },
+  titleWrap: { position: 'absolute', left: 0, right: 0, alignItems: 'center' },
+  eyebrow: { ...Typography.sectionEyebrow, color: 'rgba(30,30,30,0.65)', textAlign: 'center' },
+  saveButton: { minWidth: 64, minHeight: 44, paddingHorizontal: 16, borderRadius: 999, backgroundColor: Colors.accent, alignItems: 'center', justifyContent: 'center' },
+  saveButtonDisabled: { opacity: 0.4 },
+  saveText: { fontFamily: Typography.captionBold.fontFamily, fontSize: 13, fontWeight: '600', color: '#fff' },
+  disabledAction: { opacity: 0.45 },
+  note: { ...Typography.caption, color: 'rgba(30,30,30,0.65)', fontStyle: 'italic', textAlign: 'center', marginTop: 24 },
+  // 44pt hit target around an 18pt glyph, per the accessibility contract.
+  deleteButton: { width: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
+});

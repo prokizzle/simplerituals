@@ -1,0 +1,29 @@
+# Feature: Assistive-technology-navigable interface
+
+## What
+Every interactive element announces what it is, what it is called and whether it is currently selected, checked or disabled — tabs, check circles, switches, radio choices, calendar days, sheet close buttons and step indicators included. Touch targets meet the platform minimum, and small check circles carry extra invisible touch area around them. Error and status messages announce themselves when they appear.
+
+## Why
+Someone using a screen reader has to be able to complete the same daily loop as everyone else, and store review checks for it. Building the labels in at each control rather than retrofitting them keeps the whole surface usable rather than only the parts that happened to get attention.
+
+## Acceptance Criteria
+- [ ] Tabs announce their name and whether they are selected.
+- [ ] Ritual completion circles announce as checkboxes with their checked state and carry extra touch area beyond their visible size.
+- [ ] The reminders control announces as a switch with its on/off state.
+- [ ] Part-of-day, commitment-level and starter-list choices announce as radio options with their checked state.
+- [ ] Calendar days announce their date and their kept, missed or today status.
+- [ ] Disabled actions announce that they are disabled.
+- [ ] Primary touch targets are at least the platform minimum size.
+- [ ] The startup error and the failed-check-in banner announce themselves politely when they appear.
+
+## Related
+- [Project Intent](project-intent.md)
+- [Decision: Explicit Accessibility on Every Touchable](../decisions/018-explicit-accessibility-on-every-touchable.md)
+- [Decision: Single Test Runner Strategy](../decisions/020-vitest-jsdom-testing-strategy.md)
+- [Pattern: Accessible Touchable Declaration](../knowledge/patterns/accessible-touchable.md)
+- [Pattern: Component Test Through the Web Alias](../knowledge/patterns/rn-web-component-test.md)
+
+## Status
+- **Created**: 2026-08-04 (Phase: Intent)
+- **Status**: Active (already implemented)
+- **Note**: Extracted from the accessibility declarations on the shipped touchables, live regions and their tests, then rewritten in user-facing language with all technical choices moved to the linked decisions and patterns.

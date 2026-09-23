@@ -1,0 +1,49 @@
+{
+  "cli": {
+    "version": ">= 14.0.0",
+    "appVersionSource": "remote"
+  },
+  "build": {
+    "development": {
+      "developmentClient": true,
+      "distribution": "internal",
+      "env": {
+        "SENTRY_DISABLE_AUTO_UPLOAD": "true"
+      },
+      "ios": {
+        "simulator": false
+      },
+      "channel": "development"
+    },
+    "preview": {
+      "distribution": "internal",
+      "env": {
+        "SENTRY_DISABLE_AUTO_UPLOAD": "true"
+      },
+      "ios": {
+        "simulator": false
+      },
+      "channel": "preview"
+    },
+    "production": {
+      "autoIncrement": true,
+      "env": {
+        "EXPO_PUBLIC_USE_SUPABASE": "false"
+      },
+      "ios": {
+        "image": "latest"
+      },
+      "channel": "production"
+    }
+  },
+  "submit": {
+    "production": {
+      "ios": {
+        "ascAppId": "6762166301",
+        "ascApiKeyPath": "${APP_STORE_CONNECT_API_KEY_KEY_FILEPATH}",
+        "ascApiKeyId": "${APP_STORE_CONNECT_API_KEY_KEY_ID}",
+        "ascApiKeyIssuerId": "${APP_STORE_CONNECT_API_KEY_ISSUER_ID}"
+      }
+    }
+  }
+}

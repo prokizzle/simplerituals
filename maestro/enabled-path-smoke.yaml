@@ -1,0 +1,69 @@
+appId: com.feelingmindful.simplerituals
+name: Enabled path smoke
+tags:
+  - smoke
+---
+- launchApp:
+    clearState: true
+    permissions:
+      notifications: deny
+- extendedWaitUntil:
+    visible: "One small ritual"
+    timeout: 20000
+
+# Onboard with a custom ritual, through the four-step flow:
+# welcome -> choose -> preview -> reminders.
+- tapOn: "Begin with one ritual"
+- tapOn: "Create one personal ritual"
+- tapOn: "Ritual name"
+- inputText: "Onboarding Smoke Ritual"
+- tapOn: "Save ritual"
+- tapOn: "Continue with my ritual"
+- assertVisible: "Onboarding Smoke Ritual"
+- tapOn: "This feels right"
+- tapOn: "Skip reminders and open Today"
+- extendedWaitUntil:
+    visible: "Onboarding Smoke Ritual"
+    timeout: 20000
+
+# Update it and verify persistence after process death.
+- tapOn: "View details for Onboarding Smoke Ritual"
+- tapOn: "Ritual name"
+- eraseText
+- inputText: "Persisted Smoke Ritual"
+- tapOn: "Save ritual"
+- extendedWaitUntil:
+    visible: "Persisted Smoke Ritual"
+    timeout: 10000
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible: "Persisted Smoke Ritual"
+    timeout: 20000
+
+# Delete it and confirm the list updates.
+- tapOn: "View details for Persisted Smoke Ritual"
+- tapOn: "Delete ritual"
+- tapOn: "Delete"
+- extendedWaitUntil:
+    notVisible: "Persisted Smoke Ritual"
+    timeout: 10000
+
+# A clean offline launch deterministically exercises startup retry on Android.
+# iOS simulators cannot toggle airplane mode; unit/integration coverage owns it.
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - stopApp
+      - setAirplaneMode: enabled
+      - clearState
+      - launchApp
+      - extendedWaitUntil:
+          visible: "Couldn’t load your rituals"
+          timeout: 20000
+      - setAirplaneMode: disabled
+      - tapOn: "Retry loading your rituals"
+      - extendedWaitUntil:
+          visible: "One small ritual"
+          timeout: 20000
