@@ -409,15 +409,15 @@
       "copyrightLine": "Copyright (c) Meta Platforms, Inc. and affiliates.",
       "text": "MIT License\n\nCopyright (c) Meta Platforms, Inc. and affiliates.\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE."
     },
-    "@revenuecat/purchases-js-hybrid-mappings@18.37.0": {
+    "@revenuecat/purchases-js-hybrid-mappings@19.0.0": {
       "upstream": "https://github.com/RevenueCat/purchases-hybrid-common",
-      "url": "https://raw.githubusercontent.com/RevenueCat/purchases-hybrid-common/18.37.0/LICENSE",
+      "url": "https://raw.githubusercontent.com/RevenueCat/purchases-hybrid-common/19.0.0/LICENSE",
       "copyrightLine": "Copyright (c) 2019 RevenueCat, Inc.",
       "text": "MIT License\n\nCopyright (c) 2019 RevenueCat, Inc.\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE."
     },
-    "@revenuecat/purchases-typescript-internal@18.37.0": {
+    "@revenuecat/purchases-typescript-internal@19.0.0": {
       "upstream": "https://github.com/RevenueCat/purchases-hybrid-common",
-      "url": "https://raw.githubusercontent.com/RevenueCat/purchases-hybrid-common/18.37.0/LICENSE",
+      "url": "https://raw.githubusercontent.com/RevenueCat/purchases-hybrid-common/19.0.0/LICENSE",
       "copyrightLine": "Copyright (c) 2019 RevenueCat, Inc.",
       "text": "MIT License\n\nCopyright (c) 2019 RevenueCat, Inc.\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE."
     },
@@ -770,7 +770,7 @@
       ],
       "verdict": "yes",
       "scope": "whole-upstream",
-      "checkedAtVersion": "18.37.0 (git tag `18.37.0`, no `v` prefix — `v18.37.0` 404s for every path). Both packages' own package.json at this tag confirm name and version 18.37.0, so this is the exact installed release, not the default branch.",
+      "checkedAtVersion": "19.0.0 (git tag `19.0.0`, no `v` prefix). Both packages' own package.json at this tag confirm name and version 19.0.0; root LICENSE has the same MIT text and RevenueCat copyright, so this is the exact installed release, not the default branch.",
       "verifiedIndependently": true,
       "hasRealCopyrightLine": true
     },
