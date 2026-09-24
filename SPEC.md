@@ -28,7 +28,7 @@ I.native: `expo-apple-authentication`, `expo-auth-session`, `expo-notifications`
 I.auth: `src/backend/accountLinking.ts` → `linked {uid}` \| `switched {uid}`.
 I.merge: Firestore `/users/{uid}/{rituals,completions,profile}` → existing-first ritual union + completion-id union.
 I.delete: `src/backend/dataReset.ts` → verified remote data + provider credential + auth-user deletion.
-I.revoke: `simpleRitualsAppleRevoke` in `feeling-mindful/feeling-mindful-backend` (`functions/src/simple-rituals-apple-revoke.ts`) → `POST https://us-central1-<project>.cloudfunctions.net/simpleRitualsAppleRevoke`, `Authorization: Bearer <Firebase ID token>` + `{authorizationCode}`; `204`.
+I.revoke: `simpleRitualsAppleRevoke` in `backend/firebase/functions/src/simple-rituals-apple-revoke.ts` (monorepo root) → `POST https://us-central1-<project>.cloudfunctions.net/simpleRitualsAppleRevoke`, `Authorization: Bearer <Firebase ID token>` + `{authorizationCode}`; `204`.
 I.iap: RevenueCat current offering → product `com.feelingmindful.simplerituals.pro.lifetime` + `PRODUCT_CATEGORY.NON_SUBSCRIPTION`; entitlement `Simple Rituals Pro`.
 I.state: `src/store/ritualStore.ts` → optimistic ritual/completion state + durable backend result.
 I.startup: `App.tsx` → loading \| onboarding \| feed \| recoverable error.

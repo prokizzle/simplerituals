@@ -14,13 +14,15 @@ writable only by its owning uid, in the shared `goodparts-prod` project.
 | Ruleset | `projects/goodparts-prod/rulesets/9170d047-12da-4d4d-933b-890dd1560e3d` |
 | Ruleset createTime | `2026-06-21T08:03:30.293887Z` |
 | Release updateTime | `2026-06-21T08:03:32.985277Z` |
-| Source of truth | `feeling-mindful-backend/firestore.rules` |
+| Source of truth | `backend/firebase/firestore.rules` in the monorepo since 2026-09-23 (decision 028). At this audit: `feeling-mindful-backend/firestore.rules` |
 | Deployed sha256 | `3602c673c242a61729a619d00b918bd189dd4c7b0a8f9efd9e8e44cf1dc80456` |
-| Repo sha256 | `3602c673c242a61729a619d00b918bd189dd4c7b0a8f9efd9e8e44cf1dc80456` |
-| Diff verdict | **IN SYNC** — deployed rules are byte-identical to the repo source |
+| Repo sha256 | At this audit, `3602c673c242a61729a619d00b918bd189dd4c7b0a8f9efd9e8e44cf1dc80456` (`feeling-mindful-backend`). `backend/firebase/firestore.rules`: `05c0a748edd6259ba20d903f2110ef3102151930c8133cb1969a22a03aaf80fe` |
+| Diff verdict | **IN SYNC** at this audit. Since 2026-09-23, **pending deploy**: the new source adds profile owner-delete and closes the nested server-only paths. Deploy it with `backend/firebase/README.md`, then record the new ruleset here |
 
 Fetched via the Firebase Rules REST API (`firebaserules.googleapis.com`) using
-`gcloud auth print-access-token` with `x-goog-user-project: goodparts-prod`.
+`gcloud auth print-access-token` with `x-goog-user-project: goodparts-prod`. Re-read the same
+way on 2026-09-23 (SIM-212): the release still points at ruleset `9170d047…`, and the source's
+sha256 is unchanged.
 
 <details>
 <summary>Deployed rules (86 lines, verbatim)</summary>
@@ -152,6 +154,9 @@ unauthenticated client.
 block 1's *allow* path is effectively untested for the two collections this app depends
 on. A future edit to the exclusion list or to block 1 could silently break SIM.
 
+*Status 2026-09-23:* closed in `backend/firebase/`. The suite covers `rituals` and
+`completions`, profile owner-delete, and a sweep of every collection account deletion deletes.
+
 ### F3 — The rules suite has never run in CI (verification gap, confirmed)
 The rules suite is `describe.skip` unless `FIRESTORE_EMULATOR_HOST` is set
 (`firestore-rules.test.ts:16`). No file or workflow step in the backend repo sets that
@@ -181,6 +186,10 @@ testing nothing. Fix in SIM-209 Task 4: wrap the step in
 `FIRESTORE_EMULATOR_HOST`, and runs the suite for real (verified locally: 10 tests run
 and pass).
 
+*Status 2026-09-23:* closed in `backend/firebase/`. `backend-firebase.yml` runs the suite
+under `emulators:exec` with a `demo-` project, and `npm run test:rules` now fails instead of
+skipping when no emulator is running.
+
 ### F4 — Cross-app isolation rests on uids alone (architectural risk)
 Rules are uid-scoped with no app/tenant namespace. SimpleRituals and the sibling IFS app
 share the `users/{uid}` tree in `goodparts-prod`. In one Firebase project the same
@@ -193,9 +202,15 @@ architectural and are tracked by the sibling team's **FMA-71** (Firebase backend
 multi-app scoping, ADR-0004) and **FMA-72** (Firestore: named databases for new apps).
 This audit records and links the risk; it does not re-architect the shared project here.
 
+*Status 2026-09-23:* the nesting bypass is closed in `backend/firebase/firestore.rules`,
+which applies the same server-only exclusions to the two-deep matcher, but only once that
+source is deployed. Scoping by uid alone remains.
+
 ## Linked issues
 
 - SIM-209 — this audit's parent issue
+- SIM-212 — the rules and the Apple revoke function restored to the monorepo's `backend/firebase/`
 - FMA-71 — Firebase backend multi-app scoping (ADR-0004)
 - FMA-72 — Firestore: named databases for new apps
-- Decision: `context/decisions/027-firestore-rules-custody-and-testing.md`
+- Decision: `context/decisions/027-firestore-rules-custody-and-testing.md` (superseded)
+- Decision: `context/decisions/028-rules-and-revoke-function-in-backend-firebase.md`

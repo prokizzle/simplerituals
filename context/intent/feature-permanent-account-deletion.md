@@ -22,6 +22,7 @@ Deleting an account on request is both a store requirement and basic respect for
 - [Decision: Primary Backend Ships, Alternate Gated Off](../decisions/007-firebase-ships-supabase-gated-off.md)
 - [Decision: Provider-Aware Deletion State Machine](../decisions/009-provider-aware-deletion-state-machine.md)
 - [Decision: Server-Side Apple Sign-In Disconnect](../decisions/010-server-side-apple-token-revocation.md)
+- [Decision: Rules and Revoke Function in the Monorepo](../decisions/028-rules-and-revoke-function-in-backend-firebase.md)
 - [Decision: On-Device Reminders](../decisions/013-on-device-reminders.md)
 - [Pattern: Ordered Flow with Injected Steps](../knowledge/patterns/injected-steps-state-machine.md)
 - [Pattern: Flag-Dispatching Persistence Facade](../knowledge/patterns/flag-dispatch-backend-facade.md)

@@ -1,5 +1,9 @@
 # Decision: Firestore rules live with the backend, and the app carries a linked audit rather than a copy
 
+> **Superseded by** [Decision 028: The Firestore rules and the Apple revoke function live in the monorepo's backend/firebase](028-rules-and-revoke-function-in-backend-firebase.md).
+> After the fold into the monorepo, the rules and their tests moved together, for the reason
+> this decision gives, and `feeling-mindful-backend` is no longer their source of truth.
+
 ## Context
 `firestore.rules` does not exist in this repo. The rules that protect SimpleRituals'
 data live in `feeling-mindful-backend`, are deployed to the shared `goodparts-prod`
@@ -69,6 +73,8 @@ which revision was verified, without trusting a copy.
   and `profile/data` confirmed owner-only. See `docs/security/firestore-rules-audit.md`.
 - Pending: backend rules-suite coverage for `rituals`/`completions` and the CI-skip fix
   (SIM-209 Task 4).
+- 2026-09-23 — Task 4 landed only as `f1fbd26` in `feeling-mindful-backend`, never pushed. It
+  came into the monorepo's `backend/firebase/` with the rules (SIM-212); see decision 028.
 
 ## Related
 - [Project Intent](../intent/project-intent.md)
@@ -77,8 +83,11 @@ which revision was verified, without trusting a copy.
 - [Decision: Everything reaches persistence through a thin flag-dispatching facade](006-backend-facade-behind-flag.md)
 - [Decision: Firestore remains the production backend; the alternate backend ships hard-disabled](007-firebase-ships-supabase-gated-off.md)
 - [Audit: Firestore rules UID scoping](../../docs/security/firestore-rules-audit.md)
+- [Decision: The Firestore rules and the Apple revoke function live in the monorepo's backend/firebase](028-rules-and-revoke-function-in-backend-firebase.md)
+  — supersedes this decision
 
 ## Status
 - **Created**: 2026-09-21 (Phase: Verification)
-- **Status**: Accepted
-- **Note**: Written during SIM-209 from the deployed-rules verification.
+- **Status**: Superseded
+- **Note**: Written during SIM-209 from the deployed-rules verification. Superseded on
+  2026-09-23 by decision 028 (SIM-212).

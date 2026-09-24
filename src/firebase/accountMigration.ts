@@ -159,7 +159,7 @@ export async function readAccountSnapshot(uid: string): Promise<AccountSnapshot>
 
 /**
  * Profile fields the security rules reserve for the Admin SDK — see
- * `serverOnlyProfileFields()` in feeling-mindful/feeling-mindful-backend's firestore.rules. A create
+ * `serverOnlyProfileFields()` in backend/firebase/firestore.rules. A create
  * carrying any of them is refused outright, and an update that changes one is
  * refused too, because they gate billing and notification scheduling.
  *

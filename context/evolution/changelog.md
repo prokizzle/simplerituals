@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-09-23
+
+- Account deletion for Apple-linked people stopped working in the shipped app: every Cloud
+  Function in `goodparts-prod` was deleted, the revoke endpoint included, and deletion failed
+  closed with "Deletion incomplete". The endpoint and the Firestore rules are restored to the
+  monorepo's `backend/firebase/` (SIM-212), with the profile owner-delete rule the deletion
+  sweep needs. Both are pending deploy, rules first.
+- New decision 028 supersedes 027: the rules and their tests, and the revoke function, now live
+  in the monorepo. Decision 010 records the outage as an outcome, and `SPEC.md` I.revoke,
+  `AGENTS.md` and the rules audit point at the new home.
+
 ## 2026-09-22
 
 - Google sign-in now self-disables unless the current platform's OAuth client ID is configured.

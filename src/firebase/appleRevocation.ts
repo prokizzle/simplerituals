@@ -5,7 +5,7 @@ import type { User } from 'firebase/auth';
 // authorization codes and Firebase ID tokens to production. Static member
 // access is required for Metro to inline the value at build time — a dynamic
 // key would not be inlined. Region matches the function's declared region in
-// feeling-mindful-backend/functions/src/simple-rituals-apple-revoke.ts.
+// backend/firebase/functions/src/simple-rituals-apple-revoke.ts.
 const PROJECT_ID = process.env.EXPO_PUBLIC_FB_PROJECT_ID || 'goodparts-prod';
 const REGION = 'us-central1';
 const ENDPOINT = `https://${REGION}-${PROJECT_ID}.cloudfunctions.net/simpleRitualsAppleRevoke`;

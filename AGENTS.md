@@ -131,9 +131,12 @@ Follow patterns from `@context/knowledge/patterns/`.
   `@ts-expect-error`. Don't "fix" it by removing the import.
 - **Two separate products, one Firebase project:** `~/repos/feeling-mindful-backend`
   is a different app (IFS journaling) sharing `goodparts-prod`. Its ritual-reminder
-  Cloud Functions read a schema this app does NOT write. **Decision: reminders are
-  100% on-device local notifications (`src/notifications/scheduler.ts`), not backend
-  push.** Don't wire this app to that backend.
+  Cloud Functions (not deployed) read a schema this app does NOT write. **Decision:
+  reminders are 100% on-device local notifications (`src/notifications/scheduler.ts`),
+  not backend push.** Don't wire this app to that backend. The two server pieces this
+  app does use, `simpleRitualsAppleRevoke` and `firestore.rules`, live in the monorepo's
+  `backend/firebase/` (decision 028). The function's name and region are compiled into
+  shipped builds.
 - **Per-day `done` derives from completions** (single source of truth). The ritual
   doc holds only the durable definition; `done` is NEVER persisted on it — it's
   overlaid from today's completion doc on load. `src/store/ritualStore.ts`:

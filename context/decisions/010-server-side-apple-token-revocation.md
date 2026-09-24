@@ -45,9 +45,10 @@ with a comment explaining that this is "so a dev or staging build talks to that
 project's function instead of shipping real Apple authorization codes and Firebase ID
 tokens to production", and noting that "Static member access is required for Metro to
 inline the value at build time." `SPEC.md` I.revoke pins the contract:
-`POST /simple-rituals/account/apple/revoke` in
-`../feeling-mindful-backend/functions`, `Authorization: Bearer <Firebase ID token>` +
-`{authorizationCode}`, `204`.
+`simpleRitualsAppleRevoke` in the monorepo's `backend/firebase/functions/` (decision 028),
+`POST https://us-central1-<project>.cloudfunctions.net/simpleRitualsAppleRevoke`,
+`Authorization: Bearer <Firebase ID token>` + `{authorizationCode}`, `204`. The name,
+region and project are compiled into every shipped build, so they cannot change.
 
 Apple's replay protection is honoured in `src/auth/appleSignIn.ts`: a random raw nonce
 is generated with `Crypto.randomUUID()`, its SHA-256 hash is presented to Apple via
@@ -94,13 +95,19 @@ very hard to diagnose, so one helper owns it for both sign-in and deletion reaut
   handling and risks the two drifting apart.
 
 ## Outcomes
-Outcomes to be documented as project evolves.
+- 2026-09-23 — Every Cloud Function in `goodparts-prod` was deleted, this endpoint with them,
+  and it began answering 404. Deletion failed closed as designed: the throw stopped it before
+  `deleteData`, nothing was deleted, and the app showed "Deletion incomplete". The cost is
+  that no Apple-linked person could delete their account, which fails guideline 5.1.1(v). The
+  function was restored with the rules to the monorepo's `backend/firebase/` (SIM-212,
+  decision 028), and its deploy is pending.
 
 ## Related
 - [Project Intent](../intent/project-intent.md)
 - [Feature: Permanent account deletion](../intent/feature-permanent-account-deletion.md)
 - [Decision: Account deletion as an ordered state machine with injected side effects](009-provider-aware-deletion-state-machine.md)
 - [Decision: Anonymous-first auth, persisted on device, with optional provider linking](002-anonymous-first-auth-with-optional-linking.md)
+- [Decision: The Firestore rules and the Apple revoke function live in the monorepo's backend/firebase](028-rules-and-revoke-function-in-backend-firebase.md)
 - [Pattern: Ordered destructive flow with injected side effects and a re-entrancy guard](../knowledge/patterns/injected-steps-state-machine.md)
 
 ## Status
