@@ -1,5 +1,12 @@
 # Decision: A known credential becomes a restore, driven by a durable journal with existing-first merge and read-back verification
 
+> **Superseded in part by** [Decision 029: A known credential switches with the conflict's pendingToken, and the destination is proven before the source is deleted](029-pending-token-switch-and-proven-destination.md).
+> Two parts of this decision are replaced: the switch credential
+> (`credentialFromError(e) ?? … ?? credential`) and the order that deleted the source before
+> signing in. The original credential was spent by the link, so re-sending it failed for every
+> returning Apple user (SIM-218). The collision scope, the journal, the merge and the read-back
+> verification below still stand.
+
 ## Context
 Linking fails when the Apple or Google credential already belongs to another account —
 the exact situation of a returning person reinstalling the app — and surfacing that as
@@ -113,7 +120,15 @@ add documents mid-migration, and the test named above guards exactly that.
   explicit regression test asserting the containment behaviour instead.
 
 ## Outcomes
-Outcomes to be documented as project evolves.
+- 2026-09-24 (SIM-218) — The switch failed in production for a returning Apple user on build 24.
+  - `credentialFromError` returned `null`, because the link request never asked for the IdP
+    credential.
+  - `?? credential` therefore re-sent the Apple token that the link had just spent.
+  - The sign-in was refused after the library had been deleted, and the restore wrote all 28
+    documents back.
+  - The failure was never reported.
+
+  Decision 029 replaces the credential choice and the order.
 
 ## Related
 - [Project Intent](../intent/project-intent.md)
@@ -124,8 +139,11 @@ Outcomes to be documented as project evolves.
 - [Decision: Setup leads with the person's own ritual, and guards the destructive starter-list write twice](015-onboarding-custom-first-with-destructive-guard.md)
 - [Decision: Firestore remains the production backend; the alternate backend ships hard-disabled](007-firebase-ships-supabase-gated-off.md)
 - [Pattern: Staged durable journal with restore, existing-first merge and read-back verification](../knowledge/patterns/staged-migration-journal.md)
+- [Decision: A known credential switches with the conflict's pendingToken, and the destination is proven before the source is deleted](029-pending-token-switch-and-proven-destination.md)
+  — supersedes this decision's credential choice and order
 
 ## Status
 - **Created**: 2026-08-04 (Phase: Intent)
-- **Status**: Accepted
-- **Note**: Documented from existing implementation
+- **Status**: Accepted, superseded in part by decision 029
+- **Note**: Documented from existing implementation. On 2026-09-24 decision 029 (SIM-218)
+  replaced its credential choice and its delete-before-sign-in order.

@@ -55,4 +55,25 @@ describe('reportHandledError', () => {
       ritualId: 'r1',
     });
   });
+
+  it('passes tags and a fingerprint through to Sentry', () => {
+    reportHandledError('Sign-in failed', new Error('x'), { code: 'c' }, {
+      tags: { 'signin.code': 'c' },
+      fingerprint: ['sign-in-failed', 'c'],
+    });
+
+    const [, options] = vi.mocked(Sentry.captureException).mock.calls[0];
+    expect(options).toEqual({
+      extra: { message: 'Sign-in failed', code: 'c' },
+      tags: { 'signin.code': 'c' },
+      fingerprint: ['sign-in-failed', 'c'],
+    });
+  });
+
+  it('adds no scope to the event when the caller gives none', () => {
+    reportHandledError('Postpone failed', new Error('x'));
+
+    const [, options] = vi.mocked(Sentry.captureException).mock.calls[0];
+    expect(options).toEqual({ extra: { message: 'Postpone failed' } });
+  });
 });

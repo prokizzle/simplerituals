@@ -1,4 +1,5 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import type { MockInstance } from 'vitest';
 import { renderHook, act } from '@testing-library/react';
 
 // On a `switched` account-link the Supabase session has rotated to the existing
@@ -20,6 +21,8 @@ vi.mock('../store/ritualStore', () => ({
   useRitualStore: { getState },
 }));
 
+import * as Sentry from '@sentry/react-native';
+import { signInWithApple } from './appleSignIn';
 import { useAccountSignIn } from './useAccountSignIn';
 import type { LinkOutcome } from '../backend/accountLinking';
 
@@ -123,5 +126,69 @@ describe('useAccountSignIn handleOutcome', () => {
 
     expect(onDone).toHaveBeenCalledOnce();
     consoleError.mockRestore();
+  });
+});
+
+// SIM-218: build 24 only alerted, so the Firebase code behind "Sign-in failed"
+// was never seen. Every failure except a cancel is now reported, sanitized.
+describe('useAccountSignIn handleError', () => {
+  const EMAIL = 'someone@privaterelay.appleid.com';
+  // A Firebase auth error once the link asked for the IdP credential: its
+  // customData carries the Apple id token, the pendingToken and the email.
+  const firebaseError = () => Object.assign(new Error('Firebase: Error (auth/missing-or-invalid-nonce).'), {
+    code: 'auth/missing-or-invalid-nonce',
+    customData: { email: EMAIL, _tokenResponse: { oauthIdToken: 'apple-id-token', pendingToken: 'pending-token' } },
+  });
+  let consoleError: MockInstance<typeof console.error>;
+
+  beforeEach(() => {
+    vi.mocked(Sentry.captureException).mockClear();
+    vi.mocked(signInWithApple).mockReset();
+    consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});
+  });
+  afterEach(() => consoleError.mockRestore());
+
+  const reportedMessages = () =>
+    vi.mocked(Sentry.captureException).mock.calls.map(([reported]) => (reported as Error).message);
+  // The event, its scope and the console breadcrumb: everything that leaves the device.
+  const everythingSent = () => JSON.stringify([
+    vi.mocked(Sentry.captureException).mock.calls.map(([reported, scope]) =>
+      [(reported as Error).message, (reported as Error).stack, scope]),
+    consoleError.mock.calls.map(String),
+  ]);
+
+  it('reports a failed Apple sign-in with its code, then alerts', async () => {
+    vi.mocked(signInWithApple).mockRejectedValue(firebaseError());
+    const { result } = renderHook(() => useAccountSignIn(vi.fn()));
+
+    await act(async () => { await result.current.signInApple(); });
+
+    expect(reportedMessages()).toEqual(['Sign-in failed at provider: auth/missing-or-invalid-nonce']);
+    expect(alert).toHaveBeenCalledWith('Sign-in failed', 'Could not sign in. Please try again.');
+    expect(result.current.busy).toBe(false);
+    const sent = everythingSent();
+    [EMAIL, 'apple-id-token', 'pending-token'].forEach((secret) => expect(sent).not.toContain(secret));
+  });
+
+  it('reports a failure from a provider button, then alerts', () => {
+    const { result } = renderHook(() => useAccountSignIn(vi.fn()));
+    act(() => {
+      result.current.providerSignIn.onError({ code: 'auth/network-request-failed' });
+    });
+    expect(reportedMessages()).toEqual(['Sign-in failed at provider: auth/network-request-failed']);
+    expect(alert).toHaveBeenCalledWith('Sign-in failed', expect.any(String));
+  });
+
+  it('neither reports nor alerts when the person cancels the provider sheet', async () => {
+    vi.mocked(signInWithApple).mockRejectedValue({ code: 'ERR_REQUEST_CANCELED' });
+    const { result } = renderHook(() => useAccountSignIn(vi.fn()));
+
+    await act(async () => { await result.current.signInApple(); });
+    act(() => {
+      result.current.providerSignIn.onError({ code: 'ERR_REQUEST_CANCELED' });
+    });
+
+    expect(Sentry.captureException).not.toHaveBeenCalled();
+    expect(alert).not.toHaveBeenCalled();
   });
 });

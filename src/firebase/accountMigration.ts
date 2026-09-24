@@ -1,5 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { collection, doc, getDocs, setDoc } from 'firebase/firestore';
+import { collection, doc, getDocsFromServer, setDoc } from 'firebase/firestore';
 import type { TimeOfDay } from '../data/rituals';
 import { inferTimeOfDay } from '../utils/ritualUtils';
 import { db } from './config';
@@ -132,8 +132,12 @@ export async function clearMigrationJournal(): Promise<void> {
   await AsyncStorage.removeItem(JOURNAL_KEY);
 }
 
+// Server reads only. Under React Native, Firestore keeps an in-memory cache with
+// eager GC, and offline getDocs resolves from it, usually empty, instead of
+// rejecting. A snapshot, merge or verify built on that would journal, delete or
+// confirm a library that is not there (SIM-218 review).
 async function readDocuments(uid: string, name: string): Promise<SnapshotDocument[]> {
-  const snapshot = await getDocs(collection(db, 'users', uid, name));
+  const snapshot = await getDocsFromServer(collection(db, 'users', uid, name));
   return snapshot.docs.map((document) => ({
     id: document.id,
     data: document.data() as Record<string, unknown>,

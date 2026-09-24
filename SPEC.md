@@ -53,7 +53,7 @@ V4: generated iOS development/production builds → iPhone boot without native-m
 V5: existing-account collision → snapshot anonymous rituals/completions/profile before session switch.
 V6: migration merge → existing ritual order retained; anon-only rituals appended; ritual-id collision existing wins; completion ids union by date/window; custom merge → `activePackId=null`.
 V7: migration journal persisted before source delete; switch failure → restore source or retain journal + visible retry; ⊥ success copy.
-V8: migration order → snapshot+journal, delete source Firestore while old session active, switch, merge, verify destination, rebind RevenueCat, clear journal.
+V8: migration order → prove destination sign-in on a detached in-memory Auth; settle any pending journal (⊥ start while one remains); snapshot+journal (destination recorded, server reads only); delete source Firestore while old session active; adopt destination session; merge, verify destination, rebind RevenueCat, clear journal. ⊥ delete before destination sign-in succeeds; ⊥ re-send a nonce-bound credential (switch with the conflict's pendingToken).
 V9: account deletion success → all app data deleted + auth user deleted + local state/reminders cleared.
 V10: linked-account deletion → provider reauthentication before destructive work; cancellation/failure preserves retry path.
 V11: Apple-linked deletion → fresh authorization code + Firebase ID token; endpoint verifies uid/provider, rejects replay, keeps Apple secret server-only, idempotently revokes before auth-user deletion; failure ⊥ success.
@@ -99,3 +99,4 @@ T22|x|build fresh iPhone-only production candidate; inspect privacy manifest/ent
 ## §B
 
 id|date|cause|fix
+SIM-218|2026-09-24|Apple sign-in to an existing account: the link sent no `returnIdpCredential`, so the conflict carried no credential; the switch re-sent the spent Apple token (`auth/missing-or-invalid-nonce`) after deleting the source; the source was restored; the failure was unreported|link asks for the IdP credential, switch with the pendingToken, prove the destination before any delete, report sanitized sign-in failures (decision 029, V8)

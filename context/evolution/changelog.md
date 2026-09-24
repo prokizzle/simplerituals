@@ -1,5 +1,26 @@
 # Changelog
 
+## 2026-09-24
+
+- **Sign in with Apple now reaches an existing account (SIM-218).** On build 24, every returning
+  Apple user got "Sign-in failed". The link spent the single-use Apple token. The switch re-sent
+  it, and Firebase refused it with `auth/missing-or-invalid-nonce` after the anonymous library had
+  already been deleted, so the library was restored. The fix:
+  - The link asks for the IdP credential, and the switch uses the conflict's pendingToken.
+  - The existing account is proven on a separate in-memory sign-in before anything is deleted.
+  - The one Apple prompt and all copy are unchanged.
+- **Every sign-in failure except a cancel now reaches Sentry**, as a sanitized `SignInFailure`. It
+  carries the stage, the code and yes/no facts, never tokens or the email.
+- New decision 029 supersedes decision 008's credential choice and delete-before-sign-in order.
+  `SPEC.md` V8 and §B, the staged-journal pattern and a new anti-pattern record the change.
+- **Review hardening of the same switch.** A retry after a failed restore now puts the journalled
+  library back before it takes a new snapshot, instead of saving a partial one over the only full
+  copy. Every migration read (snapshot, delete enumeration, merge, verify) goes to the server, so
+  an offline window after the sign-in fails the switch before anything is deleted instead of
+  moving an empty library.
+- JS only, and the runtime version is unchanged (`40c58aba…`), so it can reach build 24 as an OTA
+  published from `main`.
+
 ## 2026-09-23
 
 - Account deletion for Apple-linked people stopped working in the shipped app: every Cloud

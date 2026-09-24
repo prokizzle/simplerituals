@@ -1,4 +1,4 @@
-import { collection, getDocs, deleteDoc, doc } from 'firebase/firestore';
+import { collection, getDocsFromServer, deleteDoc, doc } from 'firebase/firestore';
 import { deleteUser, type User } from 'firebase/auth';
 import { db, auth } from './config';
 
@@ -23,10 +23,15 @@ import { db, auth } from './config';
  */
 const SUBCOLLECTIONS = ['rituals', 'completions', 'profile', 'installations'];
 
-/** Delete every document the app stores for this user. */
+/**
+ * Delete every document the app stores for this user.
+ *
+ * Enumerates from the server: offline, getDocs answers from the in-memory
+ * cache, usually empty, so the delete would report success and leave the data.
+ */
 export async function deleteAllUserData(uid: string): Promise<void> {
   for (const sub of SUBCOLLECTIONS) {
-    const snap = await getDocs(collection(db, 'users', uid, sub));
+    const snap = await getDocsFromServer(collection(db, 'users', uid, sub));
     await Promise.all(snap.docs.map((d) => deleteDoc(doc(db, 'users', uid, sub, d.id))));
   }
 }

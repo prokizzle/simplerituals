@@ -5,8 +5,13 @@
 A multi-step irreversible operation persists a staged journal to device storage before its first
 destructive step, and advances the stage after each one.
 
-A `switched` boolean tracks the point of no return: failures before it restore from the journal,
-failures after it deliberately leave the journal in place so a later launch can resume.
+Anything that can be done without destroying data is done before the first destructive step. For an
+account switch, that means proving the destination sign-in, which can fail for reasons nobody
+controls.
+
+The point of no return is read from live state, not from a flag. For an account switch, that state is
+whose session the app holds. Failures before it restore from the journal. Failures after it
+deliberately leave the journal in place so a later launch can resume.
 
 The merge treats one side as authoritative — keeping its records and order, appending only ids
 unique to the other side, re-deriving positions, unioning set-valued fields — and the journal is
@@ -25,12 +30,23 @@ promise alone.
 
 ## Pattern
 
-Model the journal with an explicit `stage` union plus everything needed to undo or finish.
+Model the journal with an explicit `stage` union plus everything needed to undo or finish. Record
+the destination on the first save, so a resume can never apply the data to anyone else.
 
-Snapshot → save (stage 1) → destructive step → save (stage 2) → irreversible step setting
-`switched = true` → save (stage 3 plus destination) → merge → write → read back and verify → clear.
+Prove the destination (nothing to undo if it fails) → settle any journal already pending → snapshot
+→ save (stage 1, destination recorded) → destructive step → save (stage 2) → irreversible step →
+save (stage 3) → merge → write → read back and verify → clear.
 
-`catch { if (!switched) await restore(journal); throw error; }`
+The journal is one key. A failed restore leaves the only full copy of the data in it, so a new run
+settles it first (restore or finish, exactly as startup would) and refuses to start while one it
+cannot settle remains. Every read the sequence relies on (snapshot, delete enumeration, merge,
+verify) must reach the server: a cache read that resolves empty offline turns into an empty
+journal and a silent orphan.
+
+In the `catch`, ask the live state which side of the irreversible step you are on. For an account
+switch, compare the session's uid with the destination: before the step, restore; after it, retry
+forward and keep the journal. A flag set after the step's promise resolves is wrong whenever the
+step takes effect and then rejects.
 
 Re-create the journal immutably at each stage. On load, validate with a hand-written type guard and
 discard anything invalid.
@@ -42,28 +58,58 @@ documents another device added concurrently do not produce a false failure.
 ## Example
 
 ```typescript
-// src/firebase/accountLinking.ts
-async function switchToExistingAccount(
+// src/firebase/accountSwitch.ts — prove first, then the staged, journalled move
+async function moveLibrary(destination: DestinationSession, context: SwitchContext): Promise<SwitchOutcome> {
+  const { sourceUid, primary } = context;
+  const destinationUid = destination.user.uid;
+  await step('pending-journal', context, () => settlePendingJournal(sourceUid));
+  const snapshot = await step('source-snapshot', context, () => readAccountSnapshot(sourceUid));
+  // The destination is recorded before anything is deleted, so a resume can
+  // never apply this library to any other account.
+  let journal: MigrationJournal = { sourceUid, destinationUid, snapshot, stage: 'snapshotted' };
+  await step('source-snapshot', context, () => saveMigrationJournal(journal));
+  try {
+    await step('source-delete', context, () => deleteAllUserData(sourceUid));
+    journal = { ...journal, stage: 'source-deleted' };
+    await step('source-delete', context, () => saveMigrationJournal(journal));
+    await step('adopt-session', context, () => updateCurrentUser(primary, destination.user));
+    journal = { ...journal, stage: 'switched' };
+    await step('merge', context, () => saveMigrationJournal(journal));
+    await step('merge', context, () => finishAccountMigration(destinationUid, journal));
+    return { status: 'switched', uid: destinationUid };
+  } catch (error) {
+    // Read the session, not a flag: updateCurrentUser sets the user before it
+    // persists it, so a rejected adopt can still have moved the session.
+    if (primary.currentUser?.uid === destinationUid) return recoverAfterSwitch(error, destinationUid, journal);
+    return restoreSource(error, journal);
+  }
+}
+
+// There is one journal key, and after a failed restore it holds the only full
+// copy of a library. Settle it the way the next launch would (restore it to this
+// source, or finish a merge owed to this account) before a new snapshot is taken
+// and saved over it. One this account cannot settle is left alone, and the
+// switch does not start.
+async function settlePendingJournal(sourceUid: string): Promise<void> {
+  await resumePendingAccountMigration(sourceUid);
+  if (await loadMigrationJournal()) {
+    throw Object.assign(new Error('Another account switch is still pending'), { code: 'sr/pending-migration' });
+  }
+}
+
+/* … */
+export async function switchToExistingAccount(
   credential: AuthCredential,
   sourceUid: string,
-): Promise<LinkOutcome> {
-  const snapshot = await readAccountSnapshot(sourceUid);
-  let journal: MigrationJournal = { sourceUid, snapshot, stage: 'snapshotted' };
-  await saveMigrationJournal(journal);
-  let switched = false;
+  primary: Auth,
+  facts: LinkFacts,
+): Promise<SwitchOutcome> {
+  const context: SwitchContext = { sourceUid, primary, providerId: credential.providerId, facts };
+  const destination = await step('destination-sign-in', context, () => signInDetached(primary, credential));
   try {
-    await deleteAllUserData(sourceUid);
-    journal = { ...journal, stage: 'source-deleted' };
-    await saveMigrationJournal(journal);
-    const { user } = await signInWithCredential(auth, credential);
-    switched = true;
-    journal = { ...journal, stage: 'switched', destinationUid: user.uid };
-    await saveMigrationJournal(journal);
-    await finishAccountMigration(user.uid, journal);
-    return { status: 'switched', uid: user.uid };
-  } catch (error) {
-    if (!switched) await restoreMigrationSource(journal);
-    throw error;
+    return await moveLibrary(destination, context);
+  } finally {
+    await destination.dispose();
   }
 }
 
@@ -142,22 +188,35 @@ export async function loadMigrationJournal(): Promise<MigrationJournal | null> {
 
 ## Files Using This Pattern
 
-- `src/firebase/accountLinking.ts` — owns the staged sequence and the `switched` point of no
-  return; the ordinary link path falls through to it only on a credential collision.
-- `src/firebase/accountLinking.test.ts` — asserts the ordering and that a pre-switch failure
-  restores while a post-switch failure retains the journal.
-- `src/firebase/accountMigration.ts` — journal shape, type guard, snapshot read/write, the
+- `src/firebase/accountSwitch.ts` — owns the staged sequence. It proves the destination first
+  (`signInDetached` in `src/firebase/destinationSession.ts`), and it reads the point of no return
+  from the session. The ordinary link path in `src/firebase/accountLinking.ts` reaches it only on a
+  credential collision, and only with a credential that has not been spent.
+- `src/firebase/accountSwitch.test.ts` — asserts the order (proof < snapshot < delete < adopt <
+  merge) and the journal stages. It also covers each failure point: a pre-adopt failure restores,
+  and a post-adopt failure retries forward and keeps the journal.
+- `src/firebase/accountSwitch.retry.test.ts` — a retry after a failed restore, through the real
+  switch and resume flow over an in-memory server: the journalled library reaches the destination
+  whole, and a settle that fails again deletes nothing.
+- `src/firebase/accountLinking.sdk.test.ts` — the same sequence through the real Firebase Auth SDK,
+  with a server that refuses a replayed Apple token.
+- `src/firebase/accountMigration.ts` — journal shape, type guard, server-only snapshot read, write, the
   existing-first ritual merge, the completion-id union, and containment verification.
 - `src/firebase/accountMigration.test.ts` — covers merge precedence, position re-derivation and
   the concurrent-extra-document case that containment must tolerate.
 - `src/firebase/accountMigrationFlow.ts` — `restoreMigrationSource`, `finishAccountMigration` (which
   also rebinds purchases before clearing), and the startup `resumePendingAccountMigration`.
+- `src/firebase/accountMigrationFlow.test.ts` — the resume half. It restores when the app starts as
+  the source and finishes when it starts as the recorded destination, and it leaves any other
+  account's journal pending.
 - `src/backend/auth.ts` — the session facade that startup calls, which is where a pending
   migration gets picked back up.
 
 ## Related
 
 - [A known credential becomes a restore, driven by a durable journal with existing-first merge and read-back verification](../../decisions/008-durable-migration-journal-and-merge.md)
+- [A known credential switches with the conflict's pendingToken, and the destination is proven before the source is deleted](../../decisions/029-pending-token-switch-and-proven-destination.md)
+- [Anti-pattern: Re-sending a credential after a failed link](../anti-patterns/re-sending-a-credential-after-a-failed-link.md)
 - [Firestore remains the production backend; the alternate backend ships hard-disabled](../../decisions/007-firebase-ships-supabase-gated-off.md)
 - [Returning-account restore and merge](../../intent/feature-returning-account-restore.md)
 
@@ -166,4 +225,8 @@ export async function loadMigrationJournal(): Promise<MigrationJournal | null> {
 - **Created**: 2026-08-04 (Phase: Intent)
 - **Status**: Active
 - **Note**: Extracted from the repository during Context Mesh seeding; every code excerpt was
-  copied from the current source files after reading them.
+  copied from the current source files after reading them. Updated 2026-09-24 (SIM-218,
+  decision 029). The switch now proves the destination before its first destructive step, and it
+  reads the point of no return from the session instead of a `switched` flag. The example was
+  re-copied from `src/firebase/accountSwitch.ts`. Updated again the same day (SIM-218 review round 1): the settle
+  step and server-only reads, with the example re-copied.

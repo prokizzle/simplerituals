@@ -4,6 +4,7 @@ import { isAppleSignInAvailable, signInWithApple } from './appleSignIn';
 import { useRitualStore } from '../store/ritualStore';
 import type { LinkOutcome } from '../backend/accountLinking';
 import { reportHandledError } from '../utils/reportHandledError';
+import { reportSignInFailure } from './reportSignInFailure';
 
 // Both providers report a user-dismissed prompt with this code (Apple's native
 // sheet and expo-auth-session's Google cancel) — never surfaced as an error.
@@ -82,6 +83,8 @@ export function useAccountSignIn(
   const handleError = useCallback((e: unknown) => {
     setBusy(false);
     if ((e as { code?: string })?.code === SIGN_IN_CANCELLED) return;
+    // Sanitized: the stage and code, never the error, which can carry tokens and the email.
+    reportSignInFailure(e);
     Alert.alert('Sign-in failed', 'Could not sign in. Please try again.');
   }, []);
 

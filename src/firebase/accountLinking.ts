@@ -2,19 +2,13 @@ import {
   OAuthProvider,
   GoogleAuthProvider,
   linkWithCredential,
-  signInWithCredential,
   type AuthCredential,
   type AuthError,
 } from 'firebase/auth';
-import {
-  readAccountSnapshot,
-  saveMigrationJournal,
-  type MigrationJournal,
-} from './accountMigration';
-import { finishAccountMigration, restoreMigrationSource } from './accountMigrationFlow';
+import { AccountLinkError } from '../backend/accountLinkError';
+import { switchToExistingAccount } from './accountSwitch';
 import { auth } from './config';
-import { deleteAllUserData } from './dataReset';
-import { reportHandledError } from '../utils/reportHandledError';
+import { conflictFacts, pickSwitchCredential, withIdpCredentialOnConflict } from './linkCredential';
 
 export type LinkOutcome =
   | { status: 'linked'; uid: string } // anonymous account upgraded in place
@@ -30,91 +24,39 @@ export function googleCredential(idToken: string): AuthCredential {
   return GoogleAuthProvider.credential(idToken);
 }
 
-// Only retry sign-in for the SAME credential. 'email-already-in-use' can mean a
-// different provider owns that email, where signInWithCredential would throw
+// Only switch for the SAME credential. 'email-already-in-use' can mean a
+// different provider owns that email, where signing in would throw
 // account-exists-with-different-credential — let it propagate to the caller.
 const ALREADY_IN_USE = new Set(['auth/credential-already-in-use']);
 
-async function switchToExistingAccount(
-  credential: AuthCredential,
-  sourceUid: string,
-): Promise<LinkOutcome> {
-  const snapshot = await readAccountSnapshot(sourceUid);
-  let journal: MigrationJournal = { sourceUid, snapshot, stage: 'snapshotted' };
-  await saveMigrationJournal(journal);
-  let switched = false;
-  try {
-    await deleteAllUserData(sourceUid);
-    journal = { ...journal, stage: 'source-deleted' };
-    await saveMigrationJournal(journal);
-    const activeAuth = auth;
-    if (!activeAuth) throw new Error('Auth is not available');
-    const { user } = await signInWithCredential(activeAuth, credential);
-    switched = true;
-    journal = { ...journal, stage: 'switched', destinationUid: user.uid };
-    await saveMigrationJournal(journal);
-    await finishAccountMigration(user.uid, journal);
-    return { status: 'switched', uid: user.uid };
-  } catch (error) {
-    if (!switched) {
-      await restoreMigrationSource(journal);
-      throw error;
-    }
-    // Auth is already the destination user. Restoring the source would write
-    // the anonymous snapshot under an account the rules will reject. Finish the
-    // journal if the failure was transient, and rebind the store either way so
-    // later writes use the signed-in uid instead of the source uid.
-    const destinationUid = journal.destinationUid ?? auth?.currentUser?.uid;
-    if (!destinationUid) throw error;
-    // Retry the in-memory journal. resumePendingAccountMigration re-reads
-    // storage, which may not have the switched stage yet, and would look done.
-    let recovered = false;
-    try {
-      await finishAccountMigration(destinationUid, journal);
-      recovered = true;
-    } catch (resumeError) {
-      reportHandledError('Account migration still pending after switch', resumeError);
-    }
-    await rebindRitualStore(destinationUid);
-    if (recovered) return { status: 'switched', uid: destinationUid };
-    throw error;
-  }
-}
-
-async function rebindRitualStore(uid: string): Promise<void> {
-  const { useRitualStore } = await import('../store/ritualStore');
-  useRitualStore.setState({ uid, isAuthenticated: true, error: null });
-  try {
-    await useRitualStore.getState().loadCompletions();
-    await useRitualStore.getState().loadRituals();
-  } catch (loadError) {
-    reportHandledError('Account rebind failed after switch', loadError);
-  }
-}
+// A collision whose reply carried nothing that can sign in: the link spent a
+// nonce-bound token and no pendingToken came back, so nothing is retried or deleted.
+const SPENT_CREDENTIAL = { code: 'sr/spent-credential' };
 
 /**
  * Upgrade the current anonymous user to a recoverable account by linking an
  * OAuth credential. If that credential already belongs to another account,
- * sign into it instead ('switched') — the caller decides whether/how to migrate
- * the anonymous user's data. Other errors propagate.
+ * sign into it instead ('switched') and fold the anonymous library into it.
+ * Failures surface as AccountLinkError, naming the stage that failed.
  */
 export async function linkAccount(credential: AuthCredential): Promise<LinkOutcome> {
-  const current = auth?.currentUser;
-  if (!current) throw new Error('No authenticated user to link');
+  const primary = auth;
+  const current = primary?.currentUser;
+  if (!primary || !current) throw new Error('No authenticated user to link');
+  const link = withIdpCredentialOnConflict(credential);
   try {
-    const { user } = await linkWithCredential(current, credential);
+    const { user } = await linkWithCredential(current, link.credential);
     return { status: 'linked', uid: user.uid };
   } catch (e) {
     const code = (e as { code?: string }).code;
-    if (code && ALREADY_IN_USE.has(code)) {
-      // Prefer the credential carried on the error — the original token may have
-      // been consumed by the failed link attempt. Fall back to the original.
-      const fresh =
-        OAuthProvider.credentialFromError(e as AuthError) ??
-        GoogleAuthProvider.credentialFromError(e as AuthError) ??
-        credential;
-      return switchToExistingAccount(fresh, current.uid);
+    if (!code || !ALREADY_IN_USE.has(code)) {
+      throw new AccountLinkError('link', credential.providerId, e);
     }
-    throw e;
+    const facts = conflictFacts(e as AuthError, link.requested);
+    const next = pickSwitchCredential(e as AuthError, credential);
+    if (!next) {
+      throw new AccountLinkError('conflict-credential', credential.providerId, SPENT_CREDENTIAL, facts);
+    }
+    return switchToExistingAccount(next, current.uid, primary, facts);
   }
 }

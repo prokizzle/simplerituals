@@ -1,245 +1,157 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
+import type { AuthCredential } from 'firebase/auth';
 
-const {
-  clearJournalMock,
-  deleteDataMock,
-  linkMock,
-  loadCompletionsMock,
-  loadRitualsMock,
-  readSnapshotMock,
-  revenueCatLogInMock,
-  saveJournalMock,
-  setStateMock,
-  signInMock,
-  verifySnapshotMock,
-  writeSnapshotMock,
-} = vi.hoisted(() => ({
-  clearJournalMock: vi.fn(),
-  deleteDataMock: vi.fn(),
+const { linkMock, switchMock } = vi.hoisted(() => ({
   linkMock: vi.fn(),
-  loadCompletionsMock: vi.fn().mockResolvedValue(undefined),
-  loadRitualsMock: vi.fn().mockResolvedValue(undefined),
-  readSnapshotMock: vi.fn(),
-  revenueCatLogInMock: vi.fn(),
-  saveJournalMock: vi.fn(),
-  setStateMock: vi.fn(),
-  signInMock: vi.fn(),
-  verifySnapshotMock: vi.fn(),
-  writeSnapshotMock: vi.fn(),
+  switchMock: vi.fn(),
 }));
 
-vi.mock('firebase/auth', () => ({
-  OAuthProvider: class {
-    id: string;
-    constructor(id: string) {
-      this.id = id;
-    }
-    credential(opts: { idToken: string; rawNonce: string }) {
-      return { provider: this.id, ...opts };
-    }
-    static credentialFromError() {
-      return null;
-    }
-  },
-  GoogleAuthProvider: {
-    credential: (idToken: string) => ({ provider: 'google.com', idToken }),
-    credentialFromError: () => null,
-  },
+// Real credential classes and credentialFromError (pure, no network): only the
+// network call is replaced, so the conflict replies below are parsed by the SDK.
+vi.mock('firebase/auth', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('firebase/auth')>()),
   linkWithCredential: (...args: unknown[]) => linkMock(...args),
-  signInWithCredential: (...args: unknown[]) => signInMock(...args),
 }));
-
 vi.mock('./config', () => ({ auth: { currentUser: { uid: 'anon-uid' } } }));
-vi.mock('./dataReset', () => ({ deleteAllUserData: deleteDataMock }));
-vi.mock('./accountMigration', () => ({
-  clearMigrationJournal: clearJournalMock,
-  loadMigrationJournal: vi.fn(),
-  mergeAccountSnapshots: vi.fn((anonymous, existing) => ({
-    ...existing,
-    rituals: [...existing.rituals, ...anonymous.rituals],
-  })),
-  readAccountSnapshot: readSnapshotMock,
-  saveMigrationJournal: saveJournalMock,
-  verifyAccountSnapshot: verifySnapshotMock,
-  writeAccountSnapshot: writeSnapshotMock,
-}));
-vi.mock('../store/ritualStore', () => ({
-  useRitualStore: {
-    setState: setStateMock,
-    getState: () => ({
-      loadCompletions: loadCompletionsMock,
-      loadRituals: loadRitualsMock,
-    }),
-  },
-}));
-vi.mock('../revenuecat/config', () => ({ isRevenueCatConfigured: true }));
-vi.mock('react-native-purchases', () => ({ default: { logIn: revenueCatLogInMock } }));
+vi.mock('./accountSwitch', () => ({ switchToExistingAccount: switchMock }));
 
-import {
-  appleCredential,
-  googleCredential,
-  linkAccount,
-} from './accountLinking';
-import { resumePendingAccountMigration } from './accountMigrationFlow';
+import { appleCredential, googleCredential, linkAccount } from './accountLinking';
+import { AccountLinkError } from '../backend/accountLinkError';
 import { auth } from './config';
 
+type Built = { buildRequest: () => Record<string, unknown> };
+const json = (credential: AuthCredential) => credential.toJSON() as Record<string, unknown>;
+
+// signInWithIdp's FEDERATED_USER_ID_ALREADY_LINKED reply once the link asks for
+// the IdP credential (returnIdpCredential): 200 + errorMessage, the IdP token
+// and a pendingToken. The SDK throws it as credential-already-in-use.
+function conflict(tokenResponse: Record<string, unknown>) {
+  return { code: 'auth/credential-already-in-use', customData: { appName: '[DEFAULT]', _tokenResponse: tokenResponse } };
+}
+const APPLE_CONFLICT = conflict({
+  providerId: 'apple.com',
+  oauthIdToken: 'spent-apple-id-token',
+  pendingToken: 'pending-token',
+  email: 'someone@privaterelay.appleid.com',
+  errorMessage: 'FEDERATED_USER_ID_ALREADY_LINKED',
+});
+// What build 24 got: no flag on the request, so a bare 400 with no credential.
+const BARE_CONFLICT = conflict({ error: { code: 400, message: 'FEDERATED_USER_ID_ALREADY_LINKED' } });
+
+const apple = () => appleCredential('apple-token', 'raw-nonce');
+
 describe('credential builders', () => {
-  it('appleCredential carries the apple provider, idToken, and rawNonce', () => {
-    expect(appleCredential('tok', 'nonce')).toEqual({ provider: 'apple.com', idToken: 'tok', rawNonce: 'nonce' });
+  it('appleCredential carries the apple provider, id token and raw nonce', () => {
+    expect(json(appleCredential('tok', 'nonce'))).toMatchObject({
+      providerId: 'apple.com', idToken: 'tok', nonce: 'nonce', pendingToken: null,
+    });
   });
 
-  it('googleCredential carries the google provider and idToken', () => {
-    expect(googleCredential('gtok')).toEqual({ provider: 'google.com', idToken: 'gtok' });
+  it('googleCredential carries the google provider and id token', () => {
+    expect(json(googleCredential('gtok'))).toMatchObject({ providerId: 'google.com', idToken: 'gtok' });
   });
 });
 
 describe('linkAccount', () => {
   beforeEach(() => {
     linkMock.mockReset();
-    signInMock.mockReset();
-    readSnapshotMock.mockReset();
-    readSnapshotMock
-      .mockResolvedValueOnce({ rituals: [{ id: 'anon' }], completions: [], profile: [] })
-      .mockResolvedValue({ rituals: [{ id: 'existing' }], completions: [], profile: [] });
-    saveJournalMock.mockReset().mockResolvedValue(undefined);
-    deleteDataMock.mockReset().mockResolvedValue(undefined);
-    writeSnapshotMock.mockReset().mockResolvedValue(undefined);
-    verifySnapshotMock.mockReset().mockResolvedValue(true);
-    revenueCatLogInMock.mockReset().mockResolvedValue({ customerInfo: {} });
-    clearJournalMock.mockReset().mockResolvedValue(undefined);
-    setStateMock.mockReset();
-    loadCompletionsMock.mockReset().mockResolvedValue(undefined);
-    loadRitualsMock.mockReset().mockResolvedValue(undefined);
+    switchMock.mockReset().mockResolvedValue({ status: 'switched', uid: 'existing-uid' });
     (auth as { currentUser: unknown }).currentUser = { uid: 'anon-uid' };
   });
 
   it("links in place and returns the upgraded user's uid", async () => {
     linkMock.mockResolvedValue({ user: { uid: 'anon-uid' } });
-    expect(await linkAccount({} as never)).toEqual({ status: 'linked', uid: 'anon-uid' });
-    expect(signInMock).not.toHaveBeenCalled();
+    expect(await linkAccount(apple())).toEqual({ status: 'linked', uid: 'anon-uid' });
+    expect(switchMock).not.toHaveBeenCalled();
   });
 
-  it("switches to the existing account when the credential is already in use", async () => {
-    linkMock.mockRejectedValue({ code: 'auth/credential-already-in-use' });
-    signInMock.mockResolvedValue({ user: { uid: 'existing-uid' } });
-    expect(await linkAccount({} as never)).toEqual({ status: 'switched', uid: 'existing-uid' });
-    expect(saveJournalMock).toHaveBeenNthCalledWith(1, expect.objectContaining({
-      sourceUid: 'anon-uid',
-      stage: 'snapshotted',
-    }));
-    expect(deleteDataMock).toHaveBeenCalledWith('anon-uid');
-    expect(writeSnapshotMock).toHaveBeenCalledWith(
-      'existing-uid',
-      expect.objectContaining({ rituals: [{ id: 'existing' }, { id: 'anon' }] }),
-    );
-    expect(verifySnapshotMock).toHaveBeenCalledWith(
-      'existing-uid',
-      expect.objectContaining({ rituals: [{ id: 'existing' }, { id: 'anon' }] }),
-    );
-    expect(revenueCatLogInMock).toHaveBeenCalledWith('existing-uid');
-    expect(clearJournalMock).toHaveBeenCalledOnce();
-    expect(deleteDataMock.mock.invocationCallOrder[0])
-      .toBeLessThan(signInMock.mock.invocationCallOrder[0]);
-    expect(revenueCatLogInMock.mock.invocationCallOrder[0])
-      .toBeLessThan(clearJournalMock.mock.invocationCallOrder[0]);
+  it('asks the link request to return the IdP credential on a conflict', async () => {
+    linkMock.mockResolvedValue({ user: { uid: 'anon-uid' } });
+    await linkAccount(apple());
+    const [user, sent] = linkMock.mock.calls[0] as [unknown, Built];
+    expect(user).toBe(auth?.currentUser);
+    expect(sent.buildRequest()).toMatchObject({ returnIdpCredential: true, returnSecureToken: true });
+    expect(String(sent.buildRequest().postBody)).toContain('id_token=apple-token');
   });
 
-  it('restores the anonymous snapshot when switching credentials fails', async () => {
-    linkMock.mockRejectedValue({ code: 'auth/credential-already-in-use' });
-    signInMock.mockRejectedValue(new Error('offline'));
-
-    await expect(linkAccount({} as never)).rejects.toThrow('offline');
-    expect(writeSnapshotMock).toHaveBeenCalledWith(
-      'anon-uid',
-      expect.objectContaining({ rituals: [{ id: 'anon' }] }),
-    );
-    expect(verifySnapshotMock).toHaveBeenCalledWith(
-      'anon-uid',
-      expect.objectContaining({ rituals: [{ id: 'anon' }] }),
-    );
-    expect(clearJournalMock).toHaveBeenCalledOnce();
+  it('switches to the existing Apple account with the pendingToken, never the spent token', async () => {
+    linkMock.mockRejectedValue(APPLE_CONFLICT);
+    expect(await linkAccount(apple())).toEqual({ status: 'switched', uid: 'existing-uid' });
+    const [credential, sourceUid, primary, facts] = switchMock.mock.calls[0];
+    expect(json(credential)).toMatchObject({ providerId: 'apple.com', pendingToken: 'pending-token' });
+    expect(json(credential).nonce).toBeUndefined();
+    expect(sourceUid).toBe('anon-uid');
+    expect(primary).toBe(auth);
+    expect(facts).toEqual({ idpCredentialRequested: true, hasPendingToken: true });
   });
 
-  it('keeps the journal when destination verification fails after switching', async () => {
-    linkMock.mockRejectedValue({ code: 'auth/credential-already-in-use' });
-    signInMock.mockResolvedValue({ user: { uid: 'existing-uid' } });
-    verifySnapshotMock.mockResolvedValue(false);
+  it('keeps a pendingToken the SDK declines to turn into a credential', async () => {
+    linkMock.mockRejectedValue(conflict({ providerId: 'apple.com', pendingToken: 'pending-only' }));
+    await linkAccount(apple());
+    expect(json(switchMock.mock.calls[0][0])).toMatchObject({ providerId: 'apple.com', pendingToken: 'pending-only' });
+  });
 
-    await expect(linkAccount({} as never)).rejects.toThrow('Could not verify migrated account data');
-    expect(clearJournalMock).not.toHaveBeenCalled();
-    expect(writeSnapshotMock).not.toHaveBeenCalledWith(
-      'anon-uid',
-      expect.anything(),
-    );
-    expect(setStateMock).toHaveBeenCalledWith({
-      uid: 'existing-uid',
-      isAuthenticated: true,
-      error: null,
+  // SIM-218: build 24 fell back to the link credential here and re-sent a spent,
+  // single-use Apple token; the refusal then cost a delete + restore of the library.
+  it('does not re-send a spent Apple token when the conflict carries no pendingToken', async () => {
+    linkMock.mockRejectedValue(BARE_CONFLICT);
+    const error = await linkAccount(apple()).catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(AccountLinkError);
+    expect(error).toMatchObject({
+      stage: 'conflict-credential',
+      code: 'sr/spent-credential',
+      providerId: 'apple.com',
+      facts: { idpCredentialRequested: true, hasPendingToken: false },
     });
-    expect(loadCompletionsMock).toHaveBeenCalledOnce();
-    expect(loadRitualsMock).toHaveBeenCalledOnce();
+    expect(switchMock).not.toHaveBeenCalled();
   });
 
-  it('returns switched when a retry finishes the migration after the first verify fails', async () => {
-    linkMock.mockRejectedValue({ code: 'auth/credential-already-in-use' });
-    signInMock.mockResolvedValue({ user: { uid: 'existing-uid' } });
-    verifySnapshotMock.mockResolvedValueOnce(false).mockResolvedValueOnce(true);
-
-    expect(await linkAccount({} as never)).toEqual({ status: 'switched', uid: 'existing-uid' });
-    expect(clearJournalMock).toHaveBeenCalledOnce();
-    expect(setStateMock).toHaveBeenCalledWith({
-      uid: 'existing-uid',
-      isAuthenticated: true,
-      error: null,
-    });
+  it('refuses an Apple conflict that echoes the spent id token without a pendingToken', async () => {
+    linkMock.mockRejectedValue(conflict({ providerId: 'apple.com', oauthIdToken: 'spent-apple-id-token' }));
+    await expect(linkAccount(apple()))
+      .rejects.toMatchObject({ stage: 'conflict-credential', facts: { hasPendingToken: false } });
+    expect(switchMock).not.toHaveBeenCalled();
   });
 
-  it('resumes a switched migration before clearing its journal', async () => {
-    const { loadMigrationJournal } = await import('./accountMigration');
-    readSnapshotMock.mockReset().mockResolvedValue({
-      rituals: [{ id: 'existing' }],
-      completions: [],
-      profile: [],
-    });
-    vi.mocked(loadMigrationJournal).mockResolvedValueOnce({
-      sourceUid: 'anon-uid',
-      destinationUid: 'existing-uid',
-      stage: 'switched',
-      snapshot: { rituals: [{ id: 'anon' }], completions: [], profile: [] },
-    } as never);
-
-    await resumePendingAccountMigration('existing-uid');
-
-    expect(writeSnapshotMock).toHaveBeenCalledWith(
-      'existing-uid',
-      expect.objectContaining({ rituals: [{ id: 'existing' }, { id: 'anon' }] }),
-    );
-    expect(clearJournalMock).toHaveBeenCalledOnce();
+  it('reuses a Google id token, which is not nonce-bound, when the conflict carries none', async () => {
+    linkMock.mockRejectedValue(BARE_CONFLICT);
+    await linkAccount(googleCredential('google-token'));
+    expect(json(switchMock.mock.calls[0][0])).toMatchObject({ providerId: 'google.com', idToken: 'google-token' });
+    expect(switchMock.mock.calls[0][3]).toEqual({ idpCredentialRequested: true, hasPendingToken: false });
   });
 
-  it('leaves another account migration pending without blocking startup', async () => {
-    const { loadMigrationJournal } = await import('./accountMigration');
-    vi.mocked(loadMigrationJournal).mockResolvedValueOnce({
-      sourceUid: 'old-anon',
-      destinationUid: 'old-existing',
-      stage: 'switched',
-      snapshot: { rituals: [{ id: 'preserved' }], completions: [], profile: [] },
-    } as never);
-
-    await expect(resumePendingAccountMigration('current-user')).resolves.toBeUndefined();
-    expect(saveJournalMock).not.toHaveBeenCalled();
-    expect(writeSnapshotMock).not.toHaveBeenCalled();
-    expect(clearJournalMock).not.toHaveBeenCalled();
-  });
-
-  it('rethrows unexpected errors instead of swallowing them', async () => {
+  it('wraps other link errors with their code and stage, without switching', async () => {
     linkMock.mockRejectedValue({ code: 'auth/network-request-failed' });
-    await expect(linkAccount({} as never)).rejects.toMatchObject({ code: 'auth/network-request-failed' });
-    expect(signInMock).not.toHaveBeenCalled();
+    const error = await linkAccount(apple()).catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(AccountLinkError);
+    expect(error).toMatchObject({ code: 'auth/network-request-failed', stage: 'link', providerId: 'apple.com' });
+    expect(switchMock).not.toHaveBeenCalled();
+  });
+
+  // Once the link asks for the IdP credential, an error's customData can hold the
+  // Apple id token, the pendingToken and the email. None of it may travel on.
+  it('drops everything but the code from a link error', async () => {
+    linkMock.mockRejectedValue({
+      code: 'auth/email-already-in-use',
+      message: 'Firebase: Error (auth/email-already-in-use).',
+      customData: { email: 'someone@privaterelay.appleid.com', _tokenResponse: { oauthIdToken: 'id-token', pendingToken: 'pt' } },
+    });
+    const error = await linkAccount(apple()).catch((e: unknown) => e);
+    const carried = JSON.stringify({ ...(error as object), message: (error as Error).message, stack: (error as Error).stack });
+    ['someone@privaterelay.appleid.com', 'id-token', '"pt"'].forEach((secret) => expect(carried).not.toContain(secret));
+    expect(error).toMatchObject({ code: 'auth/email-already-in-use', stage: 'link' });
+  });
+
+  it('passes a failed switch through with the stage it failed at', async () => {
+    linkMock.mockRejectedValue(APPLE_CONFLICT);
+    const failure = new AccountLinkError('destination-sign-in', 'apple.com', { code: 'auth/invalid-credential' });
+    switchMock.mockRejectedValue(failure);
+    await expect(linkAccount(apple())).rejects.toBe(failure);
   });
 
   it('throws when there is no authenticated user to link', async () => {
     (auth as { currentUser: unknown }).currentUser = null;
-    await expect(linkAccount({} as never)).rejects.toThrow('No authenticated user to link');
+    await expect(linkAccount(apple())).rejects.toThrow('No authenticated user to link');
+    expect(linkMock).not.toHaveBeenCalled();
   });
 });

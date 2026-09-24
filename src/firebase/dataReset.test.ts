@@ -1,7 +1,8 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 
-const { getDocsMock, deleteDocMock, deleteUserMock } = vi.hoisted(() => ({
+const { getDocsMock, cacheGetDocsMock, deleteDocMock, deleteUserMock } = vi.hoisted(() => ({
   getDocsMock: vi.fn(),
+  cacheGetDocsMock: vi.fn(),
   deleteDocMock: vi.fn(),
   deleteUserMock: vi.fn(),
 }));
@@ -9,7 +10,9 @@ const { getDocsMock, deleteDocMock, deleteUserMock } = vi.hoisted(() => ({
 vi.mock('firebase/firestore', () => ({
   collection: (...a: unknown[]) => ({ path: a.slice(2).join('/') }),
   doc: (...a: unknown[]) => ({ path: a.slice(2).join('/') }),
-  getDocs: (...a: unknown[]) => getDocsMock(...a),
+  // The server read. getDocs may answer from the cache, so it is a separate mock.
+  getDocsFromServer: (...a: unknown[]) => getDocsMock(...a),
+  getDocs: (...a: unknown[]) => cacheGetDocsMock(...a),
   deleteDoc: (...a: unknown[]) => deleteDocMock(...a),
 }));
 
@@ -51,6 +54,16 @@ describe('deleteAllUserData', () => {
   it('handles empty subcollections without deleting anything', async () => {
     getDocsMock.mockResolvedValue(snapshotOf([]));
     await deleteAllUserData('u1');
+    expect(deleteDocMock).not.toHaveBeenCalled();
+  });
+
+  // Offline, getDocs resolves from the in-memory cache, usually empty, so the
+  // delete would enumerate nothing and report success. An account switch then
+  // adopted the destination with the anonymous library still in place.
+  it('enumerates from the server, and deletes nothing when it is unreachable', async () => {
+    getDocsMock.mockRejectedValue({ code: 'unavailable' });
+    await expect(deleteAllUserData('u1')).rejects.toMatchObject({ code: 'unavailable' });
+    expect(cacheGetDocsMock).not.toHaveBeenCalled();
     expect(deleteDocMock).not.toHaveBeenCalled();
   });
 });

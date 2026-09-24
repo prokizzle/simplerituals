@@ -1,9 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { getDocs, setDoc } from 'firebase/firestore';
+import { getDocs, getDocsFromServer, setDoc } from 'firebase/firestore';
 import {
   clearMigrationJournal,
   loadMigrationJournal,
   mergeAccountSnapshots,
+  readAccountSnapshot,
   saveMigrationJournal,
   verifyAccountSnapshot,
   writeAccountSnapshot,
@@ -28,6 +29,7 @@ vi.mock('firebase/firestore', () => ({
   collection: vi.fn(),
   doc: vi.fn(),
   getDocs: vi.fn(),
+  getDocsFromServer: vi.fn(),
   setDoc: vi.fn(),
 }));
 vi.mock('./config', () => ({ db: {} }));
@@ -43,6 +45,7 @@ describe('Firebase account migration', () => {
   beforeEach(() => {
     storage.clear();
     vi.mocked(getDocs).mockReset();
+    vi.mocked(getDocsFromServer).mockReset();
     vi.mocked(setDoc).mockReset().mockResolvedValue(undefined);
   });
 
@@ -77,7 +80,7 @@ describe('Firebase account migration', () => {
   // that a failed migration.
   it('verifies a merged profile that kept the destination account\'s own fields', async () => {
     const document = (id: string, data: Record<string, unknown>) => ({ id, data: () => data });
-    vi.mocked(getDocs)
+    vi.mocked(getDocsFromServer)
       .mockResolvedValueOnce({ docs: [] } as never)
       .mockResolvedValueOnce({ docs: [] } as never)
       .mockResolvedValueOnce({ docs: [
@@ -86,6 +89,16 @@ describe('Firebase account migration', () => {
 
     const expected = snapshot({ profile: [{ id: 'data', data: { activePackId: 'slow' } }] });
     expect(await verifyAccountSnapshot('dest', expected)).toBe(true);
+  });
+
+  // Under React Native, Firestore keeps an in-memory cache with eager GC. Offline,
+  // getDocs resolves from that cache (usually empty) instead of rejecting, and a
+  // switch would journal, delete and merge an empty library. A migration read
+  // reaches the server or fails.
+  it('reads a snapshot from the server and fails offline rather than read the cache', async () => {
+    vi.mocked(getDocsFromServer).mockRejectedValue({ code: 'unavailable' });
+    await expect(readAccountSnapshot('anon')).rejects.toMatchObject({ code: 'unavailable' });
+    expect(getDocs).not.toHaveBeenCalled();
   });
 
   it('keeps replacing writes for rituals and completions', async () => {
@@ -109,7 +122,7 @@ describe('Firebase account migration', () => {
 
   it('verifies a profile the server has since stamped with its own fields', async () => {
     const document = (id: string, data: Record<string, unknown>) => ({ id, data: () => data });
-    vi.mocked(getDocs)
+    vi.mocked(getDocsFromServer)
       .mockResolvedValueOnce({ docs: [] } as never)
       .mockResolvedValueOnce({ docs: [] } as never)
       .mockResolvedValueOnce({ docs: [
@@ -124,7 +137,7 @@ describe('Firebase account migration', () => {
 
   it('still fails verification when a client-writable profile field did not land', async () => {
     const document = (id: string, data: Record<string, unknown>) => ({ id, data: () => data });
-    vi.mocked(getDocs)
+    vi.mocked(getDocsFromServer)
       .mockResolvedValueOnce({ docs: [] } as never)
       .mockResolvedValueOnce({ docs: [] } as never)
       .mockResolvedValueOnce({ docs: [
@@ -225,7 +238,7 @@ describe('Firebase account migration', () => {
 
   it('verifies migrated documents when another device adds data concurrently', async () => {
     const document = (id: string, data: Record<string, unknown>) => ({ id, data: () => data });
-    vi.mocked(getDocs)
+    vi.mocked(getDocsFromServer)
       .mockResolvedValueOnce({ docs: [
         document('saved', { title: 'Saved', timeOfDay: 'morning', position: 0, uid: 'existing' }),
         document('concurrent', { title: 'Concurrent', timeOfDay: 'morning', position: 1, uid: 'existing' }),
