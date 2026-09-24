@@ -34,7 +34,12 @@ choice. 027's reasoning still holds, and it is why the tests moved with the rule
    shipped builds (decision 010). A contract test in `backend/firebase/` pins them.
 4. **Auditability.** `docs/security/firestore-rules-audit.md` stays the app-side record of
    what is deployed. Its source-of-truth row now names `backend/firebase/firestore.rules`.
-5. **Cross-app isolation is still recorded, not solved.** Scoping is still by uid only
+5. **Profile owner-delete has a cost, which is recorded.** Deleting and re-creating the
+   profile resets the server-managed fields to absent: `trialEntriesUsed` can be cleared and
+   `subscriptionStatus` dropped, though never granted. Nothing reads them today, so today
+   the delete rule costs nothing. But no billing or quota enforcement may be restored on the premise
+   that the rules protect those fields (root decision 018, audit F5).
+6. **Cross-app isolation is still recorded, not solved.** Scoping is still by uid only
    (audit F4, FMA-71, FMA-72).
 
 ## Rationale
@@ -57,7 +62,7 @@ premise that nothing in the monorepo called them, and the profile-delete fix nev
   fingerprint, and custody of the rules would still sit elsewhere.
 
 ## Outcomes
-- 2026-09-23 (SIM-212) — Imported with history and tested. All 15 rules cases pass under the
+- 2026-09-23 (SIM-212) — Imported with history and tested. All 16 rules cases pass under the
   emulator. Run against the deployed ruleset `9170d047`, the profile-delete case and the
   deletion sweep fail, as expected. Deploying the rules and then the function is still pending.
 

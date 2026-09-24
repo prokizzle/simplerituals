@@ -16,7 +16,7 @@ writable only by its owning uid, in the shared `goodparts-prod` project.
 | Release updateTime | `2026-06-21T08:03:32.985277Z` |
 | Source of truth | `backend/firebase/firestore.rules` in the monorepo since 2026-09-23 (decision 028). At this audit: `feeling-mindful-backend/firestore.rules` |
 | Deployed sha256 | `3602c673c242a61729a619d00b918bd189dd4c7b0a8f9efd9e8e44cf1dc80456` |
-| Repo sha256 | At this audit, `3602c673c242a61729a619d00b918bd189dd4c7b0a8f9efd9e8e44cf1dc80456` (`feeling-mindful-backend`). `backend/firebase/firestore.rules`: `05c0a748edd6259ba20d903f2110ef3102151930c8133cb1969a22a03aaf80fe` |
+| Repo sha256 | At this audit, `3602c673c242a61729a619d00b918bd189dd4c7b0a8f9efd9e8e44cf1dc80456` (`feeling-mindful-backend`). `backend/firebase/firestore.rules`: `2bb439801f7d0a918dc86fe7bf8e42209fe011e34d638925d0af286d03d4726c` |
 | Diff verdict | **IN SYNC** at this audit. Since 2026-09-23, **pending deploy**: the new source adds profile owner-delete and closes the nested server-only paths. Deploy it with `backend/firebase/README.md`, then record the new ruleset here |
 
 Fetched via the Firebase Rules REST API (`firebaserules.googleapis.com`) using
@@ -156,6 +156,8 @@ on. A future edit to the exclusion list or to block 1 could silently break SIM.
 
 *Status 2026-09-23:* closed in `backend/firebase/`. The suite covers `rituals` and
 `completions`, profile owner-delete, and a sweep of every collection account deletion deletes.
+The sweep lists each collection before deleting from it, as `dataReset.ts` does, so a rule that
+narrowed `read` to `get` would fail it.
 
 ### F3 — The rules suite has never run in CI (verification gap, confirmed)
 The rules suite is `describe.skip` unless `FIRESTORE_EMULATOR_HOST` is set
@@ -205,6 +207,23 @@ This audit records and links the risk; it does not re-architect the shared proje
 *Status 2026-09-23:* the nesting bypass is closed in `backend/firebase/firestore.rules`,
 which applies the same server-only exclusions to the two-deep matcher, but only once that
 source is deployed. Scoping by uid alone remains.
+
+### F5 — Profile owner-delete lets the owner reset the server-managed fields (recorded, latent)
+Account deletion deletes `users/{uid}/profile/*` from the client, so
+`backend/firebase/firestore.rules` gives the owner `allow delete` there. The create rule only
+refuses server-only keys that are present. So an owner can delete a profile holding
+`trialEntriesUsed: 5` and create it again without the field, which resets it to absent.
+`subscriptionStatus` can be dropped the same way but never granted, because create still
+refuses the key. The emulator suite pins this in "lets the owner reset the server-managed
+profile fields by deleting and re-creating the profile".
+
+It is latent today. Nothing reads these fields: the GoodParts functions were deleted on
+2026-09-23, the RevenueCat webhook was not restored (root decision 018), and no current client
+reads them from Firestore. The rules are therefore no longer described as the paywall or
+cost-cap gate. Before the webhook or any quota function comes back, the state it enforces must
+move where a client cannot delete it, such as a server-only subcollection like `rateLimits`.
+Narrowing the delete rule is not the fix. Profiles the webhook once wrote may still carry the
+fields, and a narrower rule would block exactly those people from deleting their accounts.
 
 ## Linked issues
 

@@ -10,6 +10,9 @@
 - New decision 028 supersedes 027: the rules and their tests, and the revoke function, now live
   in the monorepo. Decision 010 records the outage as an outcome, and `SPEC.md` I.revoke,
   `AGENTS.md` and the rules audit point at the new home.
+- The rules suite's deletion sweep now lists each collection before deleting from it, as
+  `dataReset.ts` does. Audit finding F5 records that profile owner-delete lets the owner reset
+  the server-managed profile fields, which nothing reads today.
 
 ## 2026-09-22
 
