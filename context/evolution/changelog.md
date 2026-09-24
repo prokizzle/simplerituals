@@ -2,6 +2,12 @@
 
 ## 2026-09-24
 
+- **Version 1.0.1.** App Store Connect accepts no more builds for 1.0.0 once it is released, so
+  the SIM-218 TestFlight build (EAS build 25, 1.0.0) was refused with
+  `SUBMISSION_SERVICE_IOS_OLD_APP_VERSION`. `expo.version` is a fingerprint input: at 1.0.1 the
+  runtime is `ffe7ad89…`, not build 24's `40c58aba…`. So an OTA for build 24 must be published
+  from a commit that still says 1.0.0. `fa32e0c9` is the last such commit on `main`, and it has
+  the SIM-218 fix. Later OTAs for 1.0.0 need a branch cut from it.
 - **Sign in with Apple now reaches an existing account (SIM-218).** On build 24, every returning
   Apple user got "Sign-in failed". The link spent the single-use Apple token. The switch re-sent
   it, and Firebase refused it with `auth/missing-or-invalid-nonce` after the anonymous library had
@@ -19,7 +25,7 @@
   an offline window after the sign-in fails the switch before anything is deleted instead of
   moving an empty library.
 - JS only, and the runtime version is unchanged (`40c58aba…`), so it can reach build 24 as an OTA
-  published from `main`.
+  published from `fa32e0c9` (see the 1.0.1 entry above).
 
 ## 2026-09-23
 
