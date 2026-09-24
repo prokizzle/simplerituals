@@ -83,9 +83,10 @@ export const EXCEPTIONS = [
       ...MOBILE_LOCKFILES,
       'apps/simplerituals/package-lock.json',
       'backend/worker/package-lock.json',
+      'backend/firebase/functions/package-lock.json',
     ],
     reason:
-      'Build-time CSS compiler pulled in by @expo/metro-config in the Expo apps (including Simple Rituals) and by vitest\'s vite (dev only) in the worker; not shipped in any bundle or image, and unmodified, so MPL file-level obligations do not arise.',
+      'Build-time CSS compiler pulled in by @expo/metro-config in the Expo apps (including Simple Rituals) and by vitest\'s vite (dev only) in the worker and the Firebase functions; not shipped in any bundle or image, and unmodified, so MPL file-level obligations do not arise.',
   },
   {
     name: /^@sentry\/cli(-.+)?$/,
@@ -119,6 +120,13 @@ export const EXCEPTIONS = [
     lockfiles: MOBILE_LOCKFILES,
     reason:
       'Jest dependency. It declares MIT through the legacy `licenses` array, which npm does not copy into the lockfile.',
+  },
+  {
+    name: /^limiter$/,
+    license: NO_LICENSE,
+    lockfiles: ['backend/firebase/functions/package-lock.json'],
+    reason:
+      'Transitive dependency of jwks-rsa in the Firebase functions. The registry lists MIT, but this lockfile entry has no license field, so the gate sees NONE.',
   },
 ];
 

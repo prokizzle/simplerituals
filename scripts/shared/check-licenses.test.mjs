@@ -416,6 +416,7 @@ describe('the repository', () => {
       'apps/goodparts/package-lock.json',
       'apps/shanks-awareness/package-lock.json',
       'apps/simplerituals/package-lock.json',
+      'backend/firebase/functions/package-lock.json',
       'backend/worker/package-lock.json',
     ]) {
       assert.ok(labels.includes(expected), `missing ${expected}; found ${labels.join(', ')}`);
