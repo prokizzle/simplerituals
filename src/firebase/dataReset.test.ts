@@ -57,6 +57,81 @@ describe('deleteAllUserData', () => {
     expect(deleteDocMock).not.toHaveBeenCalled();
   });
 
+  it('attempts later subcollections before rethrowing the first delete failure', async () => {
+    getDocsMock.mockImplementation(async ({ path }: { path: string }) => {
+      switch (path) {
+        case 'u1/rituals': {
+          return snapshotOf(['ritual-a', 'ritual-b']);
+        }
+        case 'u1/completions': {
+          return snapshotOf(['completion-a']);
+        }
+        case 'u1/profile': {
+          return snapshotOf(['profile-a']);
+        }
+        case 'u1/installations': {
+          return snapshotOf(['install-a']);
+        }
+        default: {
+          return snapshotOf([]);
+        }
+      }
+    });
+    const firstFailure = Object.assign(new Error('first failed'), { code: 'permission-denied' });
+    deleteDocMock.mockImplementation(async ({ path }: { path: string }) => {
+      if (path === 'u1/rituals/ritual-a') throw firstFailure;
+      if (path === 'u1/installations/install-a') throw new Error('later failed');
+    });
+
+    await expect(deleteAllUserData('u1')).rejects.toBe(firstFailure);
+
+    expect(getDocsMock).toHaveBeenCalledTimes(4);
+    const deleted = deleteDocMock.mock.calls.map((call) => (call[0] as { path: string }).path);
+    expect(deleted).toEqual([
+      'u1/rituals/ritual-a',
+      'u1/rituals/ritual-b',
+      'u1/completions/completion-a',
+      'u1/profile/profile-a',
+      'u1/installations/install-a',
+    ]);
+  });
+
+  it('surfaces a delete failure even when its rejection reason is falsy', async () => {
+    getDocsMock.mockImplementation(async ({ path }: { path: string }) => {
+      switch (path) {
+        case 'u1/rituals': {
+          return snapshotOf(['ritual-a']);
+        }
+        case 'u1/completions': {
+          return snapshotOf(['completion-a']);
+        }
+        case 'u1/profile': {
+          return snapshotOf(['profile-a']);
+        }
+        case 'u1/installations': {
+          return snapshotOf(['install-a']);
+        }
+        default: {
+          return snapshotOf([]);
+        }
+      }
+    });
+    deleteDocMock.mockImplementation(async ({ path }: { path: string }) => {
+      if (path === 'u1/rituals/ritual-a') throw undefined;
+    });
+
+    await expect(deleteAllUserData('u1')).rejects.toBeUndefined();
+
+    expect(getDocsMock).toHaveBeenCalledTimes(4);
+    const deleted = deleteDocMock.mock.calls.map((call) => (call[0] as { path: string }).path);
+    expect(deleted).toEqual([
+      'u1/rituals/ritual-a',
+      'u1/completions/completion-a',
+      'u1/profile/profile-a',
+      'u1/installations/install-a',
+    ]);
+  });
+
   // Offline, getDocs resolves from the in-memory cache, usually empty, so the
   // delete would enumerate nothing and report success. An account switch then
   // adopted the destination with the anonymous library still in place.

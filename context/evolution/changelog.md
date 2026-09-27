@@ -34,6 +34,14 @@
 - JS only, and the runtime version is unchanged (`40c58aba…`), so it can reach build 24 as an OTA
   published from `fa32e0c9` (see the 1.0.1 entry above).
 
+## 2026-09-26
+
+- **Account deletion now settles the whole remote sweep before failing (SIM-219).** `deleteAllUserData`
+  used `Promise.all` per subcollection, so one rejected document delete stopped the loop before the
+  remaining subcollections were even attempted. The sweep now waits for every issued delete in each
+  subcollection to settle, keeps going, and then rethrows the first failure. The app still reports
+  "Deletion incomplete", but a retry no longer starts from an avoidably shorter list.
+
 ## 2026-09-23
 
 - Account deletion for Apple-linked people stopped working in the shipped app: every Cloud

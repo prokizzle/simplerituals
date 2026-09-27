@@ -100,7 +100,10 @@ state/reminders cleared" and is only necessary because reminders are on-device
   is going away entirely, so `AsyncStorage.clear()` is the correct scope.
 
 ## Outcomes
-Outcomes to be documented as project evolves.
+- 2026-09-26 (SIM-219) — `deleteAllUserData` now waits for every issued document delete in every
+  user subcollection to settle before it surfaces a failure. One rejected delete therefore no
+  longer stops the sweep partway through and strands later subcollections behind a retry, while the
+  first failure still reaches the caller so the app refuses to claim success.
 
 ## Related
 - [Project Intent](../intent/project-intent.md)

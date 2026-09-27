@@ -30,10 +30,20 @@ const SUBCOLLECTIONS = ['rituals', 'completions', 'profile', 'installations'];
  * cache, usually empty, so the delete would report success and leave the data.
  */
 export async function deleteAllUserData(uid: string): Promise<void> {
+  let firstFailure: PromiseRejectedResult | undefined;
   for (const sub of SUBCOLLECTIONS) {
     const snap = await getDocsFromServer(collection(db, 'users', uid, sub));
-    await Promise.all(snap.docs.map((d) => deleteDoc(doc(db, 'users', uid, sub, d.id))));
+    // allSettled, not all: one rejected delete must not stop the later
+    // subcollections, or a retry starts from a half-cleared account.
+    const outcomes = await Promise.allSettled(
+      snap.docs.map((d) => deleteDoc(doc(db, 'users', uid, sub, d.id))),
+    );
+    const failed = outcomes.find(
+      (outcome): outcome is PromiseRejectedResult => outcome.status === 'rejected',
+    );
+    if (!firstFailure && failed) firstFailure = failed;
   }
+  if (firstFailure) throw firstFailure.reason;
 }
 
 export async function deleteAuthUser(user: User): Promise<void> {
