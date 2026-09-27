@@ -86,7 +86,9 @@ journal is kept for the next launch.
   - boolean facts: `idpCredentialRequested`, `hasPendingToken`, `restoreFailed`.
 - `useAccountSignIn` calls `reportSignInFailure`, which reports a new `SignInFailure` error through
   `reportHandledError`. The stage and code become tags, and `['sign-in-failed', stage, code]`
-  becomes the fingerprint.
+  becomes the fingerprint. Failures that never reached a Firebase `AccountLinkError` still name
+  where they came from: `link-precondition` for provider/native setup failures, and
+  `supabase-link` for the alternate backend's own rejected link path.
 - The provider's error object is never forwarded. Once the link asks for the IdP credential, that
   object's `customData` holds the Apple id token, the pendingToken and the email.
 
@@ -175,6 +177,29 @@ This supersedes decision 008's credential choice and its delete-before-sign-in o
     with a partial snapshot, and an offline window after the proof read an empty snapshot from the
     cache. `src/firebase/accountSwitch.retry.test.ts` drives the real switch and resume flow
     through the first case; before the settle the destination received one of three rituals.
+- 2026-09-26 (SIM-220) — Review leftovers tightened two edges without changing the happy path.
+  - A rejected `updateCurrentUser` that moved the in-memory session but failed to persist it no
+    longer reports a clean switch. The flow re-adopts the source session and restores the source
+    library instead, so the failed switch matches the feature promise that failed attempts leave the
+    library untouched.
+  - If that rollback `updateCurrentUser` also rejects after moving the session back to the source
+    uid, the flow still restores immediately in the current session **but keeps the journal**. A
+    cold start that persisted the destination session can therefore still finish forward instead of
+    losing the only recovery record.
+  - If the rollback leaves the live session on the destination uid, the flow now finishes the
+    merge and rebinds the store to that destination session instead of throwing a raw error over a
+    mismatched auth/store pair. It still keeps the journal, so the next launch can resolve
+    whichever auth session really persisted.
+  - A retained source-side journal no longer stays frozen at the pre-restore snapshot. After a
+    successful source recovery it is refreshed from the restored source account immediately, and
+    later successful source-side writes refresh it again. A retry or a destination cold start
+    therefore cannot replay the old snapshot over newer source edits.
+  - Those retained-journal refreshes are now serialized through one queue, so a slower earlier
+    refresh cannot overwrite a newer snapshot. And once a source-side write has committed, a
+    journal-refresh failure no longer turns that user write into a visible failure; it is reported
+    and retried in the background instead.
+  - Sign-in failures that never became an `AccountLinkError` now group under explicit origins
+    (`link-precondition`, `supabase-link`) instead of the old catch-all `provider` stage.
 - Pending, and only visible in production: whether goodparts-prod issues and accepts the
   pendingToken for a JS link. After the OTA, read Sentry's `sign-in-failed` issues by stage and
   code:

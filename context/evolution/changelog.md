@@ -7,6 +7,33 @@
   matching the current packs-off onboarding path and the App Store listing. The Welcome
   screen test now locks that copy and asserts the stale starter-list promise stays gone.
 
+- **SIM-220 tidy pass on the SIM-218 auth hardening.** The leftover review items from the
+  returning-account switch landed without widening the feature:
+  - Handled sign-in failures that never became a Firebase `AccountLinkError` now report the stage
+    they came from — `link-precondition` or `supabase-link` — instead of the old catch-all
+    `provider`.
+  - A failed adopt that only moved the in-memory session no longer reports a clean switch; the app
+    rolls the auth session back to the anonymous source and restores that library, so a failed
+    switch leaves the library untouched.
+  - The rollback path now checks the live auth session even when re-adopting the source uid throws;
+    if the session is already back on the source account, the source library is restored
+    immediately in the current session **and the journal is kept** until startup can confirm which
+    auth session actually persisted.
+  - If that rollback leaves the live auth session on the destination instead, the app finishes the
+    merge and rebinds the store to that destination session instead of leaving auth and store state
+    disagreeing. The journal is kept here too, so the next launch can still resolve whichever auth
+    session really persisted.
+  - ADR 023 now quotes the four-argument `reportHandledError` signature and records the `scope`
+    passthrough used for sign-in fingerprints; ADR 029, the returning-account feature intent and
+    the staged-journal pattern were updated to match the shipped behavior.
+- A retained source-side journal now refreshes from the restored source account immediately, and
+  later successful source-side writes refresh it again. A retry or a destination cold start
+  therefore cannot replay the pre-restore snapshot over newer source edits.
+- Those retained-journal refreshes now serialize through one queue, so an older snapshot cannot win
+  a later race and overwrite a newer one. And if a post-commit journal refresh fails, the app now
+  reports and retries the journal maintenance in the background instead of turning the already-
+  committed user write into a visible failure.
+
 - **Account deletion failures now reach Sentry with their failing step (SIM-213).**
   `useDeleteData` used to catch every deletion failure, alert "Deletion
   incomplete", and drop the error. Apple revoke outages therefore left no Sentry

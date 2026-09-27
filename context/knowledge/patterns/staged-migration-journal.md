@@ -45,8 +45,24 @@ journal and a silent orphan.
 
 In the `catch`, ask the live state which side of the irreversible step you are on. For an account
 switch, compare the session's uid with the destination: before the step, restore; after it, retry
-forward and keep the journal. A flag set after the step's promise resolves is wrong whenever the
-step takes effect and then rejects.
+forward and keep the journal. The one special case is a rejected adopt that changed the in-memory
+session but failed to persist it: try to roll the auth session back to the source uid. If that
+rollback returns the live session to the source but still rejects, restore immediately **without
+clearing the journal** so startup can still resolve whichever auth session actually persisted. If
+the live session stays on the destination, finish the merge and rebind the store to that
+destination session, again keeping the journal. A flag set after the step's promise resolves is
+wrong whenever the step takes effect and then rejects.
+
+When a retained journal leaves the source session usable again, the journal's snapshot must stop
+being historical. Refresh it from the restored source account before the user can edit again, and
+refresh it again after later successful source-side writes. Otherwise a retry or a destination
+cold start replays the old snapshot and overwrites or omits newer source edits.
+
+Those retained-source refreshes must serialize, because the journal is one key and the writes that
+trigger a refresh are queued per ritual/completion key. A slower earlier refresh must never save
+after a newer one and replace it with stale data. And once the user write itself has committed,
+journal maintenance is best-effort with reporting and retry: it must not turn an already-durable
+user change into a visible failure or rollback.
 
 Re-create the journal immutably at each stage. On load, validate with a hand-written type guard and
 discard anything invalid.
@@ -78,10 +94,35 @@ async function moveLibrary(destination: DestinationSession, context: SwitchConte
     await step('merge', context, () => finishAccountMigration(destinationUid, journal));
     return { status: 'switched', uid: destinationUid };
   } catch (error) {
+    if (!(error instanceof AccountLinkError)) throw error;
     // Read the session, not a flag: updateCurrentUser sets the user before it
     // persists it, so a rejected adopt can still have moved the session.
-    if (primary.currentUser?.uid === destinationUid) return recoverAfterSwitch(error, destinationUid, journal);
+    if (primary.currentUser?.uid === destinationUid) {
+      if (error.stage === 'adopt-session') return recoverFailedAdopt(error, journal, context);
+      return recoverAfterSwitch(error, destinationUid, journal);
+    }
     return restoreSource(error, journal);
+  }
+}
+
+async function recoverFailedAdopt(
+  error: AccountLinkError,
+  journal: MigrationJournal,
+  context: SwitchContext,
+): Promise<SwitchOutcome> {
+  const destinationUid = journal.destinationUid ?? context.sourceUid;
+  try {
+    await updateCurrentUser(context.primary, context.sourceUser);
+    return restoreSource(error, journal);
+  } catch (revertError) {
+    reportHandledError('Account switch revert failed after adopt', revertError);
+    if (context.primary.currentUser?.uid === context.sourceUid) {
+      return restoreSource(error, journal, false);
+    }
+    if (context.primary.currentUser?.uid === destinationUid) {
+      return recoverAfterSwitch(error, destinationUid, journal, { clearJournal: false });
+    }
+    throw error;
   }
 }
 
@@ -104,7 +145,9 @@ export async function switchToExistingAccount(
   primary: Auth,
   facts: LinkFacts,
 ): Promise<SwitchOutcome> {
-  const context: SwitchContext = { sourceUid, primary, providerId: credential.providerId, facts };
+  const sourceUser = primary.currentUser;
+  if (!sourceUser) throw new Error('No authenticated user to switch');
+  const context: SwitchContext = { sourceUid, sourceUser, primary, providerId: credential.providerId, facts };
   const destination = await step('destination-sign-in', context, () => signInDetached(primary, credential));
   try {
     return await moveLibrary(destination, context);

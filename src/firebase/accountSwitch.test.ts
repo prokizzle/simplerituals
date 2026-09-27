@@ -9,7 +9,9 @@ const m = vi.hoisted(() => ({
   saveJournal: vi.fn(),
   deleteData: vi.fn(),
   finish: vi.fn(),
+  drainRefreshes: vi.fn(),
   restore: vi.fn(),
+  refreshSource: vi.fn(),
   resume: vi.fn(),
   loadJournal: vi.fn(),
   setState: vi.fn(),
@@ -23,7 +25,11 @@ vi.mock('./accountMigration', () => ({
   readAccountSnapshot: m.readSnapshot, saveMigrationJournal: m.saveJournal, loadMigrationJournal: m.loadJournal,
 }));
 vi.mock('./accountMigrationFlow', () => ({
-  finishAccountMigration: m.finish, restoreMigrationSource: m.restore, resumePendingAccountMigration: m.resume,
+  drainPendingMigrationRefreshes: m.drainRefreshes,
+  finishAccountMigration: m.finish,
+  refreshPendingMigrationSource: m.refreshSource,
+  restoreMigrationSource: m.restore,
+  resumePendingAccountMigration: m.resume,
 }));
 vi.mock('./dataReset', () => ({ deleteAllUserData: m.deleteData }));
 vi.mock('../store/ritualStore', () => ({
@@ -162,8 +168,14 @@ describe('switchToExistingAccount', () => {
     await expect(run()).rejects.toMatchObject({
       stage: 'source-delete', code: 'unavailable', facts: { ...FACTS, restoreFailed: false },
     });
-    expect(m.restore).toHaveBeenCalledWith(expect.objectContaining({ sourceUid: 'anon-uid', snapshot: SNAPSHOT }));
+    expect(m.restore).toHaveBeenCalledWith(
+      expect.objectContaining({ sourceUid: 'anon-uid', snapshot: SNAPSHOT }),
+      { clearJournal: true },
+    );
     expect(m.updateCurrentUser).not.toHaveBeenCalled();
+    expect(m.setState).toHaveBeenCalledWith({ uid: 'anon-uid', isAuthenticated: true, error: null });
+    expect(m.loadCompletions).toHaveBeenCalledOnce();
+    expect(m.loadRituals).toHaveBeenCalledOnce();
     expect(primary.currentUser?.uid).toBe('anon-uid');
     expect(m.dispose).toHaveBeenCalledOnce();
   });
@@ -185,17 +197,106 @@ describe('switchToExistingAccount', () => {
     expect(primary.currentUser?.uid).toBe('anon-uid');
   });
 
-  // updateCurrentUser sets the user before it persists it; if persisting fails the
-  // app is already the destination, and a restore would write under the wrong uid.
-  it('reads the session, not a flag: an adopt that moved the session but rejected still merges', async () => {
+  // updateCurrentUser sets the user before it persists it. If the persistence
+  // write then fails, the switch is not done: the next cold start could still
+  // mint an anonymous session. Roll the app back to the source uid and restore
+  // its library instead of reporting a full success.
+  it('restores the source when adopting the destination moved the session but rejected', async () => {
+    let firstAdopt = true;
     m.updateCurrentUser.mockImplementation(async (_auth: unknown, user: { uid: string }) => {
       primary.currentUser = { uid: user.uid };
-      throw new Error('persistence write failed');
+      if (firstAdopt) {
+        firstAdopt = false;
+        throw new Error('persistence write failed');
+      }
     });
+    await expect(run()).rejects.toMatchObject({
+      stage: 'adopt-session',
+      code: 'unknown',
+      facts: { ...FACTS, restoreFailed: false },
+    });
+    expect(m.finish).not.toHaveBeenCalled();
+    expect(m.restore).toHaveBeenCalledWith(
+      expect.objectContaining({ sourceUid: 'anon-uid', snapshot: SNAPSHOT }),
+      { clearJournal: true },
+    );
+    expect(m.setState).toHaveBeenCalledWith({ uid: 'anon-uid', isAuthenticated: true, error: null });
+    expect(m.loadCompletions).toHaveBeenCalledOnce();
+    expect(m.loadRituals).toHaveBeenCalledOnce();
+    expect(primary.currentUser?.uid).toBe('anon-uid');
+  });
+
+  it('restores the source but keeps the journal when the rollback moved the session back but rejected', async () => {
+    let calls = 0;
+    m.updateCurrentUser.mockImplementation(async (_auth: unknown, user: { uid: string }) => {
+      calls += 1;
+      primary.currentUser = { uid: user.uid };
+      if (calls <= 2) {
+        throw new Error(calls === 1 ? 'destination persistence write failed' : 'source persistence write failed');
+      }
+    });
+
+    await expect(run()).rejects.toMatchObject({
+      stage: 'adopt-session',
+      code: 'unknown',
+      facts: { ...FACTS, restoreFailed: false },
+    });
+    expect(consoleError).toHaveBeenCalledWith('Account switch revert failed after adopt', expect.any(Error));
+    expect(m.finish).not.toHaveBeenCalled();
+    expect(m.restore).toHaveBeenCalledWith(
+      expect.objectContaining({ sourceUid: 'anon-uid', snapshot: SNAPSHOT }),
+      { clearJournal: false },
+    );
+    expect(m.refreshSource).toHaveBeenCalledWith('anon-uid');
+    expect(primary.currentUser?.uid).toBe('anon-uid');
+  });
+
+  it('still rebinds the restored source when retained-journal refresh fails', async () => {
+    let calls = 0;
+    m.updateCurrentUser.mockImplementation(async (_auth: unknown, user: { uid: string }) => {
+      calls += 1;
+      primary.currentUser = { uid: user.uid };
+      if (calls <= 2) {
+        throw new Error(calls === 1 ? 'destination persistence write failed' : 'source persistence write failed');
+      }
+    });
+    m.refreshSource.mockRejectedValueOnce(new Error('journal refresh timed out')).mockResolvedValueOnce(undefined);
+
+    await expect(run()).rejects.toMatchObject({
+      stage: 'adopt-session',
+      code: 'unknown',
+      facts: { ...FACTS, restoreFailed: true },
+    });
+    expect(consoleError).toHaveBeenCalledWith('Account switch journal refresh failed after restore', expect.any(Error));
+    expect(m.setState).toHaveBeenCalledWith({ uid: 'anon-uid', isAuthenticated: true, error: null });
+    expect(m.loadCompletions).toHaveBeenCalledOnce();
+    expect(m.loadRituals).toHaveBeenCalledOnce();
+    expect(primary.currentUser?.uid).toBe('anon-uid');
+  });
+
+  it('finishes the destination recovery and rebinds the store when the rollback leaves the live session there', async () => {
+    let calls = 0;
+    m.updateCurrentUser.mockImplementation(async (_auth: unknown, user: { uid: string }) => {
+      calls += 1;
+      if (calls === 1) {
+        primary.currentUser = { uid: user.uid };
+        throw new Error('destination persistence write failed');
+      }
+      throw new Error('source rollback failed before session change');
+    });
+
     await expect(run()).resolves.toEqual({ status: 'switched', uid: 'existing-uid' });
+    expect(consoleError).toHaveBeenCalledWith('Account switch revert failed after adopt', expect.any(Error));
     expect(m.restore).not.toHaveBeenCalled();
-    expect(m.finish).toHaveBeenCalledWith('existing-uid', expect.objectContaining({ snapshot: SNAPSHOT }));
+    expect(m.finish).toHaveBeenCalledWith(
+      'existing-uid',
+      expect.objectContaining({ sourceUid: 'anon-uid', destinationUid: 'existing-uid' }),
+      { clearJournal: false },
+    );
     expect(m.setState).toHaveBeenCalledWith({ uid: 'existing-uid', isAuthenticated: true, error: null });
+    expect(m.loadCompletions).toHaveBeenCalledOnce();
+    expect(m.loadRituals).toHaveBeenCalledOnce();
+    expect(primary.currentUser?.uid).toBe('existing-uid');
   });
 
   it('never restores once the app is the destination; retries the merge and rebinds the store', async () => {
@@ -212,7 +313,11 @@ describe('switchToExistingAccount', () => {
     m.saveJournal.mockResolvedValueOnce(undefined).mockResolvedValueOnce(undefined)
       .mockRejectedValueOnce(new Error('storage full'));
     await expect(run()).resolves.toEqual({ status: 'switched', uid: 'existing-uid' });
-    expect(m.finish).toHaveBeenCalledWith('existing-uid', expect.objectContaining({ stage: 'switched' }));
+    expect(m.finish).toHaveBeenCalledWith(
+      'existing-uid',
+      expect.objectContaining({ stage: 'switched' }),
+      undefined,
+    );
     expect(m.restore).not.toHaveBeenCalled();
   });
 

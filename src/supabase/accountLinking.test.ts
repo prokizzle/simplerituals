@@ -318,7 +318,10 @@ describe('linkGoogle anon snapshot failure', () => {
 describe('error propagation', () => {
   it('rethrows a non-collision linkIdentity error', async () => {
     linkIdentity.mockResolvedValue({ data: { user: null }, error: { code: 'manual_linking_disabled' } });
-    await expect(linkGoogle('g-tok')).rejects.toMatchObject({ code: 'manual_linking_disabled' });
+    await expect(linkGoogle('g-tok')).rejects.toMatchObject({
+      code: 'manual_linking_disabled',
+      signInStage: 'supabase-link',
+    });
     expect(signInWithIdToken).not.toHaveBeenCalled();
   });
 

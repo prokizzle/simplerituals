@@ -25,6 +25,20 @@ export type LinkOutcome =
 // AuthTokenResponse with data.user), not the redirect OAuth overload.
 type IdTokenCredentials = SignInWithIdTokenCredentials & { provider: 'apple' | 'google' };
 
+function asSupabaseLinkError(cause: unknown, fallbackMessage: string): Error & {
+  code?: string;
+  signInStage: 'supabase-link';
+} {
+  const message = typeof (cause as { message?: unknown } | null | undefined)?.message === 'string'
+    ? (cause as { message: string }).message
+    : fallbackMessage;
+  const error = cause instanceof Error ? cause : new Error(message);
+  const code = typeof (cause as { code?: unknown } | null | undefined)?.code === 'string'
+    ? { code: (cause as { code: string }).code }
+    : {};
+  return Object.assign(error, code, { signInStage: 'supabase-link' as const });
+}
+
 /** Build the Apple credential — RAW (unhashed) nonce, mirroring the Firebase Apple flow. */
 function appleCreds(identityToken: string, rawNonce: string): IdTokenCredentials {
   return { provider: 'apple', token: identityToken, nonce: rawNonce };
@@ -45,7 +59,9 @@ function googleCreds(idToken: string): IdTokenCredentials {
 async function linkWithIdToken(creds: IdTokenCredentials): Promise<LinkOutcome> {
   const { data, error } = await supabase.auth.linkIdentity(creds);
   if (!error && data.user) return { status: 'linked', uid: data.user.id };
-  if (error?.code !== 'identity_already_exists') throw error ?? new Error('Account linking failed');
+  if (error?.code !== 'identity_already_exists') {
+    throw asSupabaseLinkError(error ?? new Error('Account linking failed'), 'Account linking failed');
+  }
 
   // Snapshot must succeed while the anonymous session is still active. Never
   // switch accounts on an empty fallback for a FAILED read: nothing is merged and
@@ -58,14 +74,21 @@ async function linkWithIdToken(creds: IdTokenCredentials): Promise<LinkOutcome> 
   // failed attempt too. Having NO anonymous uid is the one case that is not a
   // failure — there is no data to strand, so the switch proceeds on an empty side.
   const { data: anonUser, error: anonUserError } = await supabase.auth.getUser();
-  if (anonUserError) throw anonUserError;
+  if (anonUserError) throw asSupabaseLinkError(anonUserError, 'Could not read anonymous user before switch');
   const anonUid = anonUser.user?.id;
   if (!anonUid) console.warn('[accountLinking] no anon uid before switch. Nothing to merge');
-  const anon = anonUid ? await snapshot(anonUid) : emptySnapshot();
+  const anon = anonUid
+    ? await snapshot(anonUid).catch((error) => {
+      throw asSupabaseLinkError(error, 'Could not snapshot anonymous data before switch');
+    })
+    : emptySnapshot();
 
   const { data: switchedData, error: switchedError } = await supabase.auth.signInWithIdToken(creds);
   if (switchedError || !switchedData.user) {
-    throw switchedError ?? new Error('Sign-in to existing account failed');
+    throw asSupabaseLinkError(
+      switchedError ?? new Error('Sign-in to existing account failed'),
+      'Sign-in to existing account failed',
+    );
   }
   const newUid = switchedData.user.id;
 

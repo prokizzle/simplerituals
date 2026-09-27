@@ -13,6 +13,7 @@ A returning person's mental model is simply "my stuff should come back". Treatin
 - [ ] When rituals created before signing in are folded in, the person is no longer shown as following a preset list — the list is now their own.
 - [ ] The paid unlock follows the account the person ends up in, not the device or the installation, and is re-associated before the restore is considered finished.
 - [ ] Setup ends immediately after a restore, so the starter-list step can never run and delete the just-restored library; even if that exit is bypassed, a starter list is only applied to an account with no rituals.
+- [ ] A failed switch leaves the original library untouched rather than reporting success on a partly-moved session.
 - [ ] An interrupted restore is picked up automatically on the next launch: back in the original account the original rituals, completions and preferences are put back; in the destination account the merge is completed.
 - [ ] An unfinished restore is not marked finished until the destination library has been read back and confirmed to contain the merged data, so a failed recovery can still be retried.
 - [ ] A restore belonging to a different account than the one currently in use does not block startup and is left pending rather than applied to the wrong person.
@@ -22,6 +23,7 @@ A returning person's mental model is simply "my stuff should come back". Treatin
 - [Decision: Anonymous-First Authentication with Optional Linking](../decisions/002-anonymous-first-auth-with-optional-linking.md)
 - [Decision: Primary Backend Ships, Alternate Gated Off](../decisions/007-firebase-ships-supabase-gated-off.md)
 - [Decision: Durable Migration Journal and Existing-First Merge](../decisions/008-durable-migration-journal-and-merge.md)
+- [Decision: Pending-token switch and proven destination](../decisions/029-pending-token-switch-and-proven-destination.md)
 - [Decision: Lifetime-Only Purchase Bound to the Account](../decisions/011-revenuecat-lifetime-only-and-uid-bound.md)
 - [Decision: Custom-First Setup with a Destructive-Write Guard](../decisions/015-onboarding-custom-first-with-destructive-guard.md)
 - [Pattern: Staged Durable Migration Journal](../knowledge/patterns/staged-migration-journal.md)

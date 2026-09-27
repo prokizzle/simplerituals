@@ -25,11 +25,13 @@ export function reportHandledError(
   message: string,
   cause: unknown,
   context?: Record<string, unknown>,
+  scope?: ReportScope,
 ): void {
   console.error(message, cause);
   const error = cause instanceof Error ? cause : new Error(message);
   Sentry.captureException(error, {
     extra: { message, ...(cause instanceof Error ? {} : { cause }), ...context },
+    ...scope,
   });
 }
 ```
@@ -114,6 +116,12 @@ the traces are simply unreadable.
 Fixed by adding `metro.config.js` built on `getSentryExpoConfig` from
 `@sentry/react-native/metro`. Verified by exporting locally before and after: zero
 `sentry-dbid-*` markers before, `sentry-dbid-79f420e9-...` after.
+
+**The helper now accepts an optional Sentry scope.** 2026-09-26 (SIM-220) added the
+fourth `scope?: ReportScope` argument so callers can attach tags and fingerprints without
+forking the capture policy. `reportSignInFailure` uses it to group handled sign-in failures
+by the stage they came from (`link-precondition`, `supabase-link`, or a Firebase
+`AccountLinkError` stage) while still keeping the raw provider error off the event.
 
 Still unverified: that a real error symbolicates end-to-end in Sentry. The bundle now
 carries the ID and the upload is enabled, but only a triggered error on a shipped build

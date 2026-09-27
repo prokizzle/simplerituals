@@ -34,20 +34,45 @@ describe('reportSignInFailure', () => {
   });
   afterEach(() => consoleError.mockRestore());
 
-  it('reports the provider code and nothing the error carried', () => {
+  it('reports a generic pre-link failure as link-precondition, and nothing the error carried', () => {
     reportSignInFailure(firebaseError);
 
     const [reported, scope] = captured();
     expect(reported).not.toBe(firebaseError);
     expect(reported.name).toBe('SignInFailure');
-    expect(reported.message).toBe('Sign-in failed at provider: auth/email-already-in-use');
+    expect(reported.message).toBe('Sign-in failed at link-precondition: auth/email-already-in-use');
     expect(scope).toEqual({
-      extra: { message: 'Sign-in failed', code: 'auth/email-already-in-use', stage: 'provider', provider: 'unknown' },
-      tags: { 'signin.stage': 'provider', 'signin.code': 'auth/email-already-in-use' },
-      fingerprint: ['sign-in-failed', 'provider', 'auth/email-already-in-use'],
+      extra: {
+        message: 'Sign-in failed',
+        code: 'auth/email-already-in-use',
+        stage: 'link-precondition',
+        provider: 'unknown',
+      },
+      tags: { 'signin.stage': 'link-precondition', 'signin.code': 'auth/email-already-in-use' },
+      fingerprint: ['sign-in-failed', 'link-precondition', 'auth/email-already-in-use'],
     });
     const sent = everythingSent();
     SECRETS.forEach((secret) => expect(sent).not.toContain(secret));
+  });
+
+  it('carries an explicit non-Firebase stage for a tagged failure', () => {
+    reportSignInFailure(Object.assign(new Error('Manual linking disabled'), {
+      code: 'manual_linking_disabled',
+      signInStage: 'supabase-link',
+    }));
+
+    const [reported, scope] = captured();
+    expect(reported.message).toBe('Sign-in failed at supabase-link: manual_linking_disabled');
+    expect(scope).toEqual({
+      extra: {
+        message: 'Sign-in failed',
+        code: 'manual_linking_disabled',
+        stage: 'supabase-link',
+        provider: 'unknown',
+      },
+      tags: { 'signin.stage': 'supabase-link', 'signin.code': 'manual_linking_disabled' },
+      fingerprint: ['sign-in-failed', 'supabase-link', 'manual_linking_disabled'],
+    });
   });
 
   it('carries the stage, provider and facts of a link failure', () => {
@@ -69,13 +94,13 @@ describe('reportSignInFailure', () => {
 
   it('refuses a code that does not look like one', () => {
     reportSignInFailure({ code: 'someone@privaterelay.appleid.com said no' });
-    expect(captured()[0].message).toBe('Sign-in failed at provider: unknown');
+    expect(captured()[0].message).toBe('Sign-in failed at link-precondition: unknown');
     expect(everythingSent()).not.toContain('privaterelay');
   });
 
   it('still reports a failure that is not an object at all', () => {
     reportSignInFailure('Apple sign-in returned no identity token');
-    expect(captured()[0].message).toBe('Sign-in failed at provider: unknown');
+    expect(captured()[0].message).toBe('Sign-in failed at link-precondition: unknown');
     expect(everythingSent()).not.toContain('identity token');
   });
 });

@@ -163,7 +163,7 @@ describe('useAccountSignIn handleError', () => {
 
     await act(async () => { await result.current.signInApple(); });
 
-    expect(reportedMessages()).toEqual(['Sign-in failed at provider: auth/missing-or-invalid-nonce']);
+    expect(reportedMessages()).toEqual(['Sign-in failed at link-precondition: auth/missing-or-invalid-nonce']);
     expect(alert).toHaveBeenCalledWith('Sign-in failed', 'Could not sign in. Please try again.');
     expect(result.current.busy).toBe(false);
     const sent = everythingSent();
@@ -175,7 +175,7 @@ describe('useAccountSignIn handleError', () => {
     act(() => {
       result.current.providerSignIn.onError({ code: 'auth/network-request-failed' });
     });
-    expect(reportedMessages()).toEqual(['Sign-in failed at provider: auth/network-request-failed']);
+    expect(reportedMessages()).toEqual(['Sign-in failed at link-precondition: auth/network-request-failed']);
     expect(alert).toHaveBeenCalledWith('Sign-in failed', expect.any(String));
   });
 

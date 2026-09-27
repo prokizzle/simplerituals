@@ -8,6 +8,7 @@ import type { RitualState } from './ritualStore.types';
 import { enqueueCompletionWrite as enqueueWrite } from './completionWriteQueue';
 import { WriteTimeoutError, withWriteTimeout } from './writeTimeout';
 import { reportHandledError } from '../utils/reportHandledError';
+import { refreshSourceJournal } from './journalRefresh';
 
 type GetState = () => RitualState;
 type SetState = (
@@ -36,6 +37,7 @@ export async function postponeRitual(id: string, get: GetState, set: SetState): 
       set({ rituals: { ...current, [timeSegment]: reordered } });
       try {
         await writeRitualOrder(reordered, timeSegment, uid);
+        await refreshSourceJournal(uid, 'postpone-ritual', { timeSegment, ritualId: id });
         const committed = applied;
         if (gaveUp && committed) set((state) => rollbackFailedOrder(state, timeSegment, committed));
       } catch (error) {
@@ -77,6 +79,7 @@ export async function deleteRitual(id: string, get: GetState, set: SetState): Pr
     await withWriteTimeout(enqueueWrite(`${uid}_ritual_${id}`, async () => {
       try {
         await deleteRitualOp(uid, id);
+        await refreshSourceJournal(uid, 'delete-ritual', { ritualId: id });
         if (!gaveUp) return;
         set((state) => ({
           rituals: {
@@ -116,6 +119,7 @@ export async function syncRitual(
   try {
     await withWriteTimeout(enqueueWrite(`${uid}_ritual_${ritual.id}`, async () => {
       await writeRitual(ritual, targetWindow, pos >= 0 ? pos : 0, uid);
+      await refreshSourceJournal(uid, 'sync-ritual', { ritualId: ritual.id, timeSegment: targetWindow });
       onCommittedAfterTimeout?.();
     }));
     return true;
@@ -137,7 +141,9 @@ export async function syncCompletion(timeKey: TimeOfDay, get: GetState, set: Set
   set(nextCompletionState(get(), timeKey, completedIds, todayId));
   try {
     await withWriteTimeout(enqueueWrite(`${uid}_${todayId}_${timeKey}`, () => (
-      writeCompletion(uid, todayId, timeKey, completedIds)
+      writeCompletion(uid, todayId, timeKey, completedIds).then(async () => {
+        await refreshSourceJournal(uid, 'sync-completion', { timeKey, todayId });
+      })
     )));
     set((state) => ({
       completionSyncError: state.completionSyncError === timeKey ? null : state.completionSyncError,
@@ -181,7 +187,9 @@ export async function switchToPack(pack: Pack, get: GetState, set: SetState): Pr
   // rituals and orphan the documents the first attempt had already written.
   const run = previous.then(() => switchToPackOp(pack, uid, get().rituals));
   try {
-    set(await withWriteTimeout(run));
+    const result = await withWriteTimeout(run);
+    set(result);
+    await refreshSourceJournal(uid, 'switch-pack', { packId: pack.id });
     releaseTail();
     return true;
   } catch (error) {
@@ -194,6 +202,7 @@ export async function switchToPack(pack: Pack, get: GetState, set: SetState): Pr
       (result) => {
         if (result && typeof result === 'object' && 'rituals' in result) {
           set(result as { rituals: Record<TimeOfDay, Ritual[]>; activePackId: string });
+          void refreshSourceJournal(uid, 'switch-pack-late', { packId: pack.id });
         }
       },
       (late) => reportHandledError('Pack switch failed', late),
