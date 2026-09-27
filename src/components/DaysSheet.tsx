@@ -35,9 +35,9 @@ export function DaysSheet({ visible, onClose }: DaysSheetProps) {
         <ScrollView style={styles.body} contentContainerStyle={styles.bodyContent}>
           <View style={styles.headerRow}>
             <TouchableOpacity onPress={onClose} style={styles.closeBtn} accessibilityRole="button" accessibilityLabel="Close calendar">
-              <Text style={{ fontSize: 16, color: 'rgba(30,30,30,0.6)' }}>✕</Text>
+              <Text style={{ fontSize: 16, color: Colors.textSecondary }}>✕</Text>
             </TouchableOpacity>
-            <Text style={[Typography.sectionEyebrow, { color: 'rgba(30,30,30,0.4)' }]}>YOUR DAYS</Text>
+            <Text style={[Typography.sectionEyebrow, { color: Colors.textMuted }]}>YOUR DAYS</Text>
             <View style={{ width: 32 }} />
           </View>
 
@@ -47,13 +47,13 @@ export function DaysSheet({ visible, onClose }: DaysSheetProps) {
 
           <View style={styles.monthRow}>
             <TouchableOpacity onPress={() => moveMonth(-1)} style={styles.monthBtn} accessibilityRole="button" accessibilityLabel="Previous month">
-              <Text style={{ fontSize: 16, color: 'rgba(30,30,30,0.6)' }}>‹</Text>
+              <Text style={{ fontSize: 16, color: Colors.textSecondary }}>‹</Text>
             </TouchableOpacity>
             <Text style={[Typography.title2, { fontVariant: ['tabular-nums'] as any }]}>
               {MONTHS[view.m]} {view.y}
             </Text>
             <TouchableOpacity onPress={() => moveMonth(1)} style={styles.monthBtn} accessibilityRole="button" accessibilityLabel="Next month">
-              <Text style={{ fontSize: 16, color: 'rgba(30,30,30,0.6)' }}>›</Text>
+              <Text style={{ fontSize: 16, color: Colors.textSecondary }}>›</Text>
             </TouchableOpacity>
           </View>
 

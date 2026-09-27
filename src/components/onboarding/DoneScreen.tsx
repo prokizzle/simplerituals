@@ -75,9 +75,9 @@ export function DoneScreen({ preview = DEFAULT_PREVIEW }: DoneScreenProps) {
 
 const styles = StyleSheet.create({
   screen: { paddingHorizontal: 32, paddingTop: 18, paddingBottom: 160 },
-  eyebrow: { ...Typography.sectionEyebrow, color: 'rgba(30,30,30,0.65)' },
+  eyebrow: { ...Typography.sectionEyebrow, color: Colors.textSecondary },
   heroText: { fontFamily: Typography.largeTitle.fontFamily, fontSize: 36, lineHeight: 41, color: Colors.textPrimary, letterSpacing: -0.4 },
-  subheadline: { ...Typography.subheadline, marginTop: 12, color: 'rgba(30,30,30,0.72)' },
+  subheadline: { ...Typography.subheadline, marginTop: 12, color: Colors.textTertiary },
   preview: { marginTop: 28, padding: 18, borderRadius: 16, backgroundColor: '#fff' },
   previewHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 8 },
   count: { ...Typography.title2, color: Colors.accent },
@@ -90,7 +90,7 @@ const styles = StyleSheet.create({
   mark: { fontSize: 14, color: Colors.accent, width: 12, fontFamily: Typography.title3Serif.fontFamily },
   ritualCopy: { flex: 1 },
   ritualName: { ...Typography.bodyMedium, fontSize: 14, color: '#1A1A1A' },
-  ritualSub: { ...Typography.caption, color: 'rgba(30,30,30,0.65)', fontStyle: 'italic' },
-  ritualTime: { ...Typography.captionBold, color: 'rgba(30,30,30,0.62)' },
-  reassurance: { ...Typography.caption, color: 'rgba(30,30,30,0.65)', textAlign: 'center' },
+  ritualSub: { ...Typography.caption, color: Colors.textSecondary, fontStyle: 'italic' },
+  ritualTime: { ...Typography.captionBold, color: Colors.textSecondary },
+  reassurance: { ...Typography.caption, color: Colors.textSecondary, textAlign: 'center' },
 });

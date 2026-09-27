@@ -63,9 +63,9 @@ export function PacksView() {
       <ScrollView contentContainerStyle={{ paddingTop: insets.top + 10, paddingBottom: 120 }} showsVerticalScrollIndicator={false}>
         {/* Header */}
         <View style={styles.header}>
-          <Text style={[Typography.sectionEyebrow, { color: 'rgba(30,30,30,0.5)' }]}>LIBRARY</Text>
+          <Text style={[Typography.sectionEyebrow, { color: Colors.textMuted }]}>LIBRARY</Text>
           <Text style={Typography.largeTitle}>Borrowed rituals<Text style={{ color: Colors.accent }}>.</Text></Text>
-          <Text style={[Typography.subheadline, { marginTop: 10, color: 'rgba(30,30,30,0.6)', fontStyle: 'italic', lineHeight: 22 }]}>
+          <Text style={[Typography.subheadline, { marginTop: 10, color: Colors.textSecondary, fontStyle: 'italic', lineHeight: 22 }]}>
             Each pack is a complete ritual set. Adopt one and it replaces your current rituals. Switch back any time from the Library.
           </Text>
         </View>
@@ -85,7 +85,7 @@ export function PacksView() {
           </View>
           <View style={styles.featuredBody}>
             <Text style={[Typography.largeTitle, { fontSize: 26, color: '#1a1a1a' }]}>{featured.name}<Text style={{ color: Colors.accent }}>.</Text></Text>
-            <Text style={[Typography.subheadline, { marginTop: 6, color: 'rgba(30,30,30,0.6)', fontStyle: 'italic' }]}>{featured.sub}</Text>
+            <Text style={[Typography.subheadline, { marginTop: 6, color: Colors.textSecondary, fontStyle: 'italic' }]}>{featured.sub}</Text>
             {!featured.free && (
               <View style={styles.plusBadge}>
                 <Text style={styles.plusBadgeText}>Rituals+</Text>
@@ -122,7 +122,7 @@ export function PacksView() {
         {/* Switch to another set — featured-list rows */}
         {grid.length > 0 && (
           <View style={styles.sectionHeader}>
-            <Text style={[Typography.sectionEyebrow, { color: 'rgba(30,30,30,0.5)' }]}>SWITCH TO ANOTHER SET</Text>
+            <Text style={[Typography.sectionEyebrow, { color: Colors.textMuted }]}>SWITCH TO ANOTHER SET</Text>
           </View>
         )}
         {grid.map((pack) => (
@@ -161,7 +161,7 @@ const styles = StyleSheet.create({
   featuredSkyBot: { position: 'absolute', left: 0, right: 0, bottom: 0, height: '50%' },
   featuredSun: { position: 'absolute', top: '40%', left: '15%', width: 36, height: 36, borderRadius: 18, opacity: 0.7 },
   featuredEyebrow: { position: 'absolute', top: 14, left: 14, paddingHorizontal: 10, paddingVertical: 5, borderRadius: 999, backgroundColor: 'rgba(255,255,255,0.6)' },
-  featuredEyebrowText: { fontFamily: 'DM Sans', fontSize: 9, fontWeight: '700', letterSpacing: 2, textTransform: 'uppercase', color: 'rgba(30,30,30,0.55)' },
+  featuredEyebrowText: { fontFamily: 'DM Sans', fontSize: 9, fontWeight: '700', letterSpacing: 2, textTransform: 'uppercase', color: Colors.textMuted },
   featuredBody: { padding: 18 },
   plusBadge: { alignSelf: 'flex-start', marginTop: 8, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 6, backgroundColor: Colors.accent + '22' },
   plusBadgeText: { fontFamily: 'DM Sans', fontSize: 9, fontWeight: '700', letterSpacing: 1.5, textTransform: 'uppercase', color: Colors.accent },
@@ -170,13 +170,13 @@ const styles = StyleSheet.create({
   switchBtnText: { fontFamily: 'DM Sans', fontSize: 13.5, fontWeight: '700', color: '#fff', letterSpacing: 0.3 },
   previewBtn: { height: 44, paddingHorizontal: 16, borderRadius: 999, borderWidth: 1.5, borderColor: Colors.accent + '33', alignItems: 'center', justifyContent: 'center' },
   previewBtnText: { fontFamily: 'DM Sans', fontSize: 13.5, fontWeight: '600', color: Colors.accent, letterSpacing: 0.3 },
-  switchNote: { marginTop: 12, fontSize: 11.5, fontStyle: 'italic', color: 'rgba(30,30,30,0.5)', textAlign: 'center' },
+  switchNote: { marginTop: 12, fontSize: 11.5, fontStyle: 'italic', color: Colors.textMuted, textAlign: 'center' },
 
   // Filters
   filterRail: { paddingHorizontal: 18, paddingBottom: 10, gap: 8 },
   filterChip: { paddingHorizontal: 14, paddingVertical: 7, borderRadius: 999, backgroundColor: 'rgba(255,255,255,0.6)', borderWidth: 0.5, borderColor: 'rgba(30,30,30,0.08)' },
   filterChipActive: { backgroundColor: '#1a1a1a', borderColor: '#1a1a1a' },
-  filterChipText: { fontFamily: 'DM Sans', fontSize: 12, fontWeight: '600', color: 'rgba(30,30,30,0.7)' },
+  filterChipText: { fontFamily: 'DM Sans', fontSize: 12, fontWeight: '600', color: Colors.textTertiary },
   filterChipTextActive: { color: '#fff' },
 
   // Section

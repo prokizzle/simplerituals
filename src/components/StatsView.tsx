@@ -41,14 +41,14 @@ export function StatsView() {
     <View style={styles.root}>
       <ScrollView contentContainerStyle={{ paddingTop: insets.top + 10, paddingBottom: 120 }} showsVerticalScrollIndicator={false}>
         <View style={styles.header}>
-          <Text style={[Typography.sectionEyebrow, { color: 'rgba(30,30,30,0.5)' }]}>Stats</Text>
+          <Text style={[Typography.sectionEyebrow, { color: Colors.textMuted }]}>Stats</Text>
           <Text style={Typography.largeTitle}>What repeats<Text style={{ color: Colors.accent }}>,</Text> reveals</Text>
         </View>
 
         {!hasHistory ? (
           <View style={styles.card}>
             <Text style={Typography.title2}>Your story starts today<Text style={{ color: Colors.accent }}>.</Text></Text>
-            <Text style={[Typography.subheadline, { marginTop: 8, color: 'rgba(30,30,30,0.55)' }]}>
+            <Text style={[Typography.subheadline, { marginTop: 8, color: Colors.textMuted }]}>
               Keep a ritual and your kept-rate and history will appear here.
             </Text>
           </View>
@@ -61,7 +61,7 @@ export function StatsView() {
                     <Text style={styles.arcNumber}>{stats.pct}</Text>
                     <Text style={styles.arcPercent}>%</Text>
                   </View>
-                  <Text style={[Typography.caption, { color: 'rgba(30,30,30,0.45)', letterSpacing: 2, marginTop: 2 }]}>KEPT</Text>
+                  <Text style={[Typography.caption, { color: Colors.textMuted, letterSpacing: 2, marginTop: 2 }]}>KEPT</Text>
                 </View>
                 <View style={{ flex: 1 }}>
                   <Text style={Typography.title2}>
@@ -84,7 +84,7 @@ export function StatsView() {
           </>
         )}
 
-        <Text style={[Typography.title2, { textAlign: 'center', marginTop: 24, color: 'rgba(30,30,30,0.65)', fontStyle: 'italic' }]}>"Long enough, and the small things become a person."</Text>
+        <Text style={[Typography.title2, { textAlign: 'center', marginTop: 24, color: Colors.textSecondary, fontStyle: 'italic' }]}>"Long enough, and the small things become a person."</Text>
       </ScrollView>
     </View>
   );
@@ -98,7 +98,7 @@ const styles = StyleSheet.create({
   arcContainer: { alignItems: 'center' },
   arcRing: { width: 90, height: 90, borderRadius: 45, borderWidth: 8, borderColor: 'rgba(30,30,30,0.08)', alignItems: 'center', justifyContent: 'center' },
   arcNumber: { fontFamily: Typography.count.fontFamily, fontSize: 34, color: '#1A1A1A' },
-  arcPercent: { fontFamily: Typography.caption.fontFamily, fontSize: 13, color: 'rgba(30,30,30,0.4)' },
+  arcPercent: { fontFamily: Typography.caption.fontFamily, fontSize: 13, color: Colors.textMuted },
   sectionHeader: { paddingHorizontal: 22, paddingBottom: 10, paddingTop: 8 },
   heatmapCard: { marginHorizontal: 18, padding: 18, borderRadius: 20, backgroundColor: '#fff', borderWidth: 0.5, borderColor: Colors.hairline },
   heatRow: { flexDirection: 'row', gap: 6, marginBottom: 6 },

@@ -21,8 +21,8 @@ export function PackRow({ pack, onPreview, accent }: PackRowProps) {
       </View>
       <View style={styles.packRowBody}>
         <Text style={[Typography.largeTitle, { fontSize: 17, color: '#1a1a1a' }]}>{pack.name}</Text>
-        <Text style={[Typography.caption, { color: 'rgba(30,30,30,0.55)', marginTop: 2, fontStyle: 'italic' }]}>{pack.sub}</Text>
-        <Text style={[Typography.caption, { color: 'rgba(30,30,30,0.45)', marginTop: 4 }]}>
+        <Text style={[Typography.caption, { color: Colors.textMuted, marginTop: 2, fontStyle: 'italic' }]}>{pack.sub}</Text>
+        <Text style={[Typography.caption, { color: Colors.textMuted, marginTop: 4 }]}>
           {pack.count} rituals · {pack.by}
         </Text>
       </View>

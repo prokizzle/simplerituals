@@ -16,7 +16,7 @@ export function WelcomeScreen({ onNext, onSignIn }: ScreenProps) {
       <Text style={[styles.heroText, { textAlign: 'center' }]}>
         One small ritual<Text style={{ color: Colors.accent }}>.</Text>{'\n'}Made yours.
       </Text>
-      <Text style={[Typography.subheadline, { textAlign: 'center', marginTop: 14, maxWidth: 300, alignSelf: 'center', color: 'rgba(30,30,30,0.6)' }]}>
+      <Text style={[Typography.subheadline, { textAlign: 'center', marginTop: 14, maxWidth: 300, alignSelf: 'center', color: Colors.textSecondary }]}>
         Create one ritual in your own words in about a minute.
       </Text>
       <View style={{ flex: 1 }} />
@@ -41,5 +41,5 @@ const styles = StyleSheet.create({
   sunOuter: { position: 'absolute', width: 36, height: 36, borderRadius: 18, top: 42, opacity: 0.4 },
   sunInner: { position: 'absolute', width: 18, height: 18, borderRadius: 9, top: 51, opacity: 0.85 },
   signInBtn: { alignSelf: 'center', marginBottom: 16 },
-  signInText: { fontFamily: Typography.caption.fontFamily, fontSize: 13, color: 'rgba(30,30,30,0.55)' },
+  signInText: { fontFamily: Typography.caption.fontFamily, fontSize: 13, color: Colors.textMuted },
 });

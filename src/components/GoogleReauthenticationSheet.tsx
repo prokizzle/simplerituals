@@ -58,7 +58,7 @@ export function GoogleReauthenticationSheet({
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: Colors.surface },
   body: { flex: 1, padding: 28, justifyContent: 'center' },
-  copy: { color: 'rgba(30,30,30,0.55)', marginTop: 8, marginBottom: 28 },
+  copy: { color: Colors.textMuted, marginTop: 8, marginBottom: 28 },
   google: {
     height: 52,
     borderRadius: 12,

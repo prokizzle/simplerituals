@@ -24,13 +24,15 @@ export function RitualRow({
   const isDone = ritual.done;
 
   return (
-    <View style={[styles.row, isLast && styles.lastRow, isWont && styles.muted]}>
-      <CheckView
-        checked={isDone}
-        accent={accent}
-        onToggle={onToggle}
-        label={ritual.n}
-      />
+    <View style={[styles.row, isLast && styles.lastRow]}>
+      <View style={isWont ? styles.wontCheckWrap : undefined}>
+        <CheckView
+          checked={isDone}
+          accent={accent}
+          onToggle={onToggle}
+          label={ritual.n}
+        />
+      </View>
       <TouchableOpacity
         style={styles.content}
         onPress={onOpenDetail}
@@ -70,7 +72,7 @@ const styles = StyleSheet.create({
   lastRow: {
     borderBottomWidth: 0,
   },
-  muted: {
+  wontCheckWrap: {
     opacity: 0.55,
   },
   content: {
@@ -84,8 +86,8 @@ const styles = StyleSheet.create({
     minWidth: 0,
   },
   doneText: {
-    color: 'rgba(30,30,30,0.4)',
+    color: Colors.textMuted,
     textDecorationLine: 'line-through',
-    textDecorationColor: 'rgba(30,30,30,0.3)',
+    textDecorationColor: Colors.textMuted,
   },
 });

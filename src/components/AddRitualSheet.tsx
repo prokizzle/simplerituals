@@ -143,14 +143,14 @@ const styles = StyleSheet.create({
   headerRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12, paddingHorizontal: 24, position: 'relative' },
   leftCluster: { flexDirection: 'row', alignItems: 'center' },
   headerAction: { minWidth: 64, minHeight: 44, justifyContent: 'center' },
-  cancelText: { fontFamily: Typography.body.fontFamily, fontSize: 15, color: 'rgba(30,30,30,0.72)' },
+  cancelText: { fontFamily: Typography.body.fontFamily, fontSize: 15, color: Colors.textTertiary },
   titleWrap: { position: 'absolute', left: 0, right: 0, alignItems: 'center' },
-  eyebrow: { ...Typography.sectionEyebrow, color: 'rgba(30,30,30,0.65)', textAlign: 'center' },
+  eyebrow: { ...Typography.sectionEyebrow, color: Colors.textSecondary, textAlign: 'center' },
   saveButton: { minWidth: 64, minHeight: 44, paddingHorizontal: 16, borderRadius: 999, backgroundColor: Colors.accent, alignItems: 'center', justifyContent: 'center' },
   saveButtonDisabled: { opacity: 0.4 },
   saveText: { fontFamily: Typography.captionBold.fontFamily, fontSize: 13, fontWeight: '600', color: '#fff' },
   disabledAction: { opacity: 0.45 },
-  note: { ...Typography.caption, color: 'rgba(30,30,30,0.65)', fontStyle: 'italic', textAlign: 'center', marginTop: 24 },
+  note: { ...Typography.caption, color: Colors.textSecondary, fontStyle: 'italic', textAlign: 'center', marginTop: 24 },
   // 44pt hit target around an 18pt glyph, per the accessibility contract.
   deleteButton: { width: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
 });

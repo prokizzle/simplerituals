@@ -79,10 +79,10 @@ const styles = StyleSheet.create({
   header: { flexDirection: 'row', justifyContent: 'flex-end', padding: 18 },
   close: { fontSize: 18, color: Colors.textTertiary },
   body: { flex: 1, paddingHorizontal: 28, paddingTop: 12 },
-  sub: { color: 'rgba(30,30,30,0.55)', marginTop: 8, marginBottom: 28 },
+  sub: { color: Colors.textMuted, marginTop: 8, marginBottom: 28 },
   spinner: { marginBottom: 16 },
   btn: { height: 52, borderRadius: 12, alignItems: 'center', justifyContent: 'center', marginBottom: 12 },
   apple: { backgroundColor: '#000' },
   appleText: { color: '#fff', fontFamily: Typography.bodyMedium.fontFamily, fontSize: 16, fontWeight: '600' },
-  note: { color: 'rgba(30,30,30,0.5)', marginTop: 8 },
+  note: { color: Colors.textMuted, marginTop: 8 },
 });

@@ -11,7 +11,7 @@ export const Colors = {
 
   // Named
   charcoal: '#1A1A1A',
-  charcoalMuted: 'rgba(30,30,30,0.55)',
+  charcoalMuted: '#615F5D',
   amber: '#D4A853',
   terracotta: '#C4704B',
 
@@ -19,17 +19,15 @@ export const Colors = {
   background: '#EFEAE2',
   surface: '#FAF7F2',
   textPrimary: '#1A1A1A',
-  textSecondary: 'rgba(30,30,30,0.55)',
-  textMuted: 'rgba(30,30,30,0.45)',
-  textTertiary: 'rgba(30,30,30,0.6)',
-  textInkLight: 'rgba(30,30,30,0.5)',
+  textSecondary: '#615F5D',
+  textMuted: '#676563',
+  textTertiary: '#52514F',
   accent: '#4A7A4E',
   accentText: '#376340',
   success: '#4A7A4E',
-  error: '#C47070',
-  // Deeper than `error`: this is a control the person taps on purpose, not a
-  // failure state being reported to them. Was a hardcoded literal in the ritual
-  // editor's delete button before it became a token.
+  // A destructive control the person taps on purpose, not a passive status tone.
+  // Was a hardcoded literal in the ritual editor's delete button before it
+  // became a token.
   destructive: '#A33A32',
   warning: '#D4A853',
   white: '#FFFFFF',

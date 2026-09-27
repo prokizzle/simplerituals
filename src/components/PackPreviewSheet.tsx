@@ -74,30 +74,30 @@ export function PackPreviewSheet({ pack, currentId, accent, onClose, onSwitch }:
         {/* Body */}
         <ScrollView style={styles.body} showsVerticalScrollIndicator={false}>
           <View style={styles.meta}>
-            <Text style={[Typography.sectionEyebrow, { color: 'rgba(30,30,30,0.5)' }]}>RITUAL SET</Text>
+            <Text style={[Typography.sectionEyebrow, { color: Colors.textMuted }]}>RITUAL SET</Text>
             {!p.free && (
               <View style={styles.plusBadge}>
                 <Text style={styles.plusBadgeText}>Plus</Text>
               </View>
             )}
             <Text style={[Typography.largeTitle, { fontSize: 32, color: '#1a1a1a', marginTop: 4 }]}>{p.name}<Text style={{ color: accent }}>.</Text></Text>
-            <Text style={[Typography.subheadline, { marginTop: 8, color: 'rgba(30,30,30,0.6)', fontStyle: 'italic' }]}>{p.sub}</Text>
+            <Text style={[Typography.subheadline, { marginTop: 8, color: Colors.textSecondary, fontStyle: 'italic' }]}>{p.sub}</Text>
 
             <View style={styles.metaDetails}>
               <View style={styles.authorRow}>
                 <View style={[styles.authorAvatar, { backgroundColor: accent + '22' }]}>
                   <Text style={{ fontSize: 12, color: accent, fontFamily: Typography.largeTitle?.fontFamily }}>{p.by[0]}</Text>
                 </View>
-                <Text style={[Typography.caption, { color: 'rgba(30,30,30,0.55)' }]}>by <Text style={{ color: '#1a1a1a', fontWeight: '600' }}>{p.by}</Text></Text>
+                <Text style={[Typography.caption, { color: Colors.textMuted }]}>by <Text style={{ color: '#1a1a1a', fontWeight: '600' }}>{p.by}</Text></Text>
               </View>
               <View style={styles.metaSep} />
-              <Text style={[Typography.caption, { color: 'rgba(30,30,30,0.55)', fontWeight: '600' }]}>{rituals.length} rituals</Text>
+              <Text style={[Typography.caption, { color: Colors.textMuted, fontWeight: '600' }]}>{rituals.length} rituals</Text>
               {tierCounts.length > 0 && (
                 <>
                   <View style={styles.metaSep} />
                   <View style={styles.tierTally}>
                     {tierCounts.map((c) => (
-                      <Text key={c.tier} style={[Typography.caption, { color: 'rgba(30,30,30,0.55)', fontWeight: '600' }]}>
+                      <Text key={c.tier} style={[Typography.caption, { color: Colors.textMuted, fontWeight: '600' }]}>
                         <Text style={{ fontFamily: Typography.largeTitle?.fontFamily, fontSize: 13, color: accent }}>{TIERS[c.tier].mark}</Text> {c.count}
                       </Text>
                     ))}
@@ -109,7 +109,7 @@ export function PackPreviewSheet({ pack, currentId, accent, onClose, onSwitch }:
 
           {/* Ritual list */}
           <View style={styles.listSection}>
-            <Text style={[Typography.sectionEyebrow, { color: 'rgba(30,30,30,0.45)', marginBottom: 6, paddingHorizontal: 2 }]}>WHAT'S INSIDE</Text>
+            <Text style={[Typography.sectionEyebrow, { color: Colors.textMuted, marginBottom: 6, paddingHorizontal: 2 }]}>WHAT'S INSIDE</Text>
             <View style={styles.listCard}>
               {rituals.map((r, i) => (
                 <View key={i} style={[styles.listRow, i < rituals.length - 1 && styles.listRowBorder]}>
@@ -117,9 +117,9 @@ export function PackPreviewSheet({ pack, currentId, accent, onClose, onSwitch }:
                   <Text style={[styles.listMark, { color: accent }]}>{TIERS[r.tier].mark}</Text>
                   <View style={{ flex: 1 }}>
                     <Text style={[Typography.title2, { fontSize: 14.5, color: '#1a1a1a', fontWeight: '500' }]}>{r.n}</Text>
-                    {r.sub ? <Text style={[Typography.caption, { color: 'rgba(30,30,30,0.45)', fontStyle: 'italic', marginTop: 1 }]}>{r.sub}</Text> : null}
+                    {r.sub ? <Text style={[Typography.caption, { color: Colors.textMuted, fontStyle: 'italic', marginTop: 1 }]}>{r.sub}</Text> : null}
                   </View>
-                  <Text style={[Typography.caption, { color: 'rgba(30,30,30,0.4)', fontWeight: '600', fontVariant: ['tabular-nums'] }]}>{r.t}</Text>
+                  <Text style={[Typography.caption, { color: Colors.textMuted, fontWeight: '600', fontVariant: ['tabular-nums'] }]}>{r.t}</Text>
                 </View>
               ))}
             </View>
@@ -169,7 +169,7 @@ const styles = StyleSheet.create({
   currentBadgeDot: { width: 5, height: 5, borderRadius: 3, backgroundColor: '#fff' },
   currentBadgeText: { fontFamily: 'DM Sans', fontSize: 9, fontWeight: '700', color: '#fff', letterSpacing: 2, textTransform: 'uppercase' },
   closeBtn: { position: 'absolute', top: 16, right: 16, width: 32, height: 32, borderRadius: 16, backgroundColor: 'rgba(255,255,255,0.7)', alignItems: 'center', justifyContent: 'center' },
-  closeBtnText: { fontSize: 14, color: 'rgba(30,30,30,0.65)', fontWeight: '700' },
+  closeBtnText: { fontSize: 14, color: Colors.textSecondary, fontWeight: '700' },
   body: { flex: 1 },
   meta: { padding: 18 },
   plusBadge: { position: 'absolute', top: 0, right: 0, paddingHorizontal: 6, paddingVertical: 2, borderRadius: 6, backgroundColor: Colors.accent + '14' },
@@ -185,12 +185,12 @@ const styles = StyleSheet.create({
   listRowBorder: { borderBottomWidth: 1, borderBottomColor: 'rgba(30,30,30,0.06)' },
   listCheck: { width: 24, height: 24, borderRadius: 12, borderWidth: 1.75, borderColor: 'rgba(30,30,30,0.18)' },
   listMark: { fontSize: 15, width: 14, textAlign: 'center' },
-  editNote: { fontSize: 12, color: 'rgba(30,30,30,0.5)', fontStyle: 'italic', textAlign: 'center', marginTop: 14, lineHeight: 18 },
+  editNote: { fontSize: 12, color: Colors.textMuted, fontStyle: 'italic', textAlign: 'center', marginTop: 14, lineHeight: 18 },
   footer: { padding: 14, borderTopWidth: 1, borderTopColor: 'rgba(30,30,30,0.07)', backgroundColor: '#faf7f2' },
   currentCta: { height: 52, borderRadius: 999, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
   currentCtaText: { fontFamily: 'DM Sans', fontSize: 14, fontWeight: '700', letterSpacing: 0.3 },
   switchCta: { height: 52, borderRadius: 999, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 9 },
   switchCtaText: { fontFamily: 'DM Sans', fontSize: 14.5, fontWeight: '700', color: '#fff', letterSpacing: 0.3 },
   switchCtaChevron: { fontSize: 18, color: '#fff' },
-  switchNote: { fontSize: 11.5, color: 'rgba(30,30,30,0.5)', fontStyle: 'italic', textAlign: 'center', marginTop: 10 },
+  switchNote: { fontSize: 11.5, color: Colors.textMuted, fontStyle: 'italic', textAlign: 'center', marginTop: 10 },
 });

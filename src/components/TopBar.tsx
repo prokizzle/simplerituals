@@ -63,7 +63,7 @@ export function TopBar({
                   style={[
                     Typography.captionBold,
                     {
-                      color: active ? Colors.charcoal : 'rgba(30,30,30,0.5)',
+                      color: active ? Colors.charcoal : Colors.textMuted,
                       textTransform: 'capitalize',
                       letterSpacing: 0.2,
                     },
@@ -72,7 +72,7 @@ export function TopBar({
                   {seg}
                 </Text>
                 {/* No style prop: `size`/`color` own the rendering. A style `opacity` would
-                      compound with textMuted's own alpha (0.45 x 0.55 = 0.25, near invisible),
+                      still undercut the contrast floor we enforce on the shared text tokens,
                       and a style `fontSize` would override the `size` prop outright. */}
                   {locked && <Feather name="lock" size={11} color={Colors.textMuted} />}
               </View>
@@ -116,7 +116,7 @@ const styles = StyleSheet.create({
   },
   glassIcon: {
     fontSize: 16,
-    color: 'rgba(30,30,30,0.7)',
+    color: Colors.textTertiary,
     fontWeight: '600',
   },
   addBtn: {

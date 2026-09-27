@@ -105,7 +105,7 @@ export function PaywallView({ onDismiss, headline, subcopy, legal, features }: P
             Simple Rituals<Text style={{ color: Colors.accent }}> Pro</Text>
           </Text>
         )}
-        <Text style={[Typography.subheadline, { marginTop: 8, color: 'rgba(30,30,30,0.6)', fontStyle: 'normal' }]}>
+        <Text style={[Typography.subheadline, { marginTop: 8, color: Colors.textSecondary, fontStyle: 'normal' }]}>
           {subcopy ?? 'Every ritual pack, including the ones still to come.'}
         </Text>
 
@@ -124,7 +124,7 @@ export function PaywallView({ onDismiss, headline, subcopy, legal, features }: P
           onRetry={handleRetry}
         />
 
-        <Text style={[Typography.caption, { marginTop: 24, textAlign: 'center', color: 'rgba(30,30,30,0.35)', lineHeight: 18 }]}>
+        <Text style={[Typography.caption, { marginTop: 24, textAlign: 'center', color: Colors.textMuted, lineHeight: 18 }]}>
           {legal ?? DEFAULT_LEGAL}
         </Text>
       </ScrollView>
@@ -146,7 +146,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(30,30,30,0.05)',
     alignItems: 'center', justifyContent: 'center',
   },
-  closeIcon: { fontSize: 16, color: 'rgba(30,30,30,0.6)' },
+  closeIcon: { fontSize: 16, color: Colors.textSecondary },
   restoreBtn: { paddingHorizontal: 12, paddingVertical: 6 },
   restoreText: { ...Typography.captionBold, color: Colors.accentText },
   body: { flex: 1 },

@@ -51,6 +51,7 @@ Links to the Decision that rules it out and the Pattern that replaces it.
 ## Recorded anti-patterns
 
 - [Persisting per-day state on the durable record](persisting-per-day-state-on-the-durable-record.md)
+- [Inline neutral text rgba bypasses the contrast floor](inline-neutral-text-rgba-bypasses-contrast-floor.md)
 - [Stale native assets survive an incremental prebuild](stale-native-assets-survive-incremental-prebuild.md)
 - [Re-sending a credential after a failed link](re-sending-a-credential-after-a-failed-link.md)
 

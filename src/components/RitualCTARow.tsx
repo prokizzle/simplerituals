@@ -28,7 +28,7 @@ export function RitualCTARow({ onBegin, onSkip }: RitualCTARowProps) {
         accessibilityRole="button"
         accessibilityLabel="Postpone ritual"
       >
-        <Text style={{ fontSize: 18, color: 'rgba(30,30,30,0.6)' }}>⏱</Text>
+        <Text style={{ fontSize: 18, color: Colors.textSecondary }}>⏱</Text>
       </TouchableOpacity>
     </View>
   );

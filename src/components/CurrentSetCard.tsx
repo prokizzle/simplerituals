@@ -1,5 +1,6 @@
 import React from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import { Colors } from '../design-tokens/colors';
 import { Typography } from '../design-tokens/typography';
 import type { Pack } from '../data/packs';
 
@@ -25,7 +26,7 @@ export function CurrentSetCard({ pack, onPreview, accent }: CurrentSetCardProps)
           <Text style={[styles.currentBadgeText, { color: accent }]}>Current</Text>
         </View>
       </View>
-      <Text style={[Typography.caption, { marginTop: 6, color: 'rgba(30,30,30,0.5)', fontStyle: 'italic' }]}>
+      <Text style={[Typography.caption, { marginTop: 6, color: Colors.textMuted, fontStyle: 'italic' }]}>
         Active now · {pack.count} rituals · {pack.by}
       </Text>
     </TouchableOpacity>

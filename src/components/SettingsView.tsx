@@ -47,7 +47,7 @@ export function SettingsView({ onBack }: SettingsViewProps) {
           </View>
           <View style={{ flex: 1 }}>
             <Text style={Typography.title2}>Simple Rituals</Text>
-            <Text style={[Typography.caption, { color: 'rgba(30,30,30,0.55)', marginTop: 3, fontStyle: 'italic' }]}>
+            <Text style={[Typography.caption, { color: Colors.textMuted, marginTop: 3, fontStyle: 'italic' }]}>
               Small things, done daily.
             </Text>
           </View>
@@ -63,7 +63,7 @@ export function SettingsView({ onBack }: SettingsViewProps) {
           >
             <View style={{ flex: 1 }}>
               <Text style={Typography.title2}>Create an account</Text>
-              <Text style={[Typography.caption, { color: 'rgba(30,30,30,0.55)', marginTop: 3 }]}>
+              <Text style={[Typography.caption, { color: Colors.textMuted, marginTop: 3 }]}>
                 Save your rituals across reinstalls and devices.
               </Text>
             </View>
@@ -105,14 +105,14 @@ export function SettingsView({ onBack }: SettingsViewProps) {
         </SectionGroup>
 
         <View style={{ alignItems: 'center', paddingVertical: 24 }}>
-          <Text style={[Typography.title2, { color: 'rgba(30,30,30,0.45)', fontStyle: 'italic', textAlign: 'center', fontSize: 16 }]}>
+          <Text style={[Typography.title2, { color: Colors.textMuted, fontStyle: 'italic', textAlign: 'center', fontSize: 16 }]}>
             "Small things, done daily."
           </Text>
           {/* Version only. The SDK half was a hardcoded "Expo SDK 57" with no
               source of truth, so the first SDK bump would have made it silently
               wrong — and which toolchain built the app is not something a person
               reading Settings has any use for. */}
-          <Text style={[Typography.caption, { color: 'rgba(30,30,30,0.35)', marginTop: 14 }]}>{`Simple Rituals v${APP_VERSION}`}</Text>
+          <Text style={[Typography.caption, { color: Colors.textMuted, marginTop: 14 }]}>{`Simple Rituals v${APP_VERSION}`}</Text>
         </View>
       </ScrollView>
       <Modal visible={paywallVisible} animationType="slide" presentationStyle="fullScreen" onRequestClose={() => setPaywallVisible(false)}>
@@ -150,5 +150,5 @@ const styles = StyleSheet.create({
     backgroundColor: '#fff', flexDirection: 'row', alignItems: 'center', gap: 14,
     borderWidth: 0.5, borderColor: Colors.hairline,
   },
-  accountChevron: { fontSize: 22, color: 'rgba(30,30,30,0.3)', fontFamily: Typography.count.fontFamily },
+  accountChevron: { fontSize: 22, color: Colors.textMuted, fontFamily: Typography.count.fontFamily },
 });

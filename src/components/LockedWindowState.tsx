@@ -14,14 +14,14 @@ interface LockedWindowStateProps {
 export function LockedWindowState({ windowLabel, windowCopy, onUnlock }: LockedWindowStateProps) {
   return (
     <View style={styles.card}>
-      {/* No style: textMuted already carries alpha (0.45), so a style opacity
-          would compound it (0.45 x 0.5 = 0.22, near invisible). */}
+      {/* No style opacity: even with solid accessible tokens, dimming the lock
+          separately would quietly erase the contrast floor we now enforce in tests. */}
       <Feather name="lock" size={34} color={Colors.textMuted} />
       <Text style={[Typography.title2, { fontSize: 24, marginTop: 12 }]}>{windowLabel}</Text>
       <Text
         style={[
           Typography.subheadline,
-          { color: 'rgba(30,30,30,0.6)', fontStyle: 'italic', textAlign: 'center', marginTop: 8 },
+          { color: Colors.textSecondary, fontStyle: 'italic', textAlign: 'center', marginTop: 8 },
         ]}
       >
         {windowCopy}
@@ -35,7 +35,7 @@ export function LockedWindowState({ windowLabel, windowCopy, onUnlock }: LockedW
       >
         <Text style={[Typography.captionBold, { color: Colors.white }]}>Unlock your full day</Text>
       </TouchableOpacity>
-      <Text style={[Typography.caption, { color: 'rgba(30,30,30,0.4)', marginTop: 10 }]}>
+      <Text style={[Typography.caption, { color: Colors.textMuted, marginTop: 10 }]}>
         One-time purchase. Morning stays free.
       </Text>
     </View>

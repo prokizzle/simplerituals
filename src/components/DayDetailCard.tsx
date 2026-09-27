@@ -28,11 +28,11 @@ export function DayDetailCard({ selected, status }: DayDetailCardProps) {
 
   return (
     <View style={styles.detailCard}>
-      <Text style={[Typography.sectionEyebrow, { color: 'rgba(30,30,30,0.45)' }]}>
+      <Text style={[Typography.sectionEyebrow, { color: Colors.textMuted }]}>
         {WEEKDAYS[new Date(selected.y, selected.m, selected.d).getDay()]} · {MONTHS[selected.m].slice(0, 3)} {selected.d}
       </Text>
       <Text style={[Typography.title2, { fontSize: 24, marginTop: 6 }]}>{detail.h}</Text>
-      <Text style={[Typography.subheadline, { marginTop: 6, color: 'rgba(30,30,30,0.55)' }]}>{detail.s}</Text>
+      <Text style={[Typography.subheadline, { marginTop: 6, color: Colors.textSecondary }]}>{detail.s}</Text>
     </View>
   );
 }

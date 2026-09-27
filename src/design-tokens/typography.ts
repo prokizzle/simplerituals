@@ -1,4 +1,5 @@
 import { StyleSheet } from 'react-native';
+import { Colors } from './colors';
 
 // Font family names (must match postscript names from the TTF files)
 const serif = 'DMSerifDisplay-Regular';
@@ -102,27 +103,27 @@ export const Typography = StyleSheet.create({
     fontSize: 15,
     lineHeight: 20,
     fontWeight: '500' as any,
-    color: 'rgba(30,30,30,0.55)',
+    color: Colors.textSecondary,
     fontStyle: 'italic' as any,
   },
   footnote: {
     fontFamily: sans,
     fontSize: 13,
     lineHeight: 18,
-    color: 'rgba(30,30,30,0.45)',
+    color: Colors.textMuted,
   },
   caption: {
     fontFamily: sans,
     fontSize: 12,
     lineHeight: 16,
-    color: 'rgba(30,30,30,0.45)',
+    color: Colors.textMuted,
   },
   captionBold: {
     fontFamily: sansBold,
     fontSize: 12,
     lineHeight: 16,
     fontWeight: '700' as any,
-    color: 'rgba(30,30,30,0.45)',
+    color: Colors.textMuted,
   },
   tabBarLabel: {
     fontFamily: sansBold,
@@ -138,7 +139,7 @@ export const Typography = StyleSheet.create({
     lineHeight: 14,
     fontWeight: '700' as any,
     letterSpacing: 2.1,
-    color: 'rgba(30,30,30,0.45)',
+    color: Colors.textMuted,
     textTransform: 'uppercase' as any,
   },
 
@@ -155,7 +156,7 @@ export const Typography = StyleSheet.create({
     fontSize: 12.5,
     lineHeight: 16,
     fontStyle: 'italic' as any,
-    color: 'rgba(30,30,30,0.45)',
+    color: Colors.textMuted,
   },
   ritualRowTime: {
     fontFamily: sansBold,
@@ -163,7 +164,7 @@ export const Typography = StyleSheet.create({
     lineHeight: 14,
     fontWeight: '600' as any,
     letterSpacing: 0.3,
-    color: 'rgba(30,30,30,0.35)',
+    color: Colors.textMuted,
     fontVariant: ['tabular-nums'] as any,
   },
 });

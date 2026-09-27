@@ -42,9 +42,9 @@ export function Row({ icon, title, detail, toggle, badge, isLast, onToggle, onPr
         ><View style={[styles.toggleKnob, toggle && styles.toggleKnobOn]} /></TouchableOpacity>
       ) : (
         <>
-          {detail && <Text style={[Typography.caption, { color: 'rgba(30,30,30,0.5)' }]}>{detail}</Text>}
+          {detail && <Text style={[Typography.caption, { color: Colors.textMuted }]}>{detail}</Text>}
           <Text
-            style={{ color: 'rgba(30,30,30,0.3)', fontSize: 16 }}
+            style={{ color: Colors.textMuted, fontSize: 16 }}
             accessibilityElementsHidden
             importantForAccessibility="no"
           >›</Text>

@@ -33,12 +33,12 @@ export function NextRitualHero({
     <View style={styles.container}>
       {/* Eyebrow row */}
       <View style={styles.eyebrowRow}>
-        <Text style={[Typography.captionBold, { color: 'rgba(30,30,30,0.5)', letterSpacing: 2.4 }]}>
+        <Text style={[Typography.captionBold, { color: Colors.textMuted, letterSpacing: 2.4 }]}>
           {time.label.toUpperCase()}
         </Text>
         <View style={styles.countBadge}>
           <Text style={[Typography.title2, { color: accent }]}>{done}</Text>
-          <Text style={[Typography.captionBold, { color: 'rgba(30,30,30,0.45)', letterSpacing: 2, marginLeft: 6 }]}>
+          <Text style={[Typography.captionBold, { color: Colors.textMuted, letterSpacing: 2, marginLeft: 6 }]}>
             OF {total}
           </Text>
         </View>
@@ -59,7 +59,7 @@ export function NextRitualHero({
               <Text style={[styles.tierBadgeMark, { color: accent }]}>
                 {TIERS[nextRitual.tier].mark}
               </Text>
-              <Text style={[Typography.captionBold, { color: 'rgba(30,30,30,0.5)', letterSpacing: 1.8 }]}>
+              <Text style={[Typography.captionBold, { color: Colors.textMuted, letterSpacing: 1.8 }]}>
                 {TIERS[nextRitual.tier].label.toUpperCase()}
               </Text>
             </View>
@@ -70,10 +70,10 @@ export function NextRitualHero({
             <Text style={{ color: Colors.terracotta }}>.</Text>
           </Text>
 
-          <Text style={[Typography.subheadline, { marginTop: 10, color: 'rgba(30,30,30,0.6)' }]}>
+          <Text style={[Typography.subheadline, { marginTop: 10, color: Colors.textSecondary }]}>
             {nextRitual.sub ? `${nextRitual.sub} · ` : ''}
             scheduled for{' '}
-            <Text style={{ fontStyle: 'normal', fontWeight: '600', color: 'rgba(30,30,30,0.75)' }}>
+            <Text style={{ fontStyle: 'normal', fontWeight: '600', color: Colors.textTertiary }}>
               {nextRitual.t || 'anytime'}
             </Text>
           </Text>
@@ -93,7 +93,7 @@ export function NextRitualHero({
           <Text style={Typography.largeTitle}>
             All your {time.label.toLowerCase()} musts<Text style={{ color: accent }}>.</Text> Done.
           </Text>
-          <Text style={[Typography.subheadline, { marginTop: 10, color: 'rgba(30,30,30,0.6)' }]}>
+          <Text style={[Typography.subheadline, { marginTop: 10, color: Colors.textSecondary }]}>
             {time.copy}
           </Text>
         </View>

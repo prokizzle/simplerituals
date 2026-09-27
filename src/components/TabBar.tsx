@@ -41,7 +41,7 @@ export function TabBar({ selection, onSelect }: TabBarProps) {
                   size={18}
                   color={active ? Colors.white : Colors.textTertiary}
                 />
-              <Text style={[Typography.tabBarLabel, { color: active ? Colors.white : 'rgba(30,30,30,0.6)' }]}>
+              <Text style={[Typography.tabBarLabel, { color: active ? Colors.white : Colors.textSecondary }]}>
                 {tab.label}
               </Text>
             </TouchableOpacity>

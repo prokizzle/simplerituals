@@ -243,5 +243,5 @@ const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: Colors.cream },
   skipRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 12, paddingTop: 4 },
   topAction: { minWidth: 88, minHeight: 44, justifyContent: 'center', paddingHorizontal: 8 },
-  skipText: { fontFamily: Typography.captionBold.fontFamily, fontSize: 12, fontWeight: '600', color: 'rgba(30,30,30,0.72)', letterSpacing: 0.2 },
+  skipText: { fontFamily: Typography.captionBold.fontFamily, fontSize: 12, fontWeight: '600', color: Colors.textTertiary, letterSpacing: 0.2 },
 });

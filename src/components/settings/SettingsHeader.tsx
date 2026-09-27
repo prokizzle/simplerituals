@@ -27,7 +27,7 @@ export function SettingsHeader({ onBack }: SettingsHeaderProps) {
           <Text style={styles.backIcon}>‹</Text>
         </TouchableOpacity>
       )}
-      <Text style={[Typography.sectionEyebrow, { color: 'rgba(30,30,30,0.5)' }]}>You</Text>
+      <Text style={[Typography.sectionEyebrow, { color: Colors.textMuted }]}>You</Text>
       <Text style={Typography.largeTitle}>
         Quiet settings<Text style={{ color: Colors.accent }}>.</Text>
       </Text>
@@ -49,5 +49,5 @@ const styles = StyleSheet.create({
     borderWidth: 0.5,
     borderColor: Colors.hairline,
   },
-  backIcon: { fontSize: 26, color: 'rgba(30,30,30,0.7)', lineHeight: 28 },
+  backIcon: { fontSize: 26, color: Colors.textTertiary, lineHeight: 28 },
 });

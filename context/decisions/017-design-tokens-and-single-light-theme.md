@@ -103,7 +103,11 @@ bar unpositionable, which is why the insets are applied as padding and offsets i
   would discard correct native sheet behaviour everywhere else.
 
 ## Outcomes
-Outcomes to be documented as project evolves.
+- **SIM-199 (2026-09-27):** the neutral text ladder moved from alpha-blended ink to solid
+  shared tokens after three of the alpha variants missed WCAG AA at the sizes the app used
+  them. `Colors.textMuted`, `textSecondary` and `textTertiary` now clear the normal-size
+  contrast floor on the shipped cream and white surfaces, and `colors.test.ts` locks both the
+  ratios and the "no inline neutral text rgba" rule.
 
 ## Related
 - [Project Intent](../intent/project-intent.md)

@@ -8,9 +8,9 @@ tokens.
 
 Typography is applied either by spreading into a named style (when reused in the file) or inline
 with an override (for a one-off). Translucency has two forms, and the repository uses both:
-a tint of the accent is a hex-alpha suffix on the token (`Colors.accent + '14'`), while faded
-neutral ink is written as an `rgba()` literal, because no token carries the neutral. Reach for a
-fresh named colour only when neither of those fits.
+accent and chrome tints are a hex-alpha suffix on the token (`Colors.accent + '14'`), while
+neutral text comes from the shared ladder (`Colors.textMuted`, `textSecondary`, `textTertiary`).
+Reach for a fresh named colour only when neither of those fits.
 
 Serif headlines end with their terminal punctuation tinted in the accent — the most repeated
 typographic gesture in the product.
@@ -63,7 +63,7 @@ export function EmptyRitualsState({ segmentLabel, onAdd }: EmptyRitualsStateProp
 const styles = StyleSheet.create({
   wrap: { alignItems: 'center', paddingVertical: 40, paddingHorizontal: 24 },
   title: { color: Colors.charcoal, marginBottom: 6 },
-  body: { color: 'rgba(30,30,30,0.5)', textAlign: 'center', marginBottom: 20 },
+  body: { color: Colors.textMuted, textAlign: 'center', marginBottom: 20 },
   cta: {
     paddingHorizontal: 22,
     height: 48,
@@ -76,10 +76,10 @@ const styles = StyleSheet.create({
 
 // src/components/onboarding/DoneScreen.tsx — spread form, reused within the file
 const styles = StyleSheet.create({
-  eyebrow: { ...Typography.sectionEyebrow, color: 'rgba(30,30,30,0.65)' },
-  subheadline: { ...Typography.subheadline, marginTop: 12, color: 'rgba(30,30,30,0.72)' },
+  eyebrow: { ...Typography.sectionEyebrow, color: Colors.textSecondary },
+  subheadline: { ...Typography.subheadline, marginTop: 12, color: Colors.textTertiary },
   ritualName: { ...Typography.bodyMedium, fontSize: 14, color: '#1A1A1A' },
-  ritualSub: { ...Typography.caption, color: 'rgba(30,30,30,0.65)', fontStyle: 'italic' },
+  ritualSub: { ...Typography.caption, color: Colors.textSecondary, fontStyle: 'italic' },
 });
 
 // src/components/settings/Row.tsx — hex-alpha tints from one token

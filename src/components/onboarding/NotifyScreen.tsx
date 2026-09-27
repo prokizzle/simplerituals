@@ -47,8 +47,8 @@ export function NotifyScreen({
         {chosenNudges.map(([window, copy], i) => (
           <View key={window} style={[styles.notifyRow, i < chosenNudges.length - 1 && { borderBottomWidth: 1, borderBottomColor: Colors.hairline }]}>
             <View style={styles.notifyDot} />
-            <Text style={[Typography.caption, { color: 'rgba(30,30,30,0.75)', fontStyle: 'italic', flex: 1 }]}>{copy}</Text>
-            <Text style={[Typography.captionBold, { color: 'rgba(30,30,30,0.5)' }]}>{windowStartLabel(window)}</Text>
+            <Text style={[Typography.caption, { color: Colors.textTertiary, fontStyle: 'italic', flex: 1 }]}>{copy}</Text>
+            <Text style={[Typography.captionBold, { color: Colors.textMuted }]}>{windowStartLabel(window)}</Text>
           </View>
         ))}
       </View>
@@ -59,7 +59,7 @@ export function NotifyScreen({
 const styles = StyleSheet.create({
   screen: { paddingHorizontal: 32, paddingTop: 18, paddingBottom: 160 },
   heroText: { fontFamily: Typography.largeTitle.fontFamily, fontSize: 36, lineHeight: 41, color: Colors.textPrimary, letterSpacing: -0.4 },
-  subheadline: { ...Typography.subheadline, marginTop: 12, color: 'rgba(30,30,30,0.72)' },
+  subheadline: { ...Typography.subheadline, marginTop: 12, color: Colors.textTertiary },
   notifyStack: { marginTop: 28, height: 160, position: 'relative' },
   notifyCard: { position: 'absolute', left: 6, right: 6, borderRadius: 20, borderWidth: 0.5, borderColor: Colors.hairline },
   notifyCardBack2: { top: 40, height: 50, backgroundColor: 'rgba(255,255,255,0.45)', opacity: 0.6, transform: [{ scale: 0.94 }] },
@@ -68,9 +68,9 @@ const styles = StyleSheet.create({
   notifyIcon: { width: 38, height: 38, borderRadius: 10, backgroundColor: Colors.accent, alignItems: 'center', justifyContent: 'center' },
   notifySun: { width: 14, height: 14, borderRadius: 7, backgroundColor: Colors.cream },
   notifyTitle: { fontFamily: Typography.captionBold.fontFamily, fontSize: 13, fontWeight: '600', color: '#1A1A1A' },
-  notifyTime: { fontFamily: Typography.caption.fontFamily, fontSize: 11, color: 'rgba(30,30,30,0.4)' },
+  notifyTime: { fontFamily: Typography.caption.fontFamily, fontSize: 11, color: Colors.textMuted },
   notifyHeadline: { fontFamily: Typography.body.fontFamily, fontSize: 14, color: '#1A1A1A', marginTop: 2 },
-  notifyBody: { fontFamily: Typography.caption.fontFamily, fontSize: 13, color: 'rgba(30,30,30,0.7)', marginTop: 1 },
+  notifyBody: { fontFamily: Typography.caption.fontFamily, fontSize: 13, color: Colors.textTertiary, marginTop: 1 },
   notifyList: { marginTop: 20, padding: 16, borderRadius: 16, backgroundColor: 'rgba(255,253,250,0.55)', borderWidth: 0.5, borderColor: Colors.hairline },
   notifyRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10 },
   notifyDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: Colors.accent },

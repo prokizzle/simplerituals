@@ -31,7 +31,7 @@ export function EmptyRitualsState({ segmentLabel, onAdd }: EmptyRitualsStateProp
 const styles = StyleSheet.create({
   wrap: { alignItems: 'center', paddingVertical: 40, paddingHorizontal: 24 },
   title: { color: Colors.charcoal, marginBottom: 6 },
-  body: { color: 'rgba(30,30,30,0.5)', textAlign: 'center', marginBottom: 20 },
+  body: { color: Colors.textMuted, textAlign: 'center', marginBottom: 20 },
   cta: {
     paddingHorizontal: 22,
     height: 48,

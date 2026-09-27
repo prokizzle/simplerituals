@@ -2,6 +2,7 @@
 
 ## What
 Every interactive element announces what it is, what it is called and whether it is currently selected, checked or disabled — tabs, check circles, switches, radio choices, calendar days, sheet close buttons and step indicators included. Touch targets meet the platform minimum, and small check circles carry extra invisible touch area around them. Error and status messages announce themselves when they appear.
+Secondary, tertiary and otherwise de-emphasized text still stays legible against the app's cream and white surfaces rather than fading below the normal-size contrast floor.
 
 ## Why
 Someone using a screen reader has to be able to complete the same daily loop as everyone else, and store review checks for it. Building the labels in at each control rather than retrofitting them keeps the whole surface usable rather than only the parts that happened to get attention.
@@ -15,6 +16,7 @@ Someone using a screen reader has to be able to complete the same daily loop as 
 - [ ] Disabled actions announce that they are disabled.
 - [ ] Primary touch targets are at least the platform minimum size.
 - [ ] The startup error and the failed-check-in banner announce themselves politely when they appear.
+- [ ] De-emphasized text and glyph labels still meet the contrast floor required at the size they are rendered.
 
 ## Related
 - [Project Intent](project-intent.md)

@@ -50,6 +50,15 @@
 
 ## 2026-09-27
 
+- **SIM-199 text contrast pass for neutral copy and glyph labels.** The neutral text ladder is
+  now solid and contrast-checked: `Colors.textMuted`, `textSecondary`, and `textTertiary` all
+  clear the normal-size WCAG floor on the shipped Simple Rituals text surfaces, `textInkLight`
+  and `error` were removed so they cannot be adopted below that floor, and
+  `colors.test.ts` now both calculates the ratios and scans `src/components/` for inline neutral
+  `rgba(30,30,30,...)` text-color literals. The component tree was moved onto the shared tokens,
+  including the Settings, Packs, Days, onboarding, paywall, and feed surfaces that had been
+  bypassing them.
+
 - **Google reauthentication sheet failures now report as `reauthenticating` too (SIM-213).**
   The delete hook already reported failures after `continueWithGoogle()` entered the
   ordered deletion flow, but a non-cancel error from the Google verification sheet

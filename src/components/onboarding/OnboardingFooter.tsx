@@ -89,7 +89,7 @@ const styles = StyleSheet.create({
   ctaDisabled: { opacity: 0.45, shadowOpacity: 0 },
   ctaText: { fontFamily: Typography.bodyMedium.fontFamily, fontSize: 15, fontWeight: '700', color: '#fff', letterSpacing: 0.5 },
   secondaryButton: { alignSelf: 'center', minHeight: 44, marginTop: 6, paddingHorizontal: 12, justifyContent: 'center' },
-  secondaryText: { fontFamily: Typography.caption.fontFamily, fontSize: 13, color: 'rgba(30,30,30,0.7)', fontWeight: '600' },
+  secondaryText: { fontFamily: Typography.caption.fontFamily, fontSize: 13, color: Colors.textTertiary, fontWeight: '600' },
   dots: { flexDirection: 'row', justifyContent: 'center', gap: 6, marginTop: 14 },
   dot: { height: 6, borderRadius: 3, backgroundColor: 'rgba(30,30,30,0.18)' },
   dotActive: { backgroundColor: Colors.accent },

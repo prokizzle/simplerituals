@@ -56,7 +56,7 @@ export function PaywallProducts({
 
   return (
     <View style={styles.emptyState}>
-      <Text style={[Typography.subheadline, { textAlign: 'center', color: 'rgba(30,30,30,0.55)' }]}>
+      <Text style={[Typography.subheadline, { textAlign: 'center', color: Colors.textMuted }]}>
         Couldn’t load plans. Check your connection and try again.
       </Text>
       <TouchableOpacity
@@ -86,7 +86,7 @@ const styles = StyleSheet.create({
   },
   productLeft: { flex: 1 },
   productTitle: { ...Typography.headline, color: '#1A1A1A' },
-  productPrice: { ...Typography.body, color: 'rgba(30,30,30,0.6)', marginTop: 2 },
+  productPrice: { ...Typography.body, color: Colors.textSecondary, marginTop: 2 },
   productBtn: { paddingHorizontal: 20, paddingVertical: 10, borderRadius: Radius.pill },
   productBtnText: { fontFamily: Typography.bodyMedium.fontFamily, fontSize: 14, fontWeight: '700', color: Colors.white },
   emptyState: { marginTop: 40, alignItems: 'center', gap: 16 },

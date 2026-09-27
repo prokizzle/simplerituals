@@ -43,7 +43,7 @@ export function CalendarGrid({ year, month, cells, selected, onSelect, completio
             >
               <Text style={[
                 styles.calDay,
-                st === 'future' && { color: 'rgba(30,30,30,0.3)' },
+                st === 'future' && { color: Colors.textMuted },
                 (isSel || isTodayCell) && { color: Colors.accent },
               ]}>{d}</Text>
               <View style={{ height: 6, justifyContent: 'center' }}>
@@ -68,7 +68,7 @@ export function CalendarGrid({ year, month, cells, selected, onSelect, completio
 
 const styles = StyleSheet.create({
   weekdayRow: { flexDirection: 'row', gap: 4, marginBottom: 4 },
-  weekday: { flex: 1, textAlign: 'center', fontFamily: Typography.captionBold.fontFamily, fontSize: 10, fontWeight: '700', color: 'rgba(30,30,30,0.4)' },
+  weekday: { flex: 1, textAlign: 'center', fontFamily: Typography.captionBold.fontFamily, fontSize: 10, fontWeight: '700', color: Colors.textMuted },
   calGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 4 },
   calCell: { width: '13.5%', aspectRatio: 1, borderRadius: 10, alignItems: 'center', justifyContent: 'center', gap: 3 },
   calCellToday: { borderWidth: 1.5, borderColor: Colors.accent },
@@ -76,5 +76,5 @@ const styles = StyleSheet.create({
   calDot: { width: 6, height: 6, borderRadius: 3 },
   legend: { flexDirection: 'row', gap: 14, marginTop: 14 },
   legendItem: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  legendText: { fontFamily: Typography.caption.fontFamily, fontSize: 10.5, fontWeight: '600', color: 'rgba(30,30,30,0.5)' },
+  legendText: { fontFamily: Typography.caption.fontFamily, fontSize: 10.5, fontWeight: '600', color: Colors.textMuted },
 });

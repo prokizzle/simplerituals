@@ -33,7 +33,7 @@ export function TierSection({
               {cfg.label.toUpperCase()}
             </Text>
           </View>
-          <Text style={[Typography.caption, { marginTop: 3, fontStyle: 'italic', color: 'rgba(30,30,30,0.45)' }]}>
+          <Text style={[Typography.caption, { marginTop: 3, fontStyle: 'italic', color: Colors.textMuted }]}>
             {cfg.sub}
           </Text>
         </View>

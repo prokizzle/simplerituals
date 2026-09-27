@@ -11,7 +11,7 @@ interface SectionGroupProps {
 export function SectionGroup({ header, children }: SectionGroupProps) {
   return (
     <View style={styles.sectionGroup}>
-      <Text style={[Typography.sectionEyebrow, { color: 'rgba(30,30,30,0.45)', paddingLeft: 4, marginBottom: 10 }]}>{header.toUpperCase()}</Text>
+      <Text style={[Typography.sectionEyebrow, { color: Colors.textMuted, paddingLeft: 4, marginBottom: 10 }]}>{header.toUpperCase()}</Text>
       <View style={styles.groupCard}>{children}</View>
     </View>
   );
