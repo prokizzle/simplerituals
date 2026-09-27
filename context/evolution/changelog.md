@@ -7,6 +7,38 @@
   matching the current packs-off onboarding path and the App Store listing. The Welcome
   screen test now locks that copy and asserts the stale starter-list promise stays gone.
 
+- **Account deletion failures now reach Sentry with their failing step (SIM-213).**
+  `useDeleteData` used to catch every deletion failure, alert "Deletion
+  incomplete", and drop the error. Apple revoke outages therefore left no Sentry
+  signal at all. The hook now remembers the last non-terminal deletion stage and
+  reports a sanitized `DeletionFailure` tagged by step — revoke, remote data
+  delete, auth delete, or the earlier verification stage — without forwarding
+  tokens, emails or account ids. JS only, so it can ship over the air.
+
+- **Review hardening on SIM-213.** `reportDeletionFailure.ts` no longer treats any
+  well-shaped `Error.name` as safe. It now allowlists the known names this app
+  can emit and collapses everything else to `unknown`, so a custom name cannot
+  leave the device in the synthesized failure detail or Sentry
+  `extra.errorType`.
+
+## 2026-09-27
+
+- **Google reauthentication sheet failures now report as `reauthenticating` too (SIM-213).**
+  The delete hook already reported failures after `continueWithGoogle()` entered the
+  ordered deletion flow, but a non-cancel error from the Google verification sheet
+  took the separate `handleGoogleError` branch, which only alerted "Verification
+  failed". That branch now routes through `reportDeletionFailure('reauthenticating', …)`
+  before alerting, so the last pre-delete Google verification failure also reaches
+  Sentry without forwarding a raw error message, token, email, or uid. A hook
+  regression test locks the branch in.
+
+- **The fail-closed unsupported-provider path reports too (SIM-213).**
+  `beginDelete()` verifies the provider before it calls `runDelete()`, and its
+  documented unsupported-provider refusal was still caught in a separate branch
+  that only showed "Deletion unavailable". That catch now reports through
+  `reportDeletionFailure('unknown', …)` before alerting, so the last remaining
+  pre-delete refusal is observable in Sentry without widening the payload.
+
 ## 2026-09-24
 
 - **Version 1.0.1.** App Store Connect accepts no more builds for 1.0.0 once it is released, so

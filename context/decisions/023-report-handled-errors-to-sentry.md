@@ -75,9 +75,17 @@ nothing to buy and is the actual revenue failure.
 
 ## Outcomes
 
-Thirteen sites now report. `vitest.setup.ts` stubs `@sentry/react-native` globally, because
+Thirteen sites reached the helper when this ADR landed. `vitest.setup.ts` stubs `@sentry/react-native` globally, because
 it pulls in native modules that do not resolve under jsdom and any file touching a catch
 path imports it transitively. Suite: 522 tests across 85 files.
+
+2026-09-26 (SIM-213): the account-deletion catch paths now report too. They use
+`src/firebase/reportDeletionFailure.ts`, which builds a fresh `DeletionFailure`
+from the last non-terminal deletion stage plus sanitized diagnostics
+(allowlisted code and runtime error type only), so a revoke outage, a failed
+Google reauthentication, an unsupported-provider refusal, or a failed remote
+delete appears in Sentry without forwarding tokens, emails, account ids, or raw
+error messages.
 
 **Source maps now upload.** `SENTRY_DISABLE_AUTO_UPLOAD: "true"` has been removed from the
 `production` profile in `eas.json`. It remains on `development` and `preview`, where it

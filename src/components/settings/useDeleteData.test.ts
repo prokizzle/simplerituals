@@ -1,8 +1,9 @@
 import { act, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-const { alert, runAccountDeletion } = vi.hoisted(() => ({
+const { alert, reportDeletionFailure, runAccountDeletion } = vi.hoisted(() => ({
   alert: vi.fn(),
+  reportDeletionFailure: vi.fn(),
   runAccountDeletion: vi.fn(),
 }));
 
@@ -12,6 +13,7 @@ const mocks = vi.hoisted(() => ({
   // 'google' parks at the reauth sheet instead of deleting; the timeout tests
   // need a provider that runs the deletion straight through.
   provider: 'google' as string,
+  providerError: null as Error | null,
 }));
 
 vi.mock('react-native', () => ({ Alert: { alert } }));
@@ -23,9 +25,13 @@ vi.mock('../../backend/dataReset', () => ({
 }));
 vi.mock('../../firebase/config', () => ({ auth: { currentUser: { uid: 'user-1' } } }));
 vi.mock('../../firebase/accountDeletion', () => ({
-  accountProvider: () => mocks.provider,
+  accountProvider: () => {
+    if (mocks.providerError) throw mocks.providerError;
+    return mocks.provider;
+  },
   runAccountDeletion,
 }));
+vi.mock('../../firebase/reportDeletionFailure', () => ({ reportDeletionFailure }));
 vi.mock('../../firebase/appleRevocation', () => ({ revokeAppleAuthorizationCode: vi.fn() }));
 vi.mock('../../notifications/scheduler', () => ({ cancelAllReminders: vi.fn() }));
 vi.mock('../../store/ritualStore', () => ({
@@ -48,6 +54,7 @@ describe('useDeleteData', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mocks.provider = 'google';
+    mocks.providerError = null;
   });
 
   // Unconditionally, not at the end of each test body: an assertion that throws
@@ -76,6 +83,48 @@ describe('useDeleteData', () => {
 
     expect(runAccountDeletion).toHaveBeenCalledOnce();
     await act(async () => finishDeletion());
+  });
+
+  it('reports a handled deletion failure with the failing step', async () => {
+    mocks.provider = 'apple';
+    runAccountDeletion.mockImplementation(async (steps: { onStage?: (stage: string) => void }) => {
+      steps.onStage?.('deleting-auth');
+      throw new Error('auth/email-already-in-use');
+    });
+
+    const { result } = renderHook(useDeleteData);
+    act(() => { result.current.confirmDelete(); });
+    act(() => { confirmDestructive(); });
+
+    await vi.waitFor(() => expect(reportDeletionFailure).toHaveBeenCalledWith(
+      'deleting-auth',
+      expect.any(Error),
+    ));
+  });
+
+  it('reports a Google reauthentication sheet failure as reauthenticating', () => {
+    const { result } = renderHook(useDeleteData);
+    const error = new Error('google verification failed');
+
+    act(() => { result.current.handleGoogleError(error); });
+
+    expect(reportDeletionFailure).toHaveBeenCalledWith('reauthenticating', error);
+    expect(alert).toHaveBeenCalledWith(
+      'Verification failed',
+      'Could not verify your Google account. Please try again.',
+    );
+  });
+
+  it('reports an unsupported provider before showing deletion unavailable', () => {
+    const error = new Error('This sign-in provider is not supported for account deletion');
+    mocks.providerError = error;
+    const { result } = renderHook(useDeleteData);
+
+    act(() => { result.current.confirmDelete(); });
+    act(() => { confirmDestructive(); });
+
+    expect(reportDeletionFailure).toHaveBeenCalledWith('unknown', error);
+    expect(alert).toHaveBeenCalledWith('Deletion unavailable', error.message);
   });
 
   // Deletion is the one durable path that had no deadline. Firestore's RN build

@@ -9,6 +9,10 @@ import {
   runAccountDeletion,
   type DeletionStage,
 } from '../../firebase/accountDeletion';
+import {
+  reportDeletionFailure,
+  type DeletionFailureStep,
+} from '../../firebase/reportDeletionFailure';
 import { revokeAppleAuthorizationCode } from '../../firebase/appleRevocation';
 import { cancelAllReminders } from '../../notifications/scheduler';
 import { useRitualStore } from '../../store/ritualStore';
@@ -44,6 +48,7 @@ function resetStore(): void {
 export function useDeleteData(): DeleteData {
   const [stage, setStage] = useState<DeleteStage>('idle');
   const deleting = useRef(false);
+  const failingStep = useRef<DeletionFailureStep>('unknown');
 
   const runDelete = useCallback(async (googleIdToken?: string) => {
     if (deleting.current) return;
@@ -55,6 +60,7 @@ export function useDeleteData(): DeleteData {
       return;
     }
     deleting.current = true;
+    failingStep.current = 'unknown';
     try {
       await runAccountDeletion({
         user,
@@ -81,19 +87,26 @@ export function useDeleteData(): DeleteData {
           await AsyncStorage.clear();
           resetStore();
         },
-        onStage: setStage,
+        onStage: (nextStage) => {
+          if (nextStage !== 'failed' && nextStage !== 'succeeded') {
+            failingStep.current = nextStage;
+          }
+          setStage(nextStage);
+        },
       });
       Alert.alert('Account deleted', 'Your rituals, history, and account have been removed.');
       setStage('idle');
     } catch (error) {
       setStage('idle');
       if ((error as { code?: string })?.code === 'ERR_REQUEST_CANCELED') return;
+      reportDeletionFailure(failingStep.current, error);
       Alert.alert(
         'Deletion incomplete',
         'Your account was not fully deleted. Check your connection and try again.',
       );
     } finally {
       deleting.current = false;
+      failingStep.current = 'unknown';
     }
   }, []);
 
@@ -117,6 +130,7 @@ export function useDeleteData(): DeleteData {
       }
       void runDelete();
     } catch (error) {
+      reportDeletionFailure('unknown', error);
       Alert.alert('Deletion unavailable', (error as Error).message);
     }
   }, [runDelete]);
@@ -136,6 +150,7 @@ export function useDeleteData(): DeleteData {
   const handleGoogleError = useCallback((error: unknown) => {
     setStage('idle');
     if ((error as { code?: string })?.code === 'ERR_REQUEST_CANCELED') return;
+    reportDeletionFailure('reauthenticating', error);
     Alert.alert('Verification failed', 'Could not verify your Google account. Please try again.');
   }, []);
 
