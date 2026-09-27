@@ -17,7 +17,9 @@ const m = vi.hoisted(() => ({
   readSnapshot: vi.fn(),
   saveJournal: vi.fn(),
   deleteData: vi.fn(),
+  drainRefreshes: vi.fn(),
   finish: vi.fn(),
+  refreshSource: vi.fn(),
   restore: vi.fn(),
   resume: vi.fn(),
   loadJournal: vi.fn(),
@@ -36,7 +38,11 @@ vi.mock('./accountMigration', () => ({
   readAccountSnapshot: m.readSnapshot, saveMigrationJournal: m.saveJournal, loadMigrationJournal: m.loadJournal,
 }));
 vi.mock('./accountMigrationFlow', () => ({
-  finishAccountMigration: m.finish, restoreMigrationSource: m.restore, resumePendingAccountMigration: m.resume,
+  drainPendingMigrationRefreshes: m.drainRefreshes,
+  finishAccountMigration: m.finish,
+  refreshPendingMigrationSource: m.refreshSource,
+  restoreMigrationSource: m.restore,
+  resumePendingAccountMigration: m.resume,
 }));
 vi.mock('./dataReset', () => ({ deleteAllUserData: m.deleteData }));
 
