@@ -17,6 +17,7 @@ import {
 } from './RitualEditorFields';
 import { useRitualEditorActions } from '../hooks/useRitualEditorActions';
 import { Feather } from '@expo/vector-icons';
+import { getModalAnimationType, useReducedMotion } from '../hooks/useReducedMotion';
 
 export type { RitualEditorValue } from './RitualEditorFields';
 
@@ -55,6 +56,7 @@ export function AddRitualSheet({
   onDelete,
 }: AddRitualSheetProps) {
   const [value, setValue] = useState(() => valueForRitual(ritual, initialWindow));
+  const reducedMotion = useReducedMotion();
   const editing = !!ritual;
   const {
     busy,
@@ -70,7 +72,12 @@ export function AddRitualSheet({
   }, [initialWindow, ritual, visible]);
 
   return (
-    <Modal visible={visible} animationType="slide" presentationStyle="pageSheet" onRequestClose={busy ? () => {} : onClose}>
+    <Modal
+      visible={visible}
+      animationType={getModalAnimationType(reducedMotion)}
+      presentationStyle="pageSheet"
+      onRequestClose={busy ? () => {} : onClose}
+    >
       <SafeAreaView style={styles.safeArea}>
         <View style={styles.handle} />
         {/* Toolbar sits OUTSIDE the ScrollView so it stays put when the keyboard is

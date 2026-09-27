@@ -1,8 +1,13 @@
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { Text } from 'react-native';
 import { Colors } from '../design-tokens/colors';
 import { Touchable } from './Touchable';
+
+const motion = vi.hoisted(() => ({ reduced: false }));
+vi.mock('../hooks/useReducedMotion', () => ({
+  useReducedMotion: () => motion.reduced,
+}));
 
 vi.mock('react-native', async (importOriginal) => {
   const React = await import('react');
@@ -78,6 +83,10 @@ vi.mock('react-native', async (importOriginal) => {
 });
 
 describe('Touchable', () => {
+  beforeEach(() => {
+    motion.reduced = false;
+  });
+
   it('uses the caller-supplied role, label, and state', () => {
     render(
       <Touchable
@@ -129,6 +138,24 @@ describe('Touchable', () => {
     fireEvent.mouseDown(button);
     expect(button).toHaveStyle({ transform: 'scale(0.97)' });
     expect(button.childElementCount).toBeGreaterThan(1);
+  });
+
+  it('skips the shared press scale when reduced motion is on', () => {
+    motion.reduced = true;
+    render(
+      <Touchable
+        accessibilityRole="button"
+        accessibilityLabel="Preview pack"
+        accessibilityState={{}}
+        onPress={() => {}}
+      >
+        <Text>Preview</Text>
+      </Touchable>,
+    );
+
+    const button = screen.getByRole('button', { name: 'Preview pack' });
+    fireEvent.mouseDown(button);
+    expect(button).not.toHaveStyle({ transform: 'scale(0.97)' });
   });
 
   it('skips the shared pressed feedback when feedback is none', () => {

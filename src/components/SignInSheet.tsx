@@ -16,6 +16,7 @@ import { useAccountSignIn } from '../auth/useAccountSignIn';
 import { useSupabaseBackend } from '../backend/flags';
 import { isLinkingEnabled } from '../supabase/linkingConfig';
 import { GoogleSignInButton } from './GoogleSignInButton';
+import { getModalAnimationType, useReducedMotion } from '../hooks/useReducedMotion';
 
 interface SignInSheetProps {
   visible: boolean;
@@ -29,6 +30,7 @@ export function SignInSheet({ visible, onClose, onAccountRestored }: SignInSheet
     onClose,
     onAccountRestored,
   );
+  const reducedMotion = useReducedMotion();
   // Button-level self-disable: under the Supabase flag, Manual Linking is a
   // dashboard toggle the client can't read — until isLinkingEnabled is set, the
   // link path would error on tap, so hide the providers entirely. Flag off ⇒
@@ -39,7 +41,12 @@ export function SignInSheet({ visible, onClose, onAccountRestored }: SignInSheet
   const noProviders = !appleEnabled && !googleEnabled;
 
   return (
-    <Modal visible={visible} animationType="slide" presentationStyle="pageSheet" onRequestClose={onClose}>
+    <Modal
+      visible={visible}
+      animationType={getModalAnimationType(reducedMotion)}
+      presentationStyle="pageSheet"
+      onRequestClose={onClose}
+    >
       <SafeAreaView style={styles.container}>
         <View style={styles.header}>
           <Touchable

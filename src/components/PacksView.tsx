@@ -19,10 +19,12 @@ import { useRitualStore } from '../store/ritualStore';
 import { useRevenueCat } from '../revenuecat/provider';
 import { PaywallView } from './PaywallView';
 import { PackPreviewSheet } from './PackPreviewSheet';
+import { getModalAnimationType, useReducedMotion } from '../hooks/useReducedMotion';
 
 export function PacksView() {
   const { isPro } = useRevenueCat();
   const insets = useSafeAreaInsets();
+  const reducedMotion = useReducedMotion();
   const store = useRitualStore();
   const [paywallVisible, setPaywallVisible] = useState(false);
   const [preview, setPreview] = useState<Pack | null>(null);
@@ -162,7 +164,12 @@ export function PacksView() {
         onSwitch={(pack) => void handleSwitch(pack)}
       />
 
-      <Modal visible={paywallVisible} animationType="slide" presentationStyle="fullScreen" onRequestClose={() => setPaywallVisible(false)}>
+      <Modal
+        visible={paywallVisible}
+        animationType={getModalAnimationType(reducedMotion)}
+        presentationStyle="fullScreen"
+        onRequestClose={() => setPaywallVisible(false)}
+      >
         <PaywallView onDismiss={() => setPaywallVisible(false)} />
       </Modal>
     </View>

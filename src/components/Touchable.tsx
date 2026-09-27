@@ -10,6 +10,7 @@ import {
   type ViewStyle,
 } from 'react-native';
 import { Colors } from '../design-tokens/colors';
+import { useReducedMotion } from '../hooks/useReducedMotion';
 
 const LIGHT_PRESS_TINT = `${Colors.accent}14`;
 const DARK_PRESS_TINT = '#FFFFFF24';
@@ -67,6 +68,7 @@ export function Touchable({
   ...props
 }: TouchableProps) {
   const [focused, setFocused] = useState(false);
+  const reducedMotion = useReducedMotion();
   const resolvedStyle = StyleSheet.flatten(style) ?? {};
   const borderRadius = typeof resolvedStyle.borderRadius === 'number'
     ? resolvedStyle.borderRadius
@@ -97,7 +99,7 @@ export function Touchable({
         style,
         disabled && styles.disabled,
         focused && styles.focusShadow,
-        feedback === 'default' && pressed && { transform: [...baseTransform, { scale: 0.97 }] },
+        feedback === 'default' && pressed && !reducedMotion && { transform: [...baseTransform, { scale: 0.97 }] },
       ]}
     >
       {({ pressed }) => (

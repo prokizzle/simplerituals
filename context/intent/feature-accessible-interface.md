@@ -2,6 +2,7 @@
 
 ## What
 Every interactive element announces what it is, what it is called and whether it is currently selected, checked or disabled — tabs, check circles, switches, radio choices, calendar days, sheet close buttons and step indicators included. Touch targets meet the platform minimum, and small check circles carry extra invisible touch area around them. Pressing a control gives one shared visual response, keyboard focus is visibly marked, and disabled actions both look and announce disabled. Error and status messages announce themselves when they appear.
+Motion-heavy surfaces also honor the person's OS reduce-motion setting: controls stop shrinking on press, and sheets stop sliding, when someone has asked the device for less motion.
 Secondary, tertiary and otherwise de-emphasized text still stays legible against the app's cream and white surfaces rather than fading below the normal-size contrast floor.
 
 ## Why
@@ -14,7 +15,8 @@ Someone using a screen reader has to be able to complete the same daily loop as 
 - [ ] Part-of-day, commitment-level and starter-list choices announce as radio options with their checked state.
 - [ ] Calendar days announce their date and their kept, missed or today status.
 - [ ] Disabled actions announce that they are disabled.
-- [ ] Pressing a control visibly shrinks and tints it.
+- [ ] Pressing a control visibly shrinks and tints it when motion is allowed.
+- [ ] Motion-heavy surfaces honor the OS reduce-motion setting by removing transform animation or switching instantly.
 - [ ] Keyboard focus is visibly marked on interactive controls.
 - [ ] Primary touch targets are at least the platform minimum size.
 - [ ] The startup error and the failed-check-in banner announce themselves politely when they appear.
@@ -24,6 +26,7 @@ Someone using a screen reader has to be able to complete the same daily loop as 
 - [Project Intent](project-intent.md)
 - [Decision: Explicit Accessibility on Every Touchable](../decisions/018-explicit-accessibility-on-every-touchable.md)
 - [Decision: One Pressable-based Touchable Primitive](../decisions/030-one-pressable-touchable-primitive.md)
+- [Decision: Reduced motion is read from the OS and gates transform-heavy feedback](../decisions/031-reduced-motion-before-transforms.md)
 - [Decision: Single Test Runner Strategy](../decisions/020-vitest-jsdom-testing-strategy.md)
 - [Pattern: Accessible Touchable Declaration](../knowledge/patterns/accessible-touchable.md)
 - [Pattern: Component Test Through the Web Alias](../knowledge/patterns/rn-web-component-test.md)
@@ -35,4 +38,6 @@ Someone using a screen reader has to be able to complete the same daily loop as 
   and their tests, then rewritten in user-facing language with all technical choices moved to the
   linked decisions and patterns. On 2026-09-27 (SIM-200), the remaining known under-44pt touch
   targets on the shipping header, calendar sheet, paywall header and OTA update banner were raised
-  to the platform minimum.
+  to the platform minimum. On 2026-09-27 (SIM-198), the same feature grew to include the OS
+  reduce-motion preference, so press-scale and sheet-slide motion now disappear when a person has
+  asked for less motion.

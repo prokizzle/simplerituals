@@ -25,6 +25,7 @@ import { useNudgesToggle } from '../notifications/useNudgesToggle';
 import { useSettingsActions } from './settings/useSettingsActions';
 import { useDeleteData } from './settings/useDeleteData';
 import { APP_VERSION } from '../config/links';
+import { getModalAnimationType, useReducedMotion } from '../hooks/useReducedMotion';
 
 interface SettingsViewProps {
   // Provided in single-page mode (no tab bar) to return to Today.
@@ -33,6 +34,7 @@ interface SettingsViewProps {
 
 export function SettingsView({ onBack }: SettingsViewProps) {
   const insets = useSafeAreaInsets();
+  const reducedMotion = useReducedMotion();
   const { isPro } = useRevenueCat();
   // Only offer "Create an account" to anonymous users; a linked user tapping it
   // would hit a confusing link-failure.
@@ -122,7 +124,12 @@ export function SettingsView({ onBack }: SettingsViewProps) {
           <Text style={[Typography.caption, { color: Colors.textMuted, marginTop: 14 }]}>{`Simple Rituals v${APP_VERSION}`}</Text>
         </View>
       </ScrollView>
-      <Modal visible={paywallVisible} animationType="slide" presentationStyle="fullScreen" onRequestClose={() => setPaywallVisible(false)}>
+      <Modal
+        visible={paywallVisible}
+        animationType={getModalAnimationType(reducedMotion)}
+        presentationStyle="fullScreen"
+        onRequestClose={() => setPaywallVisible(false)}
+      >
         <PaywallView
           headline="Unlock your full day"
           subcopy="Morning is always free. Open the afternoon and evening windows with a one-time purchase."

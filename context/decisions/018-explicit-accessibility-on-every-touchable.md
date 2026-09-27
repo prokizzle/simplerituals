@@ -94,6 +94,10 @@ drifting.
 - 2026-09-27 (SIM-196): the contract now rides on one shared `Pressable`-based touchable
   primitive. The required role / label / state props stay inline at each call site, but the
   pressed, disabled, and focus visuals no longer drift across thirty separate touchables.
+- 2026-09-27 (SIM-198): the same accessibility contract now includes the OS reduce-motion
+  preference. The shared touchable skips its pressed scale when the OS asks for less motion, the
+  shipped sheets fall back from `slide` to `none`, and `PackPreviewSheet` switches instantly
+  instead of animating its translateY and scrim opacity.
 
 ## Related
 - [Project Intent](../intent/project-intent.md)
@@ -101,6 +105,7 @@ drifting.
 - [Feature: The day's ritual feed](../intent/feature-daily-ritual-feed.md)
 - [Feature: Kept days, gaps, and consistency over time](../intent/feature-day-history-and-consistency.md)
 - [Decision: One Pressable-based touchable primitive with shared pressed, disabled and focus feedback](030-one-pressable-touchable-primitive.md)
+- [Decision: Reduced motion is read from the OS and gates transform-heavy feedback](031-reduced-motion-before-transforms.md)
 - [Decision: One test runner: Vitest in jsdom over a react-native-web alias, module mocks, and a single device smoke flow](020-vitest-jsdom-testing-strategy.md)
 - [Decision: Hand-rolled design tokens, one light theme, and hand-drawn controls instead of libraries](017-design-tokens-and-single-light-theme.md)
 - [Pattern: Accessible touchable declaration, doubling as the test selector](../knowledge/patterns/accessible-touchable.md)

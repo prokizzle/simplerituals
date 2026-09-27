@@ -15,6 +15,7 @@ import { MONTHS, getDayStatus, buildCalendarCells } from '../utils/dateUtils';
 import { CalendarGrid } from './CalendarGrid';
 import { DayDetailCard } from './DayDetailCard';
 import { useRitualStore } from '../store/ritualStore';
+import { getModalAnimationType, useReducedMotion } from '../hooks/useReducedMotion';
 
 interface DaysSheetProps {
   visible: boolean;
@@ -25,6 +26,7 @@ export function DaysSheet({ visible, onClose }: DaysSheetProps) {
   const today = new Date();
   const [view, setView] = useState({ y: today.getFullYear(), m: today.getMonth() });
   const [sel, setSel] = useState({ y: today.getFullYear(), m: today.getMonth(), d: today.getDate() });
+  const reducedMotion = useReducedMotion();
 
   const moveMonth = (delta: number) => setView((v) => {
     let m = v.m + delta, y = v.y;
@@ -38,7 +40,12 @@ export function DaysSheet({ visible, onClose }: DaysSheetProps) {
   const selStatus = getDayStatus(sel.y, sel.m, sel.d, completionData);
 
   return (
-    <Modal visible={visible} animationType="slide" presentationStyle="pageSheet" onRequestClose={onClose}>
+    <Modal
+      visible={visible}
+      animationType={getModalAnimationType(reducedMotion)}
+      presentationStyle="pageSheet"
+      onRequestClose={onClose}
+    >
       <SafeAreaView style={{ flex: 1, backgroundColor: Colors.surface }}>
         <View style={styles.handle} />
         <ScrollView style={styles.body} contentContainerStyle={styles.bodyContent}>

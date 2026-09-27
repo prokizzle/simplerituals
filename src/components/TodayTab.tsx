@@ -17,6 +17,7 @@ import { useRevenueCat } from '../revenuecat/provider';
 import { isRevenueCatConfigured } from '../revenuecat/config';
 import { isWindowUnlocked } from '../config/windowAccess';
 import { isTabBarEnabled } from '../config/featureFlags';
+import { getModalAnimationType, useReducedMotion } from '../hooks/useReducedMotion';
 
 interface TodayTabProps {
   // When set (single-page mode), the header's upper-left button opens Settings
@@ -25,6 +26,7 @@ interface TodayTabProps {
 }
 
 export function TodayTab({ onOpenSettings }: TodayTabProps) {
+  const reducedMotion = useReducedMotion();
   const {
     time,
     grouped,
@@ -165,7 +167,7 @@ export function TodayTab({ onOpenSettings }: TodayTabProps) {
 
       <Modal
         visible={paywallOpen}
-        animationType="slide"
+        animationType={getModalAnimationType(reducedMotion)}
         presentationStyle="fullScreen"
         onRequestClose={() => setPaywallOpen(false)}
       >

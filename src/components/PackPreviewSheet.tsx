@@ -1,12 +1,5 @@
 import React, { useEffect, useRef } from 'react';
-import {
-  View,
-  Text,
-  ScrollView,
-  Animated,
-  StyleSheet,
-  Dimensions
-} from 'react-native';
+import { View, Text, ScrollView, Animated, StyleSheet, Dimensions } from 'react-native';
 import { Touchable } from './Touchable';
 import { Colors } from '../design-tokens/colors';
 import { HitTarget } from '../design-tokens/spacing';
@@ -14,6 +7,7 @@ import { Typography } from '../design-tokens/typography';
 import { Pack, PACK_RITUALS } from '../data/packs';
 import { TIMES, TIERS, Tier } from '../data/rituals';
 import { PackPreviewFooter } from './PackPreviewFooter';
+import { useReducedMotion } from '../hooks/useReducedMotion';
 
 interface PackPreviewSheetProps {
   pack: Pack | null;
@@ -28,8 +22,22 @@ export function PackPreviewSheet({ pack, currentId, accent, onClose, onSwitch }:
   const translateY = useRef(new Animated.Value(windowHeight)).current;
   const opacity = useRef(new Animated.Value(0)).current;
   const [render, setRender] = React.useState<Pack | null>(null);
+  const reducedMotion = useReducedMotion();
 
   useEffect(() => {
+    if (reducedMotion) {
+      if (pack) {
+        translateY.setValue(0);
+        opacity.setValue(1);
+        setRender(pack);
+      } else {
+        translateY.setValue(windowHeight);
+        opacity.setValue(0);
+        setRender(null);
+      }
+      return;
+    }
+
     if (pack) {
       setRender(pack);
       Animated.parallel([
@@ -42,9 +50,9 @@ export function PackPreviewSheet({ pack, currentId, accent, onClose, onSwitch }:
         Animated.timing(opacity, { toValue: 0, duration: 280, useNativeDriver: true }),
       ]).start(() => setRender(null));
     }
-  }, [pack, translateY, opacity, windowHeight]);
+  }, [opacity, pack, reducedMotion, translateY, windowHeight]);
 
-  const p = pack || render;
+  const p = reducedMotion ? pack : pack || render;
   if (!p) return null;
 
   const SKY = TIMES[p.tone];
@@ -54,10 +62,14 @@ export function PackPreviewSheet({ pack, currentId, accent, onClose, onSwitch }:
     tier,
     count: rituals.filter((r) => r.tier === tier).length,
   })).filter((c) => c.count > 0);
+  const Scrim = reducedMotion ? View : Animated.View;
+  const Sheet = reducedMotion ? View : Animated.View;
+  const scrimMotionStyle = reducedMotion ? undefined : { opacity };
+  const sheetMotionStyle = reducedMotion ? undefined : { transform: [{ translateY }] };
 
   return (
     <View style={styles.container} pointerEvents={pack ? 'auto' : 'none'}>
-      <Animated.View style={[styles.scrim, { opacity }]}>
+      <Scrim style={[styles.scrim, scrimMotionStyle]}>
         <Touchable
           style={{ flex: 1 }}
           onPress={onClose}
@@ -68,9 +80,9 @@ export function PackPreviewSheet({ pack, currentId, accent, onClose, onSwitch }:
         >
           {null}
         </Touchable>
-      </Animated.View>
+      </Scrim>
 
-      <Animated.View style={[styles.sheet, { transform: [{ translateY }] }]}>
+      <Sheet style={[styles.sheet, sheetMotionStyle]}>
         {/* Scenic header */}
         <View style={[styles.header, { backgroundColor: `${SKY.skyTop}88` }]}>
           <View style={[styles.headerSky, { backgroundColor: SKY.skyMid }]} />
@@ -161,7 +173,7 @@ export function PackPreviewSheet({ pack, currentId, accent, onClose, onSwitch }:
           packName={p.name}
           onSwitch={() => onSwitch(p)}
         />
-      </Animated.View>
+      </Sheet>
     </View>
   );
 }

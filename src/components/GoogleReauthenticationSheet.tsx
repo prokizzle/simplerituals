@@ -10,6 +10,7 @@ import { Touchable } from './Touchable';
 import { useGoogleIdToken } from '../auth/useGoogleSignIn';
 import { Colors } from '../design-tokens/colors';
 import { Typography } from '../design-tokens/typography';
+import { getModalAnimationType, useReducedMotion } from '../hooks/useReducedMotion';
 
 interface GoogleReauthenticationSheetProps {
   onToken: (idToken: string) => void;
@@ -23,8 +24,14 @@ export function GoogleReauthenticationSheet({
   onError,
 }: GoogleReauthenticationSheetProps) {
   const { promptGoogle, ready } = useGoogleIdToken(onToken, onError);
+  const reducedMotion = useReducedMotion();
   return (
-    <Modal visible animationType="slide" presentationStyle="pageSheet" onRequestClose={onCancel}>
+    <Modal
+      visible
+      animationType={getModalAnimationType(reducedMotion)}
+      presentationStyle="pageSheet"
+      onRequestClose={onCancel}
+    >
       <SafeAreaView style={styles.root}>
         <View style={styles.body}>
           <Text style={Typography.title}>Confirm it’s you</Text>

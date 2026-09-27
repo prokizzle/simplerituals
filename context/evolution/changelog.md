@@ -50,6 +50,15 @@
 
 ## 2026-09-27
 
+- **SIM-198: Simple Rituals now honors the OS reduce-motion preference.**
+  The app now reads `AccessibilityInfo.isReduceMotionEnabled()` through one shared hook, follows
+  later OS preference changes in-session, and gates the shipped transform-heavy motion through it.
+  `PackPreviewSheet` now switches instantly instead of animating translateY and scrim opacity when
+  reduced motion is on; every shipped sheet-style `Modal` falls back from `slide` to `none`; and
+  the shared `Touchable` keeps its tint but drops the pressed scale transform for people who have
+  asked the OS for less motion. The accessibility feature intent, touchable pattern, and the
+  relevant ADRs were updated alongside a new anti-pattern covering unconditional motion.
+
 - **SIM-196 replaced `TouchableOpacity` with one shared touchable primitive.**
   Simple Rituals now routes every shipped control through one `Pressable`-based
   `Touchable` wrapper, so pressed actions share the same scale-and-tint feedback,

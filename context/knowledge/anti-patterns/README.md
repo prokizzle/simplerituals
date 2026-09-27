@@ -54,6 +54,7 @@ Links to the Decision that rules it out and the Pattern that replaces it.
 - [Inline neutral text rgba bypasses the contrast floor](inline-neutral-text-rgba-bypasses-contrast-floor.md)
 - [Stale native assets survive an incremental prebuild](stale-native-assets-survive-incremental-prebuild.md)
 - [Re-sending a credential after a failed link](re-sending-a-credential-after-a-failed-link.md)
+- [Unconditional motion ignores the OS preference](unconditional-motion-ignores-os-preference.md)
 
 ## Related
 

@@ -23,7 +23,7 @@ implemented on React Native `Pressable`.
 
 The primitive owns the shared interaction contract:
 
-- **Pressed:** scale to `0.97` plus a tint overlay.
+- **Pressed:** scale to `0.97` plus a tint overlay, but only when reduced motion is allowed.
 - **Disabled:** one explicit visual treatment (`opacity: 0.45`) and native disabling.
 - **Focus:** one shared visible focus ring and shadow.
 
@@ -76,19 +76,25 @@ device smoke flow query.
 ## Consequences
 - The shared pressed and disabled visuals now come from the primitive, so callers should
   not stack their own `activeOpacity`-style feedback or a second disabled-opacity layer.
+- The pressed scale now depends on the reduced-motion gate from Decision 031, so callers
+  must not reintroduce an unconditional transform at the call site.
 - Scrims and similar full-surface targets still use the primitive, but opt out of press
   feedback with `feedback="none"`.
 - A reusable code shape now exists for every new control, so the accessibility pattern
   and tests move to the primitive rather than being recopied from an older component.
 
 ## Outcomes
-Outcomes to be documented as project evolves.
+- 2026-09-27 (SIM-198): the primitive's shared pressed feedback now honors the OS
+  reduce-motion preference. The tint remains, but the scale transform disappears when
+  reduced motion is on, so the app's default tap affordance no longer bypasses the
+  accessibility preference on every press.
 
 ## Related
 - [Project Intent](../intent/project-intent.md)
 - [Feature: Assistive-technology-navigable interface](../intent/feature-accessible-interface.md)
 - [Decision: Hand-rolled design tokens, one light theme, and hand-drawn controls instead of libraries](017-design-tokens-and-single-light-theme.md)
 - [Decision: Every touchable declares its role, label and state inline](018-explicit-accessibility-on-every-touchable.md)
+- [Decision: Reduced motion is read from the OS and gates transform-heavy feedback](031-reduced-motion-before-transforms.md)
 - [Decision: A hard 200-line file cap, one component per file, and growth behind hooks](019-eslint-size-limits-and-extraction.md)
 - [Decision: One test runner: Vitest in jsdom over a react-native-web alias, module mocks, and a single device smoke flow](020-vitest-jsdom-testing-strategy.md)
 - [Pattern: Accessible touchable declaration, doubling as the test selector](../knowledge/patterns/accessible-touchable.md)

@@ -5,6 +5,8 @@
 Every touchable goes through the shared `Touchable` primitive, and every call site declares its
 role, a sentence-shaped label naming the action or the content it acts on, and a state mirroring
 selected, checked or disabled. Glyph-only and undersized controls add extra touch area.
+When motion is allowed, the primitive owns the shared pressed feedback; when the OS requests
+reduced motion, it keeps the semantics and tint but drops the press-scale transform.
 
 Because the test environment maps these onto ARIA, the same string a screen reader announces is
 what tests query by accessible name and what the device smoke flow taps.
@@ -18,7 +20,8 @@ stops being reachable by assistive technology, which is exactly when you want it
 
 ## Pattern
 
-- `Touchable` owns the shared press feedback (scale + tint), disabled treatment, and focus ring.
+- `Touchable` owns the shared press feedback (scale + tint when motion is allowed), disabled
+  treatment, and focus ring.
 - `accessibilityRole` from the real semantic — button / tab / checkbox / switch / radio /
   radiogroup.
 - `accessibilityLabel` describing the action or content, never just the glyph.
@@ -27,6 +30,8 @@ stops being reachable by assistive technology, which is exactly when you want it
 - `hitSlop` whenever the visual size is under the 44pt token.
 - `feedback="none"` only for special cases like a sheet scrim where scaling and tinting the whole
   target would be visually wrong.
+- Sheet-style modals that pair with these controls also honor the same reduced-motion preference by
+  switching from slide animation to an instant state change.
 
 Encode identifying data *and* current status into the label so a single query can assert both.
 Status surfaces declare `accessibilityLiveRegion="polite"`.
@@ -109,8 +114,8 @@ export const HitTarget = {
 
 ## Files Using This Pattern
 
-- `src/components/Touchable.tsx` — the shared `Pressable` wrapper that owns the pressed scale,
-  tint, disabled opacity, and focus ring.
+- `src/components/Touchable.tsx` — the shared `Pressable` wrapper that owns the reduced-motion-
+  aware pressed feedback, disabled opacity, and focus ring.
 - `src/components/CheckView.tsx` — `checkbox` role with `hitSlop` bringing a 26pt circle up to the
   44pt target.
 - `src/components/RitualRow.tsx` — label naming the ritual plus a hint describing the destination.
@@ -125,6 +130,8 @@ export const HitTarget = {
 - `src/components/CalendarGrid.tsx` — date and status packed into one label.
 - `src/components/CalendarGrid.test.tsx` — queries every status and the press handler by that label.
 - `src/components/PaywallView.tsx` — 44pt close and restore controls on the shipped paywall header.
+- `src/hooks/useReducedMotion.ts` — the OS preference hook the primitive and shipped sheet modals
+  consult before animating transforms.
 - `src/components/settings/Row.tsx` — `switch` role with `checked` for a hand-drawn toggle;
   `button` role with the row title as its name otherwise.
 - `src/components/RitualEditorFields.tsx` — `radiogroup` wrappers with `radio` children for window
@@ -143,6 +150,7 @@ export const HitTarget = {
 
 - [Every touchable declares its role, label and state inline](../../decisions/018-explicit-accessibility-on-every-touchable.md)
 - [One Pressable-based touchable primitive with shared pressed, disabled and focus feedback](../../decisions/030-one-pressable-touchable-primitive.md)
+- [Reduced motion is read from the OS and gates transform-heavy feedback](../../decisions/031-reduced-motion-before-transforms.md)
 - [One test runner: Vitest in jsdom over a react-native-web alias, module mocks, and a single device smoke flow](../../decisions/020-vitest-jsdom-testing-strategy.md)
 - [Assistive-technology-navigable interface](../../intent/feature-accessible-interface.md)
 - [The day's ritual feed](../../intent/feature-daily-ritual-feed.md)
