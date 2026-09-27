@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { Colors } from '../design-tokens/colors';
+import { HitTarget } from '../design-tokens/spacing';
 import { Typography } from '../design-tokens/typography';
 import { TimeOfDay } from '../data/rituals';
 import { isWindowUnlocked } from '../config/windowAccess';
@@ -105,9 +106,9 @@ const styles = StyleSheet.create({
     paddingBottom: 12,
   },
   glassBtn: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
+    width: HitTarget.min,
+    height: HitTarget.min,
+    borderRadius: HitTarget.min / 2,
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: 'rgba(255,255,255,0.5)',
@@ -146,7 +147,9 @@ const styles = StyleSheet.create({
   segment: {
     paddingHorizontal: 12,
     paddingVertical: 6,
+    minHeight: HitTarget.min,
     borderRadius: 999,
+    justifyContent: 'center',
   },
   segmentActive: {
     backgroundColor: Colors.white,

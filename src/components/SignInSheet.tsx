@@ -9,6 +9,7 @@ import {
   ActivityIndicator,
 } from 'react-native';
 import { Colors } from '../design-tokens/colors';
+import { HitTarget } from '../design-tokens/spacing';
 import { Typography } from '../design-tokens/typography';
 import { isGoogleConfigured } from '../auth/googleConfig';
 import { useAccountSignIn } from '../auth/useAccountSignIn';
@@ -41,7 +42,12 @@ export function SignInSheet({ visible, onClose, onAccountRestored }: SignInSheet
     <Modal visible={visible} animationType="slide" presentationStyle="pageSheet" onRequestClose={onClose}>
       <SafeAreaView style={styles.container}>
         <View style={styles.header}>
-          <TouchableOpacity onPress={onClose} accessibilityRole="button" accessibilityLabel="Close">
+          <TouchableOpacity
+            onPress={onClose}
+            style={styles.closeButton}
+            accessibilityRole="button"
+            accessibilityLabel="Close"
+          >
             <Text style={styles.close}>✕</Text>
           </TouchableOpacity>
         </View>
@@ -77,6 +83,7 @@ export function SignInSheet({ visible, onClose, onAccountRestored }: SignInSheet
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: Colors.surface },
   header: { flexDirection: 'row', justifyContent: 'flex-end', padding: 18 },
+  closeButton: { width: HitTarget.min, height: HitTarget.min, alignItems: 'center', justifyContent: 'center' },
   close: { fontSize: 18, color: Colors.textTertiary },
   body: { flex: 1, paddingHorizontal: 28, paddingTop: 12 },
   sub: { color: Colors.textMuted, marginTop: 8, marginBottom: 28 },

@@ -41,4 +41,21 @@ describe('DaysSheet', () => {
 
     expect(screen.getByText('Kept.')).toBeInTheDocument();
   });
+
+  it('keeps the sheet controls at least 44pt square', () => {
+    render(<DaysSheet visible onClose={vi.fn()} />);
+
+    expect(screen.getByRole('button', { name: 'Close calendar' })).toHaveStyle({
+      width: '44px',
+      height: '44px',
+    });
+    expect(screen.getByRole('button', { name: 'Previous month' })).toHaveStyle({
+      width: '44px',
+      height: '44px',
+    });
+    expect(screen.getByRole('button', { name: 'Next month' })).toHaveStyle({
+      width: '44px',
+      height: '44px',
+    });
+  });
 });

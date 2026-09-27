@@ -101,9 +101,13 @@ export const HitTarget = {
 - `src/components/RitualRow.tsx` — label naming the ritual plus a hint describing the destination.
 - `src/components/TabBar.tsx` — `tab` role, `"<label> tab"` name, `selected` state.
 - `src/components/TopBar.tsx` — context-dependent label for the leading button, `selected` state on
-  each segment, and the `"Add new ritual"` name the smoke flow taps.
+  each segment, a 44pt minimum height on the segment pills, and the `"Add new ritual"` name the
+  smoke flow taps.
+- `src/components/DaysSheet.tsx` — 44×44 close and month-navigation buttons on the shipped calendar
+  sheet.
 - `src/components/CalendarGrid.tsx` — date and status packed into one label.
 - `src/components/CalendarGrid.test.tsx` — queries every status and the press handler by that label.
+- `src/components/PaywallView.tsx` — 44pt close and restore controls on the shipped paywall header.
 - `src/components/settings/Row.tsx` — `switch` role with `checked` for a hand-drawn toggle;
   `button` role with the row title as its name otherwise.
 - `src/components/RitualEditorFields.tsx` — `radiogroup` wrappers with `radio` children for window
@@ -114,6 +118,7 @@ export const HitTarget = {
   `"Step N of M"` label on the progress dots.
 - `src/components/StartupErrorView.tsx` — polite live region plus a labelled retry button.
 - `src/components/CompletionSyncBanner.tsx` — polite live region plus a retry button.
+- `src/components/UpdateBanner.tsx` — 44pt reload and dismiss actions on the OTA offer strip.
 - `src/design-tokens/spacing.ts` — `HitTarget.min` makes the 44pt floor a token.
 - `maestro/enabled-path-smoke.yaml` — taps by the same accessible names the unit tests query.
 

@@ -91,6 +91,11 @@ describe('SignInSheet accessibility', () => {
     expect(onClose).toHaveBeenCalled();
   });
 
+  it('gives the close control a 44pt touch target', () => {
+    render(<SignInSheet visible onClose={vi.fn()} />);
+    expect(screen.getByRole('button', { name: 'Close' })).toHaveStyle({ width: '44px', height: '44px' });
+  });
+
   it('names the Apple button after what linking achieves, and starts idle', async () => {
     const btn = await renderWithApple();
     expect(btn).not.toHaveAttribute('aria-disabled', 'true');

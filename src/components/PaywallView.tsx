@@ -6,8 +6,8 @@ import { useRevenueCat } from '../revenuecat/provider';
 import { ENTITLEMENT_ID } from '../revenuecat/config';
 import { PACKS } from '../data/packs';
 import { Colors } from '../design-tokens/colors';
+import { HitTarget, Spacing } from '../design-tokens/spacing';
 import { Typography } from '../design-tokens/typography';
-import { Spacing } from '../design-tokens/spacing';
 import { FeatureRow } from './FeatureRow';
 import { PaywallProducts } from './PaywallProducts';
 import { defaultLegalCopy } from './paywallLegal';
@@ -142,12 +142,18 @@ const styles = StyleSheet.create({
     paddingVertical: Spacing.sm,
   },
   closeBtn: {
-    width: 32, height: 32, borderRadius: 16,
+    width: HitTarget.min,
+    height: HitTarget.min,
+    borderRadius: HitTarget.min / 2,
     backgroundColor: 'rgba(30,30,30,0.05)',
     alignItems: 'center', justifyContent: 'center',
   },
   closeIcon: { fontSize: 16, color: Colors.textSecondary },
-  restoreBtn: { paddingHorizontal: 12, paddingVertical: 6 },
+  restoreBtn: {
+    minHeight: HitTarget.min,
+    paddingHorizontal: 12,
+    justifyContent: 'center',
+  },
   restoreText: { ...Typography.captionBold, color: Colors.accentText },
   body: { flex: 1 },
   bodyContent: { padding: Spacing.lg, paddingBottom: 60 },

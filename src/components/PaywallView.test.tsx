@@ -81,4 +81,14 @@ describe('PaywallView header accessibility', () => {
     expect(new Set(names).size).toBe(names.length);
     expect(names.every((n) => n && n.length > 0)).toBe(true);
   });
+
+  it('keeps the close and restore controls at least 44pt tall', () => {
+    render(<PaywallView onDismiss={vi.fn()} />);
+
+    expect(screen.getByRole('button', { name: CLOSE_LABEL })).toHaveStyle({
+      width: '44px',
+      height: '44px',
+    });
+    expect(screen.getByRole('button', { name: RESTORE_LABEL })).toHaveStyle('min-height: 44px');
+  });
 });

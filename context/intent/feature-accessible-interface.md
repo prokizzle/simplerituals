@@ -28,4 +28,8 @@ Someone using a screen reader has to be able to complete the same daily loop as 
 ## Status
 - **Created**: 2026-08-04 (Phase: Intent)
 - **Status**: Active (already implemented)
-- **Note**: Extracted from the accessibility declarations on the shipped touchables, live regions and their tests, then rewritten in user-facing language with all technical choices moved to the linked decisions and patterns.
+- **Note**: Extracted from the accessibility declarations on the shipped touchables, live regions
+  and their tests, then rewritten in user-facing language with all technical choices moved to the
+  linked decisions and patterns. On 2026-09-27 (SIM-200), the remaining known under-44pt touch
+  targets on the shipping header, calendar sheet, paywall header and OTA update banner were raised
+  to the platform minimum.

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { View, Text, ScrollView, TouchableOpacity, StyleSheet, Modal, SafeAreaView } from 'react-native';
 import { Colors } from '../design-tokens/colors';
+import { HitTarget } from '../design-tokens/spacing';
 import { Typography } from '../design-tokens/typography';
 import { MONTHS, getDayStatus, buildCalendarCells } from '../utils/dateUtils';
 import { CalendarGrid } from './CalendarGrid';
@@ -38,7 +39,7 @@ export function DaysSheet({ visible, onClose }: DaysSheetProps) {
               <Text style={{ fontSize: 16, color: Colors.textSecondary }}>✕</Text>
             </TouchableOpacity>
             <Text style={[Typography.sectionEyebrow, { color: Colors.textMuted }]}>YOUR DAYS</Text>
-            <View style={{ width: 32 }} />
+            <View style={styles.headerSpacer} />
           </View>
 
           <Text style={[Typography.title, { fontSize: 26 }]}>
@@ -78,7 +79,24 @@ const styles = StyleSheet.create({
   body: { flex: 1 },
   bodyContent: { paddingHorizontal: 22, paddingBottom: 40 },
   headerRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 },
-  closeBtn: { width: 32, height: 32, borderRadius: 16, backgroundColor: 'rgba(30,30,30,0.05)', alignItems: 'center', justifyContent: 'center' },
+  closeBtn: {
+    width: HitTarget.min,
+    height: HitTarget.min,
+    borderRadius: HitTarget.min / 2,
+    backgroundColor: 'rgba(30,30,30,0.05)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  headerSpacer: { width: HitTarget.min },
   monthRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginVertical: 20 },
-  monthBtn: { width: 34, height: 34, borderRadius: 17, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center', borderWidth: 0.5, borderColor: 'rgba(30,30,30,0.1)' },
+  monthBtn: {
+    width: HitTarget.min,
+    height: HitTarget.min,
+    borderRadius: HitTarget.min / 2,
+    backgroundColor: '#fff',
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 0.5,
+    borderColor: 'rgba(30,30,30,0.1)',
+  },
 });

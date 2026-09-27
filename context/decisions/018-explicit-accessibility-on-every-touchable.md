@@ -83,7 +83,14 @@ drifting.
   stops being reachable by assistive technology, whereas a role/name query does.
 
 ## Outcomes
-Outcomes to be documented as project evolves.
+- 2026-09-27 (SIM-200): the last known shipping sub-44pt controls on the released surfaces were
+  raised to the platform minimum without widening the work into a new shared pressable primitive.
+  `TopBar`'s morning / afternoon / evening segments now declare a 44pt minimum height;
+  `DaysSheet`'s close and month-navigation buttons are 44×44; `PaywallView`'s close and restore
+  controls are at least 44pt tall; and `UpdateBanner`'s reload and dismiss actions now actually
+  meet the size its old comment claimed. The same minimum now covers `PackPreviewSheet`'s close
+  button, `SettingsHeader`'s back button, and `SignInSheet`'s close button; the pack-preview close
+  also declares its button role and label.
 
 ## Related
 - [Project Intent](../intent/project-intent.md)

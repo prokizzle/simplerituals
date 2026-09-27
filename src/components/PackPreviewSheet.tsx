@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import { View, Text, ScrollView, TouchableOpacity, Animated, StyleSheet, Dimensions } from 'react-native';
 import { Colors } from '../design-tokens/colors';
+import { HitTarget } from '../design-tokens/spacing';
 import { Typography } from '../design-tokens/typography';
 import { Pack, PACK_RITUALS } from '../data/packs';
 import { TIMES, TIERS, Tier } from '../data/rituals';
@@ -66,7 +67,13 @@ export function PackPreviewSheet({ pack, currentId, accent, onClose, onSwitch }:
             </View>
           )}
 
-          <TouchableOpacity onPress={onClose} style={styles.closeBtn} activeOpacity={0.85}>
+          <TouchableOpacity
+            onPress={onClose}
+            style={styles.closeBtn}
+            activeOpacity={0.85}
+            accessibilityRole="button"
+            accessibilityLabel="Close pack preview"
+          >
             <Text style={styles.closeBtnText}>✕</Text>
           </TouchableOpacity>
         </View>
@@ -168,7 +175,7 @@ const styles = StyleSheet.create({
   currentBadge: { position: 'absolute', top: 18, left: 16, flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 9, paddingVertical: 4, borderRadius: 999 },
   currentBadgeDot: { width: 5, height: 5, borderRadius: 3, backgroundColor: '#fff' },
   currentBadgeText: { fontFamily: 'DM Sans', fontSize: 9, fontWeight: '700', color: '#fff', letterSpacing: 2, textTransform: 'uppercase' },
-  closeBtn: { position: 'absolute', top: 16, right: 16, width: 32, height: 32, borderRadius: 16, backgroundColor: 'rgba(255,255,255,0.7)', alignItems: 'center', justifyContent: 'center' },
+  closeBtn: { position: 'absolute', top: 16, right: 16, width: HitTarget.min, height: HitTarget.min, borderRadius: HitTarget.min / 2, backgroundColor: 'rgba(255,255,255,0.7)', alignItems: 'center', justifyContent: 'center' },
   closeBtnText: { fontSize: 14, color: Colors.textSecondary, fontWeight: '700' },
   body: { flex: 1 },
   meta: { padding: 18 },

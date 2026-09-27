@@ -2,6 +2,7 @@ import React from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { Colors } from '../design-tokens/colors';
+import { HitTarget } from '../design-tokens/spacing';
 import { Typography } from '../design-tokens/typography';
 
 interface UpdateBannerProps {
@@ -52,8 +53,12 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.accentSoft,
   },
   label: { ...Typography.caption, color: Colors.accentText, flex: 1 },
-  cta: { minHeight: 32, paddingHorizontal: 10, justifyContent: 'center' },
+  cta: { minHeight: HitTarget.min, paddingHorizontal: 10, justifyContent: 'center' },
   ctaText: { ...Typography.captionBold, color: Colors.accentText },
-  // 44pt-wide target around a 15pt glyph, per the accessibility contract.
-  dismiss: { width: 44, minHeight: 32, alignItems: 'center', justifyContent: 'center' },
+  dismiss: {
+    width: HitTarget.min,
+    height: HitTarget.min,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
 });

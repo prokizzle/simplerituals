@@ -34,4 +34,16 @@ describe('UpdateBanner', () => {
     expect(onDismiss).toHaveBeenCalledOnce();
     expect(onReload).not.toHaveBeenCalled();
   });
+
+  it('keeps both actions at least 44pt tall', () => {
+    render(<UpdateBanner onReload={() => {}} onDismiss={() => {}} />);
+
+    expect(screen.getByRole('button', { name: 'Reload now to apply the update' })).toHaveStyle(
+      'min-height: 44px',
+    );
+    expect(screen.getByRole('button', { name: 'Dismiss update notice' })).toHaveStyle({
+      width: '44px',
+      height: '44px',
+    });
+  });
 });

@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { Colors } from '../../design-tokens/colors';
+import { HitTarget } from '../../design-tokens/spacing';
 import { Typography } from '../../design-tokens/typography';
 
 interface SettingsHeaderProps {
@@ -38,9 +39,9 @@ export function SettingsHeader({ onBack }: SettingsHeaderProps) {
 const styles = StyleSheet.create({
   header: { paddingHorizontal: 24, paddingBottom: 14 },
   backBtn: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
+    width: HitTarget.min,
+    height: HitTarget.min,
+    borderRadius: HitTarget.min / 2,
     alignItems: 'center',
     justifyContent: 'center',
     marginLeft: -8,

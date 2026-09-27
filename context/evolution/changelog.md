@@ -50,6 +50,13 @@
 
 ## 2026-09-27
 
+- **Shipping touch targets now meet the 44pt floor on the known Simple Rituals offenders (SIM-200).**
+  The morning / afternoon / evening pills in `TopBar` now declare a 44pt minimum height; the
+  `DaysSheet` close and month-navigation buttons are 44×44; the `PaywallView` close and restore
+  controls are at least 44pt tall; and `UpdateBanner`'s reload and dismiss actions now match the
+  comment the banner used to over-claim. The regression coverage stays light: the existing
+  component tests now assert the size contract directly.
+
 - **SIM-199 text contrast pass for neutral copy and glyph labels.** The neutral text ladder is
   now solid and contrast-checked: `Colors.textMuted`, `textSecondary`, and `textTertiary` all
   clear the normal-size WCAG floor on the shipped Simple Rituals text surfaces, `textInkLight`

@@ -33,4 +33,12 @@ describe('TopBar window locks', () => {
     fireEvent.click(screen.getByLabelText('afternoon segment'));
     expect(onSegmentChange).toHaveBeenCalledWith('afternoon');
   });
+
+  it('keeps every segment button at least 44pt tall', () => {
+    render(<TopBar {...baseProps} isPro={false} rcConfigured={true} />);
+
+    expect(screen.getByRole('button', { name: 'morning segment' })).toHaveStyle('min-height: 44px');
+    expect(screen.getByRole('button', { name: 'afternoon segment' })).toHaveStyle('min-height: 44px');
+    expect(screen.getByRole('button', { name: 'evening segment' })).toHaveStyle('min-height: 44px');
+  });
 });
