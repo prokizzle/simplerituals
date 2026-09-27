@@ -17,7 +17,7 @@ export function WelcomeScreen({ onNext, onSignIn }: ScreenProps) {
         One small ritual<Text style={{ color: Colors.accent }}>.</Text>{'\n'}Made yours.
       </Text>
       <Text style={[Typography.subheadline, { textAlign: 'center', marginTop: 14, maxWidth: 300, alignSelf: 'center', color: 'rgba(30,30,30,0.6)' }]}>
-        Create something personal in about a minute, or begin with a thoughtful starter list.
+        Create one ritual in your own words in about a minute.
       </Text>
       <View style={{ flex: 1 }} />
       <TouchableOpacity

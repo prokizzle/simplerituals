@@ -3,9 +3,13 @@ import { render, screen, fireEvent } from '@testing-library/react';
 import { WelcomeScreen } from './WelcomeScreen';
 
 describe('WelcomeScreen', () => {
-  it('renders the personal promise and sign-in link', () => {
+  it('renders the personal promise without starter-list copy', () => {
     render(<WelcomeScreen onNext={() => {}} onSignIn={() => {}} />);
     expect(screen.getByText(/One small ritual/)).toBeInTheDocument();
+    expect(
+      screen.getByText('Create one ritual in your own words in about a minute.')
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/thoughtful starter list/i)).toBeNull();
     expect(screen.getByText('Sign in')).toBeInTheDocument();
   });
 

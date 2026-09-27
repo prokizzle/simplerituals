@@ -7,7 +7,7 @@ A four-step first run: a welcome, a choice of exactly one starting point (writin
 People abandon habit apps during setup, and someone opening a ritual app for the first time has nothing to look at. Asking for one small commitment, showing exactly what they will get before they commit, and letting them leave at any point converts more first-time users and sets an honest expectation about how small a ritual should be. Ending on their own words already on screen turns the download into a first real use, and an early sign-in path stops returning users being forced to start over as strangers.
 
 ## Acceptance Criteria
-- [ ] The opening screen states the personal promise, offers a primary action to begin and a separate "Already have an account? Sign in" link.
+- [ ] The opening screen states the personal promise that setup starts with one ritual in the person's own words, offers a primary action to begin and a separate "Already have an account? Sign in" link, and does not promise ready-made lists while they are unavailable.
 - [ ] On the choice step the primary button is disabled and reads "Choose one above" until the person has either written a personal ritual or selected a ready-made list.
 - [ ] Writing a personal ritual opens a form to name it; once saved it replaces any previously selected ready-made list in the preview and the button reads "Continue with my ritual".
 - [ ] When ready-made lists are unavailable, only the write-your-own path is shown and no ready-made section appears.

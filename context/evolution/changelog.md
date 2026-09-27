@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-09-26
+
+- **Welcome no longer promises a starter list while packs ship off by default (SIM-222).**
+  The first-run screen now says setup starts with one ritual in the person's own words,
+  matching the current packs-off onboarding path and the App Store listing. The Welcome
+  screen test now locks that copy and asserts the stale starter-list promise stays gone.
+
 ## 2026-09-24
 
 - **Version 1.0.1.** App Store Connect accepts no more builds for 1.0.0 once it is released, so
