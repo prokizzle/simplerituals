@@ -1,5 +1,10 @@
 import React from 'react';
-import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import {
+  View,
+  Text,
+  StyleSheet
+} from 'react-native';
+import { Touchable } from './Touchable';
 import { Colors } from '../design-tokens/colors';
 import { Typography } from '../design-tokens/typography';
 import type { Pack } from '../data/packs';
@@ -12,13 +17,12 @@ interface CurrentSetCardProps {
 
 export function CurrentSetCard({ pack, onPreview, accent }: CurrentSetCardProps) {
   return (
-    <TouchableOpacity
+    <Touchable
       onPress={onPreview}
-      activeOpacity={0.85}
       style={[styles.currentCard, { borderColor: accent }]}
       accessibilityRole="button"
       accessibilityLabel={`Preview ${pack.name}, your current set, ${pack.count} rituals by ${pack.by}`}
-    >
+    accessibilityState={{}}>
       <View style={styles.currentBody}>
         <Text style={[Typography.largeTitle, { fontSize: 20, color: '#1a1a1a' }]}>{pack.name}</Text>
         <View style={[styles.currentBadge, { backgroundColor: accent + '14' }]}>
@@ -29,7 +33,7 @@ export function CurrentSetCard({ pack, onPreview, accent }: CurrentSetCardProps)
       <Text style={[Typography.caption, { marginTop: 6, color: Colors.textMuted, fontStyle: 'italic' }]}>
         Active now · {pack.count} rituals · {pack.by}
       </Text>
-    </TouchableOpacity>
+    </Touchable>
   );
 }
 

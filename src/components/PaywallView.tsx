@@ -1,5 +1,13 @@
 import React, { useState } from 'react';
-import { View, Text, TouchableOpacity, ScrollView, StyleSheet, Alert, Platform } from 'react-native';
+import {
+  View,
+  Text,
+  ScrollView,
+  StyleSheet,
+  Alert,
+  Platform
+} from 'react-native';
+import { Touchable } from './Touchable';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { PurchasesPackage } from 'react-native-purchases';
 import { useRevenueCat } from '../revenuecat/provider';
@@ -78,23 +86,23 @@ export function PaywallView({ onDismiss, headline, subcopy, legal, features }: P
       <View style={[styles.safeTop, { height: insets.top }]} />
 
       <View style={styles.header}>
-        <TouchableOpacity
+        <Touchable
           onPress={onDismiss}
           style={styles.closeBtn}
           accessibilityRole="button"
           accessibilityLabel="Close"
-        >
+        accessibilityState={{}}>
           <Text style={styles.closeIcon}>✕</Text>
-        </TouchableOpacity>
+        </Touchable>
         <View style={{ flex: 1 }} />
-        <TouchableOpacity
+        <Touchable
           onPress={handleRestore}
           style={styles.restoreBtn}
           accessibilityRole="button"
           accessibilityLabel="Restore your lifetime purchase"
-        >
+        accessibilityState={{}}>
           <Text style={styles.restoreText}>Restore</Text>
-        </TouchableOpacity>
+        </Touchable>
       </View>
 
       <ScrollView style={styles.body} contentContainerStyle={styles.bodyContent}>

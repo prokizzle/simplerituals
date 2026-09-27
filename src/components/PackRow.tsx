@@ -1,5 +1,10 @@
 import React from 'react';
-import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import {
+  View,
+  Text,
+  StyleSheet
+} from 'react-native';
+import { Touchable } from './Touchable';
 import { Typography } from '../design-tokens/typography';
 import { Colors } from '../design-tokens/colors';
 import { TIMES } from '../data/rituals';
@@ -14,7 +19,13 @@ interface PackRowProps {
 export function PackRow({ pack, onPreview, accent }: PackRowProps) {
   const SKY = TIMES[pack.tone];
   return (
-    <TouchableOpacity onPress={onPreview} activeOpacity={0.82} style={styles.packRow}>
+    <Touchable
+      onPress={onPreview}
+      style={styles.packRow}
+      accessibilityRole="button"
+      accessibilityLabel={`Preview ${pack.name}, ${pack.count} rituals by ${pack.by}`}
+      accessibilityState={{}}
+    >
       <View style={[styles.packThumb, { backgroundColor: `${SKY.skyTop}66` }]}>
         <View style={[styles.packThumbSky, { backgroundColor: SKY.skyMid }]} />
         <View style={[styles.packThumbSun, { backgroundColor: SKY.sun }]} />
@@ -35,7 +46,7 @@ export function PackRow({ pack, onPreview, accent }: PackRowProps) {
         <Text style={[styles.rowPreviewText, { color: accent }]}>Preview</Text>
         <Text style={[styles.rowPreviewChevron, { color: accent }]}>›</Text>
       </View>
-    </TouchableOpacity>
+    </Touchable>
   );
 }
 

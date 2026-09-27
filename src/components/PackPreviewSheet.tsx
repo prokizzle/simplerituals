@@ -1,10 +1,19 @@
 import React, { useEffect, useRef } from 'react';
-import { View, Text, ScrollView, TouchableOpacity, Animated, StyleSheet, Dimensions } from 'react-native';
+import {
+  View,
+  Text,
+  ScrollView,
+  Animated,
+  StyleSheet,
+  Dimensions
+} from 'react-native';
+import { Touchable } from './Touchable';
 import { Colors } from '../design-tokens/colors';
 import { HitTarget } from '../design-tokens/spacing';
 import { Typography } from '../design-tokens/typography';
 import { Pack, PACK_RITUALS } from '../data/packs';
 import { TIMES, TIERS, Tier } from '../data/rituals';
+import { PackPreviewFooter } from './PackPreviewFooter';
 
 interface PackPreviewSheetProps {
   pack: Pack | null;
@@ -49,7 +58,16 @@ export function PackPreviewSheet({ pack, currentId, accent, onClose, onSwitch }:
   return (
     <View style={styles.container} pointerEvents={pack ? 'auto' : 'none'}>
       <Animated.View style={[styles.scrim, { opacity }]}>
-        <TouchableOpacity style={{ flex: 1 }} onPress={onClose} activeOpacity={1} />
+        <Touchable
+          style={{ flex: 1 }}
+          onPress={onClose}
+          feedback="none"
+          accessibilityRole="button"
+          accessibilityLabel="Dismiss pack preview"
+          accessibilityState={{}}
+        >
+          {null}
+        </Touchable>
       </Animated.View>
 
       <Animated.View style={[styles.sheet, { transform: [{ translateY }] }]}>
@@ -67,15 +85,15 @@ export function PackPreviewSheet({ pack, currentId, accent, onClose, onSwitch }:
             </View>
           )}
 
-          <TouchableOpacity
+          <Touchable
             onPress={onClose}
             style={styles.closeBtn}
-            activeOpacity={0.85}
             accessibilityRole="button"
             accessibilityLabel="Close pack preview"
+            accessibilityState={{}}
           >
             <Text style={styles.closeBtnText}>✕</Text>
-          </TouchableOpacity>
+          </Touchable>
         </View>
 
         {/* Body */}
@@ -137,23 +155,12 @@ export function PackPreviewSheet({ pack, currentId, accent, onClose, onSwitch }:
         </ScrollView>
 
         {/* Footer CTA */}
-        <View style={styles.footer}>
-          {isCurrent ? (
-            <View style={[styles.currentCta, { backgroundColor: accent + '12', borderColor: accent + '33' }]}>
-              <Text style={[styles.currentCtaText, { color: accent }]}>✓ This is your current set</Text>
-            </View>
-          ) : (
-            <>
-              <TouchableOpacity style={[styles.switchCta, { backgroundColor: accent }]} onPress={() => onSwitch(p)} activeOpacity={0.85}>
-                <Text style={styles.switchCtaText}>Switch to this set</Text>
-                <Text style={styles.switchCtaChevron}>›</Text>
-              </TouchableOpacity>
-              <Text style={styles.switchNote}>
-                Replaces your current set · kept so you can switch back
-              </Text>
-            </>
-          )}
-        </View>
+        <PackPreviewFooter
+          accent={accent}
+          isCurrent={isCurrent}
+          packName={p.name}
+          onSwitch={() => onSwitch(p)}
+        />
       </Animated.View>
     </View>
   );
@@ -193,11 +200,4 @@ const styles = StyleSheet.create({
   listCheck: { width: 24, height: 24, borderRadius: 12, borderWidth: 1.75, borderColor: 'rgba(30,30,30,0.18)' },
   listMark: { fontSize: 15, width: 14, textAlign: 'center' },
   editNote: { fontSize: 12, color: Colors.textMuted, fontStyle: 'italic', textAlign: 'center', marginTop: 14, lineHeight: 18 },
-  footer: { padding: 14, borderTopWidth: 1, borderTopColor: 'rgba(30,30,30,0.07)', backgroundColor: '#faf7f2' },
-  currentCta: { height: 52, borderRadius: 999, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
-  currentCtaText: { fontFamily: 'DM Sans', fontSize: 14, fontWeight: '700', letterSpacing: 0.3 },
-  switchCta: { height: 52, borderRadius: 999, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 9 },
-  switchCtaText: { fontFamily: 'DM Sans', fontSize: 14.5, fontWeight: '700', color: '#fff', letterSpacing: 0.3 },
-  switchCtaChevron: { fontSize: 18, color: '#fff' },
-  switchNote: { fontSize: 11.5, color: Colors.textMuted, fontStyle: 'italic', textAlign: 'center', marginTop: 10 },
 });

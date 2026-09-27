@@ -1,5 +1,11 @@
 import React from 'react';
-import { View, Text, TouchableOpacity, ScrollView, StyleSheet } from 'react-native';
+import {
+  View,
+  Text,
+  ScrollView,
+  StyleSheet
+} from 'react-native';
+import { Touchable } from '../Touchable';
 import { Colors } from '../../design-tokens/colors';
 import { Typography } from '../../design-tokens/typography';
 import { PACK_OPTIONS } from './types';
@@ -19,10 +25,9 @@ export function PackScreen({
       <Text style={styles.subheadline}>Begin with one act you can return to. You can grow the list whenever it feels useful.</Text>
       <View style={styles.choices}>
         {onStartCustom && (
-          <TouchableOpacity
+          <Touchable
             style={[styles.customChoice, hasCustomRitual && styles.customChoiceSelected]}
             onPress={onStartCustom}
-            activeOpacity={0.7}
             accessibilityRole="radio"
             accessibilityLabel={customRitualName ? `Edit ${customRitualName}` : 'Create one personal ritual'}
             accessibilityState={{ checked: hasCustomRitual }}
@@ -34,7 +39,7 @@ export function PackScreen({
               <Text style={styles.customDetail}>{customRitualName ? 'Tap to make a change' : 'Name it, choose its moment, keep it small.'}</Text>
             </View>
             <Text style={styles.customAction}>{customRitualName ? 'Edit' : 'Create'}</Text>
-          </TouchableOpacity>
+          </Touchable>
         )}
         {options.length > 0 && (
           <>
@@ -43,11 +48,10 @@ export function PackScreen({
               {options.map((p, index) => {
                 const selected = !hasCustomRitual && p.id === selectedId;
                 return (
-                  <TouchableOpacity
+                  <Touchable
                     key={p.id}
                     style={[styles.packRow, index < options.length - 1 && styles.packDivider]}
                     onPress={() => onSelect(p.id)}
-                    activeOpacity={0.7}
                     accessibilityRole="radio"
                     accessibilityLabel={`${p.name}, ${p.count} rituals`}
                     accessibilityState={{ checked: selected }}
@@ -60,7 +64,7 @@ export function PackScreen({
                     <View style={[styles.radio, selected && styles.radioSelected]}>
                       {selected && <View style={styles.radioDot} />}
                     </View>
-                  </TouchableOpacity>
+                  </Touchable>
                 );
               })}
             </View>

@@ -109,6 +109,7 @@ Decisions:
 - [Every touchable declares its role, label and state inline](../decisions/018-explicit-accessibility-on-every-touchable.md)
 - [A hard 200-line file cap, one component per file, and growth behind hooks](../decisions/019-eslint-size-limits-and-extraction.md)
 - [One test runner: Vitest in jsdom over a react-native-web alias, module mocks, and a single device smoke flow](../decisions/020-vitest-jsdom-testing-strategy.md)
+- [One Pressable-based touchable primitive with shared pressed, disabled and focus feedback](../decisions/030-one-pressable-touchable-primitive.md)
 
 Elsewhere in the mesh:
 

@@ -1,5 +1,11 @@
 import React from 'react';
-import { View, Text, TouchableOpacity, ActivityIndicator, StyleSheet } from 'react-native';
+import {
+  View,
+  Text,
+  ActivityIndicator,
+  StyleSheet
+} from 'react-native';
+import { Touchable } from './Touchable';
 import type { PurchasesPackage } from 'react-native-purchases';
 import { Colors } from '../design-tokens/colors';
 import { Typography } from '../design-tokens/typography';
@@ -30,12 +36,11 @@ export function PaywallProducts({
     return (
       <View style={styles.productList}>
         {products.map((pkg) => (
-          <TouchableOpacity
+          <Touchable
             key={pkg.identifier}
             style={styles.productCard}
             onPress={() => onPurchase(pkg)}
             disabled={purchasing}
-            activeOpacity={0.7}
             accessibilityRole="button"
             accessibilityLabel={`Unlock lifetime access for ${pkg.product.priceString}, a one-time purchase`}
             accessibilityState={{ disabled: purchasing, busy: purchasing }}
@@ -48,7 +53,7 @@ export function PaywallProducts({
             <View style={[styles.productBtn, { backgroundColor: Colors.accent }]}>
               <Text style={styles.productBtnText}>{purchasing ? '...' : 'Unlock'}</Text>
             </View>
-          </TouchableOpacity>
+          </Touchable>
         ))}
       </View>
     );
@@ -59,18 +64,17 @@ export function PaywallProducts({
       <Text style={[Typography.subheadline, { textAlign: 'center', color: Colors.textMuted }]}>
         Couldn’t load plans. Check your connection and try again.
       </Text>
-      <TouchableOpacity
+      <Touchable
         style={styles.retryBtn}
         onPress={onRetry}
         disabled={retrying}
-        activeOpacity={0.85}
         accessibilityRole="button"
         accessibilityLabel="Retry loading the plans"
         accessibilityState={{ disabled: retrying, busy: retrying }}
         aria-busy={retrying}
       >
         <Text style={styles.retryText}>{retrying ? 'Retrying…' : 'Retry'}</Text>
-      </TouchableOpacity>
+      </Touchable>
     </View>
   );
 }

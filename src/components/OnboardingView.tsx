@@ -1,5 +1,11 @@
 import React, { useState } from 'react';
-import { View, Text, TouchableOpacity, StyleSheet, Alert } from 'react-native';
+import {
+  View,
+  Text,
+  StyleSheet,
+  Alert
+} from 'react-native';
+import { Touchable } from './Touchable';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ensureNotificationPermission, rescheduleWindowReminders } from '../notifications/scheduler';
 import { setNotificationsEnabled, setEnabledWindows as persistEnabledWindows, windowSetToRecord } from '../notifications/prefs';
@@ -20,17 +26,11 @@ import { DoneScreen } from './onboarding/DoneScreen';
 import { SignInSheet } from './SignInSheet';
 import { AddRitualSheet, RitualEditorValue } from './AddRitualSheet';
 import { OnboardingFooter } from './onboarding/OnboardingFooter';
+import { ONBOARDING_WINDOWS, hasRestoredLibrary } from './onboarding/onboardingState';
 import { useSubmitGuard } from './onboarding/useSubmitGuard';
 import { buildOnboardingPreview } from './onboarding/onboardingPreview';
 
 const TOTAL_STEPS = 4;
-const WINDOWS: TimeOfDay[] = ['morning', 'afternoon', 'evening'];
-
-/** True when the store already holds rituals — i.e. a returning user's library. */
-const hasRestoredLibrary = (): boolean => {
-  const { rituals } = useRitualStore.getState();
-  return WINDOWS.some((window) => rituals[window].length > 0);
-};
 
 interface OnboardingViewProps {
   onComplete: () => void;
@@ -125,15 +125,8 @@ export function OnboardingView({ onComplete }: OnboardingViewProps) {
     }
   };
 
-  const availableWindows = WINDOWS.filter((window) =>
-    isWindowUnlocked(window, isPro, isRevenueCatConfigured));
-  const availablePacks = isPacksEnabled
-    ? getAvailableOnboardingPacks(
-      PACKS, new Set(availableWindows),
-      isPro,
-      isRevenueCatConfigured,
-    )
-    : [];
+  const availableWindows = ONBOARDING_WINDOWS.filter((window) => isWindowUnlocked(window, isPro, isRevenueCatConfigured));
+  const availablePacks = isPacksEnabled ? getAvailableOnboardingPacks(PACKS, new Set(availableWindows), isPro, isRevenueCatConfigured) : [];
   // Resolve strictly against what is currently on offer, with no fallback. If the
   // chosen pack stops being available mid-flow, substituting a different one would
   // silently hand the person rituals they did not pick, and resolving it from the full
@@ -170,11 +163,11 @@ export function OnboardingView({ onComplete }: OnboardingViewProps) {
     <View style={[styles.root, { paddingTop: insets.top }]}>
       <View style={styles.skipRow}>
         {step > 0 ? (
-          <TouchableOpacity onPress={handleBack} style={styles.topAction} accessibilityRole="button" accessibilityLabel="Back">
+          <Touchable onPress={handleBack} style={styles.topAction} accessibilityRole="button" accessibilityLabel="Back" accessibilityState={{}}>
             <Text style={styles.skipText}>Back</Text>
-          </TouchableOpacity>
+          </Touchable>
         ) : <View style={styles.topAction} />}
-        <TouchableOpacity
+        <Touchable
           onPress={handleSkip}
           style={styles.topAction}
           disabled={submit.busy}
@@ -183,7 +176,7 @@ export function OnboardingView({ onComplete }: OnboardingViewProps) {
           accessibilityState={{ disabled: submit.busy, busy: submit.busy }}
         >
           <Text style={styles.skipText}>Skip for now</Text>
-        </TouchableOpacity>
+        </Touchable>
       </View>
 
       {step === 0 && <WelcomeScreen onNext={handleNext} onSignIn={() => setSignInVisible(true)} />}

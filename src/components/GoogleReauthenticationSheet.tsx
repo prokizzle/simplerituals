@@ -4,9 +4,9 @@ import {
   SafeAreaView,
   StyleSheet,
   Text,
-  TouchableOpacity,
-  View,
+  View
 } from 'react-native';
+import { Touchable } from './Touchable';
 import { useGoogleIdToken } from '../auth/useGoogleSignIn';
 import { Colors } from '../design-tokens/colors';
 import { Typography } from '../design-tokens/typography';
@@ -31,7 +31,7 @@ export function GoogleReauthenticationSheet({
           <Text style={[Typography.subheadline, styles.copy]}>
             Sign in with Google again before permanently deleting your account.
           </Text>
-          <TouchableOpacity
+          <Touchable
             style={styles.google}
             onPress={promptGoogle}
             disabled={!ready}
@@ -41,14 +41,14 @@ export function GoogleReauthenticationSheet({
             accessibilityHint={ready ? undefined : 'Google sign-in is still getting ready'}
           >
             <Text style={styles.googleText}>Continue with Google</Text>
-          </TouchableOpacity>
-          <TouchableOpacity
+          </Touchable>
+          <Touchable
             onPress={onCancel}
             accessibilityRole="button"
             accessibilityLabel="Cancel and keep your account"
-          >
+          accessibilityState={{}}>
             <Text style={styles.cancel}>Cancel</Text>
-          </TouchableOpacity>
+          </Touchable>
         </View>
       </SafeAreaView>
     </Modal>

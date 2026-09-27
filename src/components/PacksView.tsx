@@ -1,5 +1,13 @@
 import React, { useState } from 'react';
-import { View, Text, ScrollView, TouchableOpacity, StyleSheet, Modal, Alert } from 'react-native';
+import {
+  View,
+  Text,
+  ScrollView,
+  StyleSheet,
+  Modal,
+  Alert
+} from 'react-native';
+import { Touchable } from './Touchable';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Colors } from '../design-tokens/colors';
 import { Typography } from '../design-tokens/typography';
@@ -92,12 +100,24 @@ export function PacksView() {
               </View>
             )}
             <View style={styles.featuredActions}>
-              <TouchableOpacity style={styles.switchBtn} onPress={() => void handleSwitch(featured)} activeOpacity={0.85}>
+              <Touchable
+                style={styles.switchBtn}
+                onPress={() => void handleSwitch(featured)}
+                accessibilityRole="button"
+                accessibilityLabel={`Switch to ${featured.name}`}
+                accessibilityState={{}}
+              >
                 <Text style={styles.switchBtnText}>Switch to this set</Text>
-              </TouchableOpacity>
-              <TouchableOpacity style={styles.previewBtn} onPress={() => setPreview(featured)} activeOpacity={0.85}>
+              </Touchable>
+              <Touchable
+                style={styles.previewBtn}
+                onPress={() => setPreview(featured)}
+                accessibilityRole="button"
+                accessibilityLabel={`Preview ${featured.name}`}
+                accessibilityState={{}}
+              >
                 <Text style={styles.previewBtnText}>Preview</Text>
-              </TouchableOpacity>
+              </Touchable>
             </View>
             <Text style={styles.switchNote}>
               Replaces {current.name} · kept so you can switch back
@@ -108,14 +128,16 @@ export function PacksView() {
         {/* Filter chips */}
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.filterRail}>
           {FILTERS.map((f) => (
-            <TouchableOpacity
+            <Touchable
               key={f.id}
               style={[styles.filterChip, activeFilter === f.id && styles.filterChipActive]}
               onPress={() => setActiveFilter(f.id)}
-              activeOpacity={0.8}
+              accessibilityRole="button"
+              accessibilityLabel={`${f.label} filter`}
+              accessibilityState={{ selected: activeFilter === f.id }}
             >
               <Text style={[styles.filterChipText, activeFilter === f.id && styles.filterChipTextActive]}>{f.label}</Text>
-            </TouchableOpacity>
+            </Touchable>
           ))}
         </ScrollView>
 

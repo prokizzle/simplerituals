@@ -1,5 +1,10 @@
 import React from 'react';
-import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import {
+  View,
+  Text,
+  StyleSheet
+} from 'react-native';
+import { Touchable } from './Touchable';
 import { Colors } from '../design-tokens/colors';
 import { Typography } from '../design-tokens/typography';
 
@@ -11,25 +16,23 @@ interface RitualCTARowProps {
 export function RitualCTARow({ onBegin, onSkip }: RitualCTARowProps) {
   return (
     <View style={styles.ctaRow}>
-      <TouchableOpacity
+      <Touchable
         style={styles.beginBtn}
         onPress={onBegin}
-        activeOpacity={0.85}
         accessibilityRole="button"
         accessibilityLabel="Complete ritual"
-      >
+      accessibilityState={{}}>
         <Text style={[Typography.bodyMedium, { color: Colors.white, fontSize: 14 }]}>Complete ritual</Text>
         <Text style={{ color: Colors.white, fontSize: 16, marginLeft: 8 }}>✓</Text>
-      </TouchableOpacity>
-      <TouchableOpacity
+      </Touchable>
+      <Touchable
         style={styles.skipBtn}
         onPress={onSkip}
-        activeOpacity={0.7}
         accessibilityRole="button"
         accessibilityLabel="Postpone ritual"
-      >
+      accessibilityState={{}}>
         <Text style={{ fontSize: 18, color: Colors.textSecondary }}>⏱</Text>
-      </TouchableOpacity>
+      </Touchable>
     </View>
   );
 }

@@ -1,5 +1,9 @@
 import React from 'react';
-import { TouchableOpacity, View, StyleSheet } from 'react-native';
+import {
+  View,
+  StyleSheet
+} from 'react-native';
+import { Touchable } from './Touchable';
 import { Colors } from '../design-tokens/colors';
 
 interface CheckViewProps {
@@ -17,9 +21,8 @@ interface CheckViewProps {
 
 export function CheckView({ checked, accent = Colors.accent, onToggle, label }: CheckViewProps) {
   return (
-    <TouchableOpacity
+    <Touchable
       onPress={onToggle}
-      activeOpacity={0.6}
       style={[
         styles.check,
         {
@@ -34,7 +37,7 @@ export function CheckView({ checked, accent = Colors.accent, onToggle, label }: 
       hitSlop={{ top: 9, bottom: 9, left: 9, right: 9 }}
     >
       {checked && <View style={styles.innerDot} />}
-    </TouchableOpacity>
+    </Touchable>
   );
 }
 

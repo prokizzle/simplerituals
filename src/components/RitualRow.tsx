@@ -1,5 +1,10 @@
 import React from 'react';
-import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import {
+  View,
+  Text,
+  StyleSheet
+} from 'react-native';
+import { Touchable } from './Touchable';
 import { Colors } from '../design-tokens/colors';
 import { Typography } from '../design-tokens/typography';
 import { CheckView } from './CheckView';
@@ -33,14 +38,13 @@ export function RitualRow({
           label={ritual.n}
         />
       </View>
-      <TouchableOpacity
+      <Touchable
         style={styles.content}
         onPress={onOpenDetail}
-        activeOpacity={0.7}
         accessibilityRole="button"
         accessibilityLabel={`View details for ${ritual.n}`}
         accessibilityHint="Opens ritual details"
-      >
+      accessibilityState={{}}>
         <View style={styles.titleColumn}>
           <Text
             style={[
@@ -54,7 +58,7 @@ export function RitualRow({
           {ritual.sub ? <Text style={Typography.ritualRowSubtitle}>{ritual.sub}</Text> : null}
         </View>
         {ritual.t ? <Text style={Typography.ritualRowTime}>{ritual.t}</Text> : null}
-      </TouchableOpacity>
+      </Touchable>
     </View>
   );
 }

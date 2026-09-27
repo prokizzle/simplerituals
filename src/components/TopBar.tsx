@@ -1,5 +1,10 @@
 import React from 'react';
-import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import {
+  View,
+  Text,
+  StyleSheet
+} from 'react-native';
+import { Touchable } from './Touchable';
 import { Colors } from '../design-tokens/colors';
 import { HitTarget } from '../design-tokens/spacing';
 import { Typography } from '../design-tokens/typography';
@@ -34,15 +39,14 @@ export function TopBar({
   return (
     <View style={styles.container}>
       {/* Upper-left glass circle: Settings in single-page mode, else Calendar */}
-      <TouchableOpacity
+      <Touchable
         style={styles.glassBtn}
         onPress={showSettings ? onSettings : onCalendar}
-        activeOpacity={0.7}
         accessibilityRole="button"
         accessibilityLabel={showSettings ? 'Open settings' : 'Open calendar'}
-      >
+      accessibilityState={{}}>
         <Feather name={showSettings ? 'settings' : 'calendar'} size={17} color={Colors.charcoalMuted} />
-      </TouchableOpacity>
+      </Touchable>
 
       {/* Time segment picker */}
       <View style={styles.segmentControl}>
@@ -50,11 +54,10 @@ export function TopBar({
           const active = timeSegment === seg;
           const locked = !isWindowUnlocked(seg, isPro, rcConfigured);
           return (
-              <TouchableOpacity
+              <Touchable
                 key={seg}
                 style={[styles.segment, active && styles.segmentActive]}
                 onPress={() => onSegmentChange(seg)}
-                activeOpacity={0.7}
                 accessibilityRole="button"
                 accessibilityLabel={`${seg} segment`}
                 accessibilityState={{ selected: active }}
@@ -77,21 +80,20 @@ export function TopBar({
                       and a style `fontSize` would override the `size` prop outright. */}
                   {locked && <Feather name="lock" size={11} color={Colors.textMuted} />}
               </View>
-            </TouchableOpacity>
+            </Touchable>
           );
         })}
       </View>
 
       {/* Add button — accent circle */}
-      <TouchableOpacity
+      <Touchable
         style={[styles.glassBtn, styles.addBtn]}
         onPress={onAdd}
-        activeOpacity={0.85}
         accessibilityRole="button"
         accessibilityLabel="Add new ritual"
-      >
+      accessibilityState={{}}>
         <Text style={styles.addIcon}>+</Text>
-      </TouchableOpacity>
+      </Touchable>
     </View>
   );
 }

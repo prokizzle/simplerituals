@@ -1,5 +1,10 @@
 import React from 'react';
-import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import {
+  View,
+  Text,
+  StyleSheet
+} from 'react-native';
+import { Touchable } from './Touchable';
 import { Colors } from '../design-tokens/colors';
 import { Typography } from '../design-tokens/typography';
 
@@ -15,15 +20,14 @@ export function EmptyRitualsState({ segmentLabel, onAdd }: EmptyRitualsStateProp
       <Text style={[Typography.subheadline, styles.body]}>
         No rituals for your {segmentLabel.toLowerCase()}. Add one to begin.
       </Text>
-      <TouchableOpacity
+      <Touchable
         style={styles.cta}
         onPress={onAdd}
-        activeOpacity={0.85}
         accessibilityRole="button"
         accessibilityLabel="Add your first ritual"
-      >
+      accessibilityState={{}}>
         <Text style={styles.ctaText}>Add your first ritual</Text>
-      </TouchableOpacity>
+      </Touchable>
     </View>
   );
 }

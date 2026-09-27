@@ -1,5 +1,11 @@
 import React from 'react';
-import { View, Text, TouchableOpacity, ScrollView, StyleSheet } from 'react-native';
+import {
+  View,
+  Text,
+  ScrollView,
+  StyleSheet
+} from 'react-native';
+import { Touchable } from '../Touchable';
 import { Colors } from '../../design-tokens/colors';
 import { Typography } from '../../design-tokens/typography';
 import type { ScreenProps } from './types';
@@ -20,14 +26,14 @@ export function WelcomeScreen({ onNext, onSignIn }: ScreenProps) {
         Create one ritual in your own words in about a minute.
       </Text>
       <View style={{ flex: 1 }} />
-      <TouchableOpacity
+      <Touchable
         onPress={onSignIn ?? onNext}
         style={styles.signInBtn}
         accessibilityRole="button"
         accessibilityLabel="Sign in to an existing account"
-      >
+      accessibilityState={{}}>
         <Text style={styles.signInText}>Already have an account? <Text style={{ color: Colors.accent, fontWeight: '700' }}>Sign in</Text></Text>
-      </TouchableOpacity>
+      </Touchable>
       <View style={{ flex: 1 }} />
     </ScrollView>
   );

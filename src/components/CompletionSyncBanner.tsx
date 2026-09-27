@@ -1,5 +1,10 @@
 import React from 'react';
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import {
+  StyleSheet,
+  Text,
+  View
+} from 'react-native';
+import { Touchable } from './Touchable';
 import { useRitualStore } from '../store/ritualStore';
 import { Colors } from '../design-tokens/colors';
 import { Typography } from '../design-tokens/typography';
@@ -11,13 +16,14 @@ export function CompletionSyncBanner() {
   return (
     <View style={styles.banner} accessibilityLiveRegion="polite">
       <Text style={styles.copy}>Couldn’t save that check-in.</Text>
-      <TouchableOpacity
+      <Touchable
         onPress={() => { void syncCompletion(failedWindow); }}
         accessibilityRole="button"
         accessibilityLabel={`Retry saving your ${failedWindow} check-in`}
+        accessibilityState={{}}
       >
         <Text style={styles.retry}>Retry</Text>
-      </TouchableOpacity>
+      </Touchable>
     </View>
   );
 }

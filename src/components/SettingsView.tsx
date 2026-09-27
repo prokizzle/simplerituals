@@ -1,5 +1,12 @@
 import React, { useState } from 'react';
-import { View, Text, ScrollView, TouchableOpacity, StyleSheet, Modal } from 'react-native';
+import {
+  View,
+  Text,
+  ScrollView,
+  StyleSheet,
+  Modal
+} from 'react-native';
+import { Touchable } from './Touchable';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Colors } from '../design-tokens/colors';
 import { Typography } from '../design-tokens/typography';
@@ -54,12 +61,12 @@ export function SettingsView({ onBack }: SettingsViewProps) {
         </View>
 
         {isAnonymous && (
-          <TouchableOpacity
+          <Touchable
             style={styles.accountCard}
             onPress={() => setSignInVisible(true)}
-            activeOpacity={0.85}
             accessibilityRole="button"
             accessibilityLabel="Create an account or sign in"
+            accessibilityState={{}}
           >
             <View style={{ flex: 1 }}>
               <Text style={Typography.title2}>Create an account</Text>
@@ -68,7 +75,7 @@ export function SettingsView({ onBack }: SettingsViewProps) {
               </Text>
             </View>
             <Text style={styles.accountChevron}>›</Text>
-          </TouchableOpacity>
+          </Touchable>
         )}
 
         {!isPro && isRevenueCatConfigured && (

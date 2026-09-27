@@ -5,9 +5,9 @@ import {
   StyleSheet,
   Modal,
   SafeAreaView,
-  TouchableOpacity,
-  ActivityIndicator,
+  ActivityIndicator
 } from 'react-native';
+import { Touchable } from './Touchable';
 import { Colors } from '../design-tokens/colors';
 import { HitTarget } from '../design-tokens/spacing';
 import { Typography } from '../design-tokens/typography';
@@ -42,14 +42,14 @@ export function SignInSheet({ visible, onClose, onAccountRestored }: SignInSheet
     <Modal visible={visible} animationType="slide" presentationStyle="pageSheet" onRequestClose={onClose}>
       <SafeAreaView style={styles.container}>
         <View style={styles.header}>
-          <TouchableOpacity
+          <Touchable
             onPress={onClose}
             style={styles.closeButton}
             accessibilityRole="button"
             accessibilityLabel="Close"
-          >
+          accessibilityState={{}}>
             <Text style={styles.close}>✕</Text>
-          </TouchableOpacity>
+          </Touchable>
         </View>
         <View style={styles.body}>
           <Text style={Typography.title}>Keep your rituals safe</Text>
@@ -58,7 +58,7 @@ export function SignInSheet({ visible, onClose, onAccountRestored }: SignInSheet
           </Text>
           {busy && <ActivityIndicator color={Colors.accent} style={styles.spinner} />}
           {appleEnabled && (
-            <TouchableOpacity
+            <Touchable
               style={[styles.btn, styles.apple]}
               onPress={signInApple}
               disabled={busy}
@@ -68,7 +68,7 @@ export function SignInSheet({ visible, onClose, onAccountRestored }: SignInSheet
               aria-busy={busy}
             >
               <Text style={styles.appleText}> Continue with Apple</Text>
-            </TouchableOpacity>
+            </Touchable>
           )}
           {googleEnabled && <GoogleSignInButton signIn={providerSignIn} />}
           {noProviders && (

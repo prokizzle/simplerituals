@@ -2,9 +2,9 @@
 
 ## Description
 
-Every touchable declares its role, a sentence-shaped label naming the action or the content it acts
-on, and a state mirroring selected, checked or disabled. Glyph-only and undersized controls add
-extra touch area.
+Every touchable goes through the shared `Touchable` primitive, and every call site declares its
+role, a sentence-shaped label naming the action or the content it acts on, and a state mirroring
+selected, checked or disabled. Glyph-only and undersized controls add extra touch area.
 
 Because the test environment maps these onto ARIA, the same string a screen reader announces is
 what tests query by accessible name and what the device smoke flow taps.
@@ -18,12 +18,15 @@ stops being reachable by assistive technology, which is exactly when you want it
 
 ## Pattern
 
+- `Touchable` owns the shared press feedback (scale + tint), disabled treatment, and focus ring.
 - `accessibilityRole` from the real semantic — button / tab / checkbox / switch / radio /
   radiogroup.
 - `accessibilityLabel` describing the action or content, never just the glyph.
-- `accessibilityState` mirroring the visual state.
-- `activeOpacity` for press feedback.
+- `accessibilityState` mirroring the visual state. Pass `{}` when the control has no checked /
+  selected / disabled state to report.
 - `hitSlop` whenever the visual size is under the 44pt token.
+- `feedback="none"` only for special cases like a sheet scrim where scaling and tinting the whole
+  target would be visually wrong.
 
 Encode identifying data *and* current status into the label so a single query can assert both.
 Status surfaces declare `accessibilityLiveRegion="polite"`.
@@ -32,9 +35,8 @@ Status surfaces declare `accessibilityLiveRegion="polite"`.
 
 ```typescript
 // src/components/CheckView.tsx — a 26pt circle padded out to the 44pt target
-    <TouchableOpacity
+    <Touchable
       onPress={onToggle}
-      activeOpacity={0.6}
       style={[
         styles.check,
         {
@@ -43,26 +45,37 @@ Status surfaces declare `accessibilityLiveRegion="polite"`.
         },
       ]}
       accessibilityRole="checkbox"
+      accessibilityLabel={label}
       accessibilityState={{ checked }}
+      aria-checked={checked}
       hitSlop={{ top: 9, bottom: 9, left: 9, right: 9 }}
     >
 
 // src/components/RitualRow.tsx — the label names the content, not the glyph
-      <TouchableOpacity
+      <Touchable
         style={styles.content}
         onPress={onOpenDetail}
-        activeOpacity={0.7}
         accessibilityRole="button"
         accessibilityLabel={`View details for ${ritual.n}`}
+        accessibilityState={{}}
         accessibilityHint="Opens ritual details"
       >
 
+// src/components/PackPreviewSheet.tsx — a scrim still uses the primitive, but opts out of button feedback
+        <Touchable
+          style={{ flex: 1 }}
+          onPress={onClose}
+          feedback="none"
+          accessibilityRole="button"
+          accessibilityLabel="Dismiss pack preview"
+          accessibilityState={{}}
+        />
+
 // src/components/CalendarGrid.tsx — identifying data + status in one label
-            <TouchableOpacity
+            <Touchable
               key={i}
               style={[/* … */]}
               onPress={() => onSelect(d)}
-              activeOpacity={0.7}
               accessibilityRole="button"
               accessibilityLabel={`${year}-${String(month + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}: ${st}`}
               accessibilityState={{ selected: isSel }}
@@ -96,6 +109,8 @@ export const HitTarget = {
 
 ## Files Using This Pattern
 
+- `src/components/Touchable.tsx` — the shared `Pressable` wrapper that owns the pressed scale,
+  tint, disabled opacity, and focus ring.
 - `src/components/CheckView.tsx` — `checkbox` role with `hitSlop` bringing a 26pt circle up to the
   44pt target.
 - `src/components/RitualRow.tsx` — label naming the ritual plus a hint describing the destination.
@@ -103,6 +118,8 @@ export const HitTarget = {
 - `src/components/TopBar.tsx` — context-dependent label for the leading button, `selected` state on
   each segment, a 44pt minimum height on the segment pills, and the `"Add new ritual"` name the
   smoke flow taps.
+- `src/components/PackPreviewSheet.tsx` — the scrim uses `feedback="none"` while the close and
+  switch actions keep the shared interaction contract.
 - `src/components/DaysSheet.tsx` — 44×44 close and month-navigation buttons on the shipped calendar
   sheet.
 - `src/components/CalendarGrid.tsx` — date and status packed into one label.
@@ -125,6 +142,7 @@ export const HitTarget = {
 ## Related
 
 - [Every touchable declares its role, label and state inline](../../decisions/018-explicit-accessibility-on-every-touchable.md)
+- [One Pressable-based touchable primitive with shared pressed, disabled and focus feedback](../../decisions/030-one-pressable-touchable-primitive.md)
 - [One test runner: Vitest in jsdom over a react-native-web alias, module mocks, and a single device smoke flow](../../decisions/020-vitest-jsdom-testing-strategy.md)
 - [Assistive-technology-navigable interface](../../intent/feature-accessible-interface.md)
 - [The day's ritual feed](../../intent/feature-daily-ritual-feed.md)

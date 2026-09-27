@@ -50,6 +50,14 @@
 
 ## 2026-09-27
 
+- **SIM-196 replaced `TouchableOpacity` with one shared touchable primitive.**
+  Simple Rituals now routes every shipped control through one `Pressable`-based
+  `Touchable` wrapper, so pressed actions share the same scale-and-tint feedback,
+  disabled actions share one visual treatment, and keyboard focus now gets a visible
+  ring. `TouchableOpacity` is gone from `src/`, the new primitive has its own test
+  coverage, and the accessibility pattern / feature intent / ADRs were updated with
+  the shared contract.
+
 - **Shipping touch targets now meet the 44pt floor on the known Simple Rituals offenders (SIM-200).**
   The morning / afternoon / evening pills in `TopBar` now declare a 44pt minimum height; the
   `DaysSheet` close and month-navigation buttons are 44×44; the `PaywallView` close and restore

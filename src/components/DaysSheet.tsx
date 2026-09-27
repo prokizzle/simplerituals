@@ -1,5 +1,13 @@
 import React, { useState } from 'react';
-import { View, Text, ScrollView, TouchableOpacity, StyleSheet, Modal, SafeAreaView } from 'react-native';
+import {
+  View,
+  Text,
+  ScrollView,
+  StyleSheet,
+  Modal,
+  SafeAreaView
+} from 'react-native';
+import { Touchable } from './Touchable';
 import { Colors } from '../design-tokens/colors';
 import { HitTarget } from '../design-tokens/spacing';
 import { Typography } from '../design-tokens/typography';
@@ -35,9 +43,9 @@ export function DaysSheet({ visible, onClose }: DaysSheetProps) {
         <View style={styles.handle} />
         <ScrollView style={styles.body} contentContainerStyle={styles.bodyContent}>
           <View style={styles.headerRow}>
-            <TouchableOpacity onPress={onClose} style={styles.closeBtn} accessibilityRole="button" accessibilityLabel="Close calendar">
+            <Touchable onPress={onClose} style={styles.closeBtn} accessibilityRole="button" accessibilityLabel="Close calendar" accessibilityState={{}}>
               <Text style={{ fontSize: 16, color: Colors.textSecondary }}>✕</Text>
-            </TouchableOpacity>
+            </Touchable>
             <Text style={[Typography.sectionEyebrow, { color: Colors.textMuted }]}>YOUR DAYS</Text>
             <View style={styles.headerSpacer} />
           </View>
@@ -47,15 +55,27 @@ export function DaysSheet({ visible, onClose }: DaysSheetProps) {
           </Text>
 
           <View style={styles.monthRow}>
-            <TouchableOpacity onPress={() => moveMonth(-1)} style={styles.monthBtn} accessibilityRole="button" accessibilityLabel="Previous month">
+            <Touchable
+              onPress={() => moveMonth(-1)}
+              style={styles.monthBtn}
+              accessibilityRole="button"
+              accessibilityLabel="Previous month"
+              accessibilityState={{}}
+            >
               <Text style={{ fontSize: 16, color: Colors.textSecondary }}>‹</Text>
-            </TouchableOpacity>
+            </Touchable>
             <Text style={[Typography.title2, { fontVariant: ['tabular-nums'] as any }]}>
               {MONTHS[view.m]} {view.y}
             </Text>
-            <TouchableOpacity onPress={() => moveMonth(1)} style={styles.monthBtn} accessibilityRole="button" accessibilityLabel="Next month">
+            <Touchable
+              onPress={() => moveMonth(1)}
+              style={styles.monthBtn}
+              accessibilityRole="button"
+              accessibilityLabel="Next month"
+              accessibilityState={{}}
+            >
               <Text style={{ fontSize: 16, color: Colors.textSecondary }}>›</Text>
-            </TouchableOpacity>
+            </Touchable>
           </View>
 
           <CalendarGrid

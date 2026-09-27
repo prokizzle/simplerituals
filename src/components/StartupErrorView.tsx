@@ -1,5 +1,10 @@
 import React from 'react';
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import {
+  StyleSheet,
+  Text,
+  View
+} from 'react-native';
+import { Touchable } from './Touchable';
 import { Colors } from '../design-tokens/colors';
 import { Typography } from '../design-tokens/typography';
 
@@ -10,14 +15,14 @@ export function StartupErrorView({ onRetry }: { onRetry: () => void }) {
       <Text style={styles.copy}>
         Check your connection and try again. Your saved rituals are still safe.
       </Text>
-      <TouchableOpacity
+      <Touchable
         style={styles.button}
         onPress={onRetry}
         accessibilityRole="button"
         accessibilityLabel="Retry loading your rituals"
-      >
+      accessibilityState={{}}>
         <Text style={styles.buttonText}>Try again</Text>
-      </TouchableOpacity>
+      </Touchable>
     </View>
   );
 }

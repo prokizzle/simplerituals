@@ -1,5 +1,10 @@
 import React from 'react';
-import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import {
+  View,
+  Text,
+  StyleSheet
+} from 'react-native';
+import { Touchable } from '../Touchable';
 import { Colors } from '../../design-tokens/colors';
 import { HitTarget } from '../../design-tokens/spacing';
 import { Typography } from '../../design-tokens/typography';
@@ -18,15 +23,14 @@ export function SettingsHeader({ onBack }: SettingsHeaderProps) {
   return (
     <View style={styles.header}>
       {onBack && (
-        <TouchableOpacity
+        <Touchable
           style={styles.backBtn}
           onPress={onBack}
-          activeOpacity={0.7}
           accessibilityRole="button"
           accessibilityLabel="Back to today"
-        >
+        accessibilityState={{}}>
           <Text style={styles.backIcon}>‹</Text>
-        </TouchableOpacity>
+        </Touchable>
       )}
       <Text style={[Typography.sectionEyebrow, { color: Colors.textMuted }]}>You</Text>
       <Text style={Typography.largeTitle}>

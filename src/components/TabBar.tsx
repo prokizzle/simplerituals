@@ -1,5 +1,10 @@
 import React from 'react';
-import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import {
+  View,
+  Text,
+  StyleSheet
+} from 'react-native';
+import { Touchable } from './Touchable';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Colors } from '../design-tokens/colors';
 import { Typography } from '../design-tokens/typography';
@@ -23,11 +28,10 @@ export function TabBar({ selection, onSelect }: TabBarProps) {
         {TABS.map((tab) => {
           const active = selection === tab.id;
           return (
-            <TouchableOpacity
+            <Touchable
               key={tab.id}
               style={[styles.tab, active && styles.tabActive]}
               onPress={() => onSelect(tab.id)}
-              activeOpacity={0.7}
               accessibilityRole="tab"
               accessibilityLabel={`${tab.label} tab`}
               accessibilityState={{ selected: active }}
@@ -44,7 +48,7 @@ export function TabBar({ selection, onSelect }: TabBarProps) {
               <Text style={[Typography.tabBarLabel, { color: active ? Colors.white : Colors.textSecondary }]}>
                 {tab.label}
               </Text>
-            </TouchableOpacity>
+            </Touchable>
           );
         })}
       </View>

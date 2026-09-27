@@ -5,9 +5,9 @@ import {
   ScrollView,
   StyleSheet,
   Text,
-  TouchableOpacity,
-  View,
+  View
 } from 'react-native';
+import { Touchable } from './Touchable';
 import { Colors } from '../design-tokens/colors';
 import { Typography } from '../design-tokens/typography';
 import { Ritual, TimeOfDay } from '../data/rituals';
@@ -78,18 +78,18 @@ export function AddRitualSheet({
             keyboard covered exactly when someone was editing the name. */}
         <View style={styles.headerRow}>
           <View style={styles.leftCluster}>
-            <TouchableOpacity
+            <Touchable
               onPress={onClose} disabled={busy}
               style={[styles.headerAction, busy && styles.disabledAction]}
               accessibilityRole="button" accessibilityLabel={editing ? 'Cancel editing' : 'Cancel new ritual'}
               accessibilityState={{ disabled: busy }}
             >
               <Text style={styles.cancelText}>Cancel</Text>
-            </TouchableOpacity>
+            </Touchable>
             {/* Grouped with Cancel, deliberately not beside Save: the two
                 destructive-ish actions sit together and the primary stays isolated. */}
             {editing && onDelete && (
-              <TouchableOpacity
+              <Touchable
                 onPress={confirmDelete} disabled={busy}
                 style={[styles.deleteButton, busy && styles.disabledAction]}
                 accessibilityRole="button"
@@ -97,7 +97,7 @@ export function AddRitualSheet({
                 accessibilityState={{ disabled: busy, busy: deleting }}
               >
                 <Feather name="trash-2" size={18} color={Colors.destructive} />
-              </TouchableOpacity>
+              </Touchable>
             )}
           </View>
           {/* Absolutely centred, not a flex sibling: the left cluster's width changes
@@ -110,7 +110,7 @@ export function AddRitualSheet({
           <View style={styles.titleWrap} pointerEvents="none">
             <Text style={styles.eyebrow}>{editing ? 'EDIT RITUAL' : 'NEW RITUAL'}</Text>
           </View>
-          <TouchableOpacity
+          <Touchable
             onPress={handleSave}
             disabled={!canSave}
             style={[styles.saveButton, !canSave && styles.saveButtonDisabled]}
@@ -119,7 +119,7 @@ export function AddRitualSheet({
             accessibilityState={{ disabled: !canSave }}
           >
             <Text style={styles.saveText}>{saving ? 'Saving…' : 'Save'}</Text>
-          </TouchableOpacity>
+          </Touchable>
         </View>
         <ScrollView style={styles.body} contentContainerStyle={styles.bodyContent} keyboardShouldPersistTaps="handled">
           <RitualEditorFields

@@ -1,5 +1,10 @@
 import React from 'react';
-import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import {
+  View,
+  Text,
+  StyleSheet
+} from 'react-native';
+import { Touchable } from '../Touchable';
 import { Feather } from '@expo/vector-icons';
 import { Colors } from '../../design-tokens/colors';
 import { Typography } from '../../design-tokens/typography';
@@ -31,15 +36,14 @@ export function Row({ icon, title, detail, toggle, badge, isLast, onToggle, onPr
       <Text style={[Typography.body, { color: '#1A1A1A', flex: 1 }]}>{title}</Text>
       {badge && <View style={styles.rowBadge}><Text style={styles.rowBadgeText}>{badge}</Text></View>}
       {toggle !== undefined ? (
-        <TouchableOpacity
+        <Touchable
           style={[styles.toggle, toggle && styles.toggleOn]}
           onPress={onToggle}
-          activeOpacity={0.8}
           accessibilityRole="switch"
           accessibilityLabel={title}
           accessibilityState={{ checked: toggle }}
           aria-checked={toggle}
-        ><View style={[styles.toggleKnob, toggle && styles.toggleKnobOn]} /></TouchableOpacity>
+        ><View style={[styles.toggleKnob, toggle && styles.toggleKnobOn]} /></Touchable>
       ) : (
         <>
           {detail && <Text style={[Typography.caption, { color: Colors.textMuted }]}>{detail}</Text>}
@@ -55,13 +59,12 @@ export function Row({ icon, title, detail, toggle, badge, isLast, onToggle, onPr
 
   if (onPress && toggle === undefined) {
     return (
-      <TouchableOpacity
+      <Touchable
         style={[styles.row, !isLast && styles.rowBorder]}
         onPress={onPress}
-        activeOpacity={0.7}
         accessibilityRole="button"
         accessibilityLabel={rowLabel}
-      >{inner}</TouchableOpacity>
+      accessibilityState={{}}>{inner}</Touchable>
     );
   }
 

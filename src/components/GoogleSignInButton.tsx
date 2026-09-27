@@ -1,5 +1,9 @@
 import React from 'react';
-import { TouchableOpacity, Text, StyleSheet } from 'react-native';
+import {
+  Text,
+  StyleSheet
+} from 'react-native';
+import { Touchable } from './Touchable';
 import { Typography } from '../design-tokens/typography';
 import { useGoogleSignIn } from '../auth/useGoogleSignIn';
 import type { ProviderSignIn } from '../auth/useAccountSignIn';
@@ -26,7 +30,7 @@ export function GoogleSignInButton({ signIn }: GoogleSignInButtonProps) {
   // (!ready) — the latter is silent otherwise, so it carries a hint.
   const disabled = signIn.busy || !ready;
   return (
-    <TouchableOpacity
+    <Touchable
       style={[styles.btn, styles.google]}
       onPress={onPress}
       disabled={disabled}
@@ -37,7 +41,7 @@ export function GoogleSignInButton({ signIn }: GoogleSignInButtonProps) {
       accessibilityHint={ready ? undefined : 'Google sign-in is still getting ready'}
     >
       <Text style={styles.googleText}>Continue with Google</Text>
-    </TouchableOpacity>
+    </Touchable>
   );
 }
 

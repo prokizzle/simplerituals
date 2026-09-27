@@ -1,5 +1,10 @@
 import React from 'react';
-import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import {
+  View,
+  Text,
+  StyleSheet
+} from 'react-native';
+import { Touchable } from './Touchable';
 import { Colors } from '../design-tokens/colors';
 import { Typography } from '../design-tokens/typography';
 import { getDayStatus, type CompletionStatus } from '../utils/dateUtils';
@@ -28,7 +33,7 @@ export function CalendarGrid({ year, month, cells, selected, onSelect, completio
           const isSel = selected.y === year && selected.m === month && selected.d === d;
           const isTodayCell = st === 'today';
           return (
-            <TouchableOpacity
+            <Touchable
               key={i}
               style={[
                 styles.calCell,
@@ -36,7 +41,6 @@ export function CalendarGrid({ year, month, cells, selected, onSelect, completio
                 isSel && { backgroundColor: Colors.accent + '16' },
               ]}
               onPress={() => onSelect(d)}
-              activeOpacity={0.7}
               accessibilityRole="button"
               accessibilityLabel={`${year}-${String(month + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}: ${st}`}
               accessibilityState={{ selected: isSel }}
@@ -52,7 +56,7 @@ export function CalendarGrid({ year, month, cells, selected, onSelect, completio
                 {st === 'today' && <View style={[styles.calDot, { borderWidth: 1.5, borderColor: Colors.accent }]} />}
                 {st === 'unknown' && <View style={[styles.calDot, { backgroundColor: 'rgba(30,30,30,0.12)' }]} />}
               </View>
-            </TouchableOpacity>
+            </Touchable>
           );
         })}
       </View>

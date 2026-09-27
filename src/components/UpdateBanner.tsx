@@ -1,5 +1,10 @@
 import React from 'react';
-import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import {
+  View,
+  Text,
+  StyleSheet
+} from 'react-native';
+import { Touchable } from './Touchable';
 import { Feather } from '@expo/vector-icons';
 import { Colors } from '../design-tokens/colors';
 import { HitTarget } from '../design-tokens/spacing';
@@ -22,22 +27,22 @@ export function UpdateBanner({ onReload, onDismiss }: UpdateBannerProps) {
   return (
     <View style={styles.root} accessibilityRole="alert">
       <Text style={styles.label} numberOfLines={1}>An update is ready</Text>
-      <TouchableOpacity
+      <Touchable
         onPress={onReload}
         style={styles.cta}
         accessibilityRole="button"
         accessibilityLabel="Reload now to apply the update"
-      >
+      accessibilityState={{}}>
         <Text style={styles.ctaText}>Reload now</Text>
-      </TouchableOpacity>
-      <TouchableOpacity
+      </Touchable>
+      <Touchable
         onPress={onDismiss}
         style={styles.dismiss}
         accessibilityRole="button"
         accessibilityLabel="Dismiss update notice"
-      >
+      accessibilityState={{}}>
         <Feather name="x" size={15} color={Colors.textTertiary} />
-      </TouchableOpacity>
+      </Touchable>
     </View>
   );
 }

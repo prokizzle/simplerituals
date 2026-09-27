@@ -1,5 +1,10 @@
 import React from 'react';
-import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import {
+  View,
+  Text,
+  StyleSheet
+} from 'react-native';
+import { Touchable } from './Touchable';
 import { Colors } from '../design-tokens/colors';
 import { Typography } from '../design-tokens/typography';
 import { Spacing } from '../design-tokens/spacing';
@@ -26,15 +31,14 @@ export function LockedWindowState({ windowLabel, windowCopy, onUnlock }: LockedW
       >
         {windowCopy}
       </Text>
-      <TouchableOpacity
+      <Touchable
         style={styles.cta}
         onPress={onUnlock}
-        activeOpacity={0.85}
         accessibilityRole="button"
         accessibilityLabel="Unlock your full day"
-      >
+      accessibilityState={{}}>
         <Text style={[Typography.captionBold, { color: Colors.white }]}>Unlock your full day</Text>
-      </TouchableOpacity>
+      </Touchable>
       <Text style={[Typography.caption, { color: Colors.textMuted, marginTop: 10 }]}>
         One-time purchase. Morning stays free.
       </Text>

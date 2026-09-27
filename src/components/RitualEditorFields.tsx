@@ -1,5 +1,11 @@
 import React from 'react';
-import { StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import {
+  StyleSheet,
+  Text,
+  TextInput,
+  View
+} from 'react-native';
+import { Touchable } from './Touchable';
 import { Colors } from '../design-tokens/colors';
 import { Typography } from '../design-tokens/typography';
 import { TimeOfDay, TIMES, TIERS, Tier } from '../data/rituals';
@@ -47,7 +53,7 @@ export function RitualEditorFields({
         {availableWindows.map((window) => {
           const selected = value.window === window;
           return (
-            <TouchableOpacity
+            <Touchable
               key={window}
               style={[styles.windowButton, selected && styles.selectedButton]}
               onPress={() => change({ window })}
@@ -58,7 +64,7 @@ export function RitualEditorFields({
               <Text style={[styles.windowLabel, selected && styles.selectedText]}>
                 {TIMES[window].label}
               </Text>
-            </TouchableOpacity>
+            </Touchable>
           );
         })}
       </View>
@@ -68,7 +74,7 @@ export function RitualEditorFields({
         {(Object.entries(TIERS) as [Tier, typeof TIERS.must][]).map(([key, config]) => {
           const selected = value.tier === key;
           return (
-            <TouchableOpacity
+            <Touchable
               key={key}
               style={[styles.tierButton, selected && styles.selectedButton]}
               onPress={() => change({ tier: key })}
@@ -78,7 +84,7 @@ export function RitualEditorFields({
             >
               <Text style={[styles.tierMark, selected && styles.selectedText]}>{config.mark}</Text>
               <Text style={[styles.tierLabel, selected && styles.selectedText]}>{config.label}</Text>
-            </TouchableOpacity>
+            </Touchable>
           );
         })}
       </View>

@@ -1,5 +1,10 @@
 import React from 'react';
-import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import {
+  View,
+  Text,
+  StyleSheet
+} from 'react-native';
+import { Touchable } from '../Touchable';
 import { Typography } from '../../design-tokens/typography';
 
 interface PremiumCardProps {
@@ -17,15 +22,14 @@ export function PremiumCard({ onUnlock }: PremiumCardProps) {
       <Text style={[Typography.caption, { color: 'rgba(255,255,255,0.65)', marginTop: 8, fontStyle: 'italic' }]}>
         Morning is always free. Open the afternoon and evening windows with one purchase.
       </Text>
-      <TouchableOpacity
+      <Touchable
         style={styles.premiumBtn}
-        activeOpacity={0.85}
         onPress={onUnlock}
         accessibilityRole="button"
         accessibilityLabel="Unlock your full day with a one-time purchase"
-      >
+      accessibilityState={{}}>
         <Text style={[Typography.captionBold, { color: '#1f3320' }]}>Unlock once</Text>
-      </TouchableOpacity>
+      </Touchable>
     </View>
   );
 }

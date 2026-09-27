@@ -1,5 +1,10 @@
 import React from 'react';
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import {
+  StyleSheet,
+  Text,
+  View
+} from 'react-native';
+import { Touchable } from '../Touchable';
 import { Colors } from '../../design-tokens/colors';
 import { Typography } from '../../design-tokens/typography';
 
@@ -46,20 +51,19 @@ export function OnboardingFooter({
 
   return (
     <View style={styles.footer}>
-      <TouchableOpacity
+      <Touchable
         style={[styles.cta, (!canContinue || busy) && styles.ctaDisabled]}
         onPress={handlePrimary}
         disabled={!canContinue || busy}
-        activeOpacity={0.85}
         accessibilityRole="button"
         accessibilityLabel={primaryLabel(step, packName, hasCustomRitual, canContinue)}
         accessibilityState={{ disabled: !canContinue || busy, busy }}
         aria-busy={busy}
       >
         <Text style={styles.ctaText}>{primaryLabel(step, packName, hasCustomRitual, canContinue)}</Text>
-      </TouchableOpacity>
+      </Touchable>
       {step === totalSteps - 1 && (
-        <TouchableOpacity
+        <Touchable
           onPress={onComplete}
           style={styles.secondaryButton}
           disabled={busy}
@@ -69,7 +73,7 @@ export function OnboardingFooter({
           aria-busy={busy}
         >
           <Text style={styles.secondaryText}>Not now — open Today</Text>
-        </TouchableOpacity>
+        </Touchable>
       )}
       <View style={styles.dots} accessibilityLabel={`Step ${step + 1} of ${totalSteps}`}>
         {Array.from({ length: totalSteps }).map((_, index) => (
