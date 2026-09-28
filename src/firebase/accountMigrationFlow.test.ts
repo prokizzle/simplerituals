@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { WriteTimeoutError, WRITE_TIMEOUT_MS } from '../store/writeTimeout';
+import type { MigrationJournal } from './accountMigration';
 
 const m = vi.hoisted(() => ({
   loadJournal: vi.fn(),
@@ -25,7 +26,12 @@ vi.mock('./accountMigration', () => ({
 vi.mock('../revenuecat/config', () => ({ isRevenueCatConfigured: true }));
 vi.mock('react-native-purchases', () => ({ default: { logIn: m.revenueCatLogIn } }));
 
-import { drainPendingMigrationRefreshes, refreshPendingMigrationSource, resumePendingAccountMigration } from './accountMigrationFlow';
+import {
+  drainPendingMigrationRefreshes,
+  finishAccountMigration,
+  refreshPendingMigrationSource,
+  resumePendingAccountMigration,
+} from './accountMigrationFlow';
 
 const ANONYMOUS = { rituals: [{ id: 'anon', data: {} }], completions: [], profile: [] };
 const EXISTING = { rituals: [{ id: 'existing', data: {} }], completions: [], profile: [] };
@@ -33,7 +39,7 @@ const MERGED = { ...EXISTING, rituals: [...EXISTING.rituals, ...ANONYMOUS.ritual
 
 // The journal switchToExistingAccount writes: the destination is named from the
 // first stage, before anything is deleted.
-const journal = (stage: string, destinationUid: string | undefined = 'existing-uid') =>
+const journal = (stage: MigrationJournal['stage'], destinationUid: string | undefined = 'existing-uid') =>
   ({ sourceUid: 'anon-uid', destinationUid, stage, snapshot: ANONYMOUS });
 
 beforeEach(() => {
@@ -43,8 +49,75 @@ beforeEach(() => {
   m.verifySnapshot.mockResolvedValue(true);
 });
 
+describe('finishAccountMigration', () => {
+  it('drains in-flight journal refreshes before clearing the journal', async () => {
+    vi.useFakeTimers();
+    try {
+      m.loadJournal.mockResolvedValue(journal('switched'));
+      let releaseSnapshot!: (value: unknown) => void;
+      const snapshotRead = new Promise((resolve) => {
+        releaseSnapshot = resolve;
+      });
+      m.readSnapshot
+        .mockImplementationOnce(async () => snapshotRead as never)
+        .mockResolvedValue(EXISTING);
+
+      const refresh = refreshPendingMigrationSource('anon-uid');
+      void refresh.catch(() => {});
+      await vi.advanceTimersByTimeAsync(WRITE_TIMEOUT_MS);
+      await expect(refresh).rejects.toBeInstanceOf(WriteTimeoutError);
+
+      const finish = finishAccountMigration('existing-uid', journal('switched'));
+      releaseSnapshot({ rituals: [{ id: 'stale', data: {} }], completions: [], profile: [] });
+      await finish;
+
+      expect(m.clearJournal).toHaveBeenCalledOnce();
+      if (m.saveJournal.mock.calls.length > 0) {
+        expect(m.saveJournal.mock.invocationCallOrder[0]).toBeLessThan(m.clearJournal.mock.invocationCallOrder[0]);
+      }
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('waits for a timed-out journal write and blocks new refreshes until clear completes', async () => {
+    vi.useFakeTimers();
+    try {
+      m.loadJournal.mockResolvedValue(journal('switched'));
+      let releaseSave!: () => void;
+      let markSaveStarted!: () => void;
+      const saveStarted = new Promise<void>((resolve) => { markSaveStarted = resolve; });
+      const saveBlocked = new Promise<void>((resolve) => { releaseSave = resolve; });
+      m.saveJournal.mockImplementationOnce(async () => {
+        markSaveStarted();
+        await saveBlocked;
+      });
+
+      const refresh = refreshPendingMigrationSource('anon-uid');
+      void refresh.catch(() => {});
+      await saveStarted;
+      await vi.advanceTimersByTimeAsync(WRITE_TIMEOUT_MS);
+      await expect(refresh).rejects.toBeInstanceOf(WriteTimeoutError);
+
+      const finish = finishAccountMigration('existing-uid', journal('switched'));
+      const duringFinalization = refreshPendingMigrationSource('anon-uid');
+      await expect(duringFinalization).resolves.toBeUndefined();
+      for (let turn = 0; turn < 20; turn += 1) await Promise.resolve();
+      expect(m.saveJournal).toHaveBeenCalledOnce();
+      expect(m.clearJournal).not.toHaveBeenCalled();
+
+      releaseSave();
+      await finish;
+      expect(m.saveJournal.mock.invocationCallOrder[0]).toBeLessThan(m.clearJournal.mock.invocationCallOrder[0]);
+      expect(m.clearJournal).toHaveBeenCalledOnce();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+});
+
 describe('resumePendingAccountMigration', () => {
-  it('serializes concurrent journal refreshes so the latest snapshot wins', async () => {
+  it('lets the newest concurrent journal refresh win', async () => {
     m.loadJournal.mockResolvedValue(journal('source-deleted'));
     let releaseFirst!: (value: unknown) => void;
     let releaseSecond!: (value: unknown) => void;
@@ -58,11 +131,10 @@ describe('resumePendingAccountMigration', () => {
     const second = refreshPendingMigrationSource('anon-uid');
 
     await new Promise((resolve) => setTimeout(resolve, 0));
-    expect(m.readSnapshot).toHaveBeenCalledTimes(1);
+    expect(m.readSnapshot).toHaveBeenCalledTimes(2);
     releaseFirst({ rituals: [{ id: 'first', data: {} }], completions: [], profile: [] });
     await first;
-    await new Promise((resolve) => setTimeout(resolve, 0));
-    expect(m.readSnapshot).toHaveBeenCalledTimes(2);
+    expect(m.saveJournal).not.toHaveBeenCalled();
 
     releaseSecond({ rituals: [{ id: 'second', data: {} }], completions: [], profile: [] });
     await second;
@@ -99,20 +171,29 @@ describe('resumePendingAccountMigration', () => {
   it('drains and invalidates in-flight refreshes before a direct journal mutation', async () => {
     vi.useFakeTimers();
     m.loadJournal.mockResolvedValue(journal('source-deleted'));
-    let releaseFirst!: (value: unknown) => void;
-    const firstSnapshot = new Promise((resolve) => { releaseFirst = resolve; });
-    m.readSnapshot.mockImplementationOnce(async () => firstSnapshot as never);
+    let releaseSave!: () => void;
+    let markSaveStarted!: () => void;
+    const saveStarted = new Promise<void>((resolve) => { markSaveStarted = resolve; });
+    const saveBlocked = new Promise<void>((resolve) => { releaseSave = resolve; });
+    m.saveJournal.mockImplementationOnce(async () => {
+      markSaveStarted();
+      await saveBlocked;
+    });
 
     const first = refreshPendingMigrationSource('anon-uid');
     void first.catch(() => {});
+    await saveStarted;
     await vi.advanceTimersByTimeAsync(WRITE_TIMEOUT_MS);
     await expect(first).rejects.toBeInstanceOf(WriteTimeoutError);
 
-    await expect(drainPendingMigrationRefreshes()).resolves.toBeUndefined();
-    releaseFirst({ rituals: [{ id: 'stale', data: {} }], completions: [], profile: [] });
+    let drainFinished = false;
+    const drain = drainPendingMigrationRefreshes().then(() => { drainFinished = true; });
     await Promise.resolve();
+    expect(drainFinished).toBe(false);
+    releaseSave();
+    await drain;
 
-    expect(m.saveJournal).not.toHaveBeenCalled();
+    expect(m.saveJournal).toHaveBeenCalledOnce();
     vi.useRealTimers();
   });
 
@@ -124,7 +205,7 @@ describe('resumePendingAccountMigration', () => {
 
   // Killed after the source delete but before the session moved: the app is
   // still the anonymous source, so the library goes back where it came from.
-  it.each(['snapshotted', 'source-deleted'])(
+  it.each(['snapshotted', 'source-deleted'] as const)(
     'restores the library when the app starts again as the source (%s)',
     async (stage) => {
       m.loadJournal.mockResolvedValue(journal(stage));
@@ -147,7 +228,7 @@ describe('resumePendingAccountMigration', () => {
 
   // Killed after the session moved but before the switched stage was saved:
   // the app starts as the destination the journal already names.
-  it.each(['source-deleted', 'switched'])(
+  it.each(['source-deleted', 'switched'] as const)(
     'finishes the merge when the app starts as the destination (%s)',
     async (stage) => {
       m.loadJournal.mockResolvedValue(journal(stage));
