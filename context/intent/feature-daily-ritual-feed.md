@@ -9,6 +9,7 @@ The whole product is one screen someone opens each morning, so it has to answer 
 ## Acceptance Criteria
 - [ ] The screen shows the rituals for the currently selected part of the day, grouped under Must, Should, Could and Won't in that order, each with its mark, uppercase label, descriptive subtitle and a done-of-total count; an empty group is not rendered at all.
 - [ ] Tapping an unchecked ritual marks it done immediately without waiting for a save; tapping a checked one clears it; only the tapped ritual changes.
+- [ ] Each check or uncheck plays exactly one haptic: a light selection tick, or a success notification instead on the tap that completes the last non-parked ritual in the window. Nothing plays on re-render, on a failed save, or when the window was already clear.
 - [ ] A completed ritual's name is struck through and dimmed; parked rituals are visually de-emphasised, never counted in the day's figures, and never offered as the next thing to do.
 - [ ] Re-opening the app on the same day restores exactly that day's check-marks; re-opening on a later day shows everything unchecked.
 - [ ] The default hero shows the window label, a done-of-total count, a progress track, and the first unchecked non-parked ritual with its commitment mark, name and scheduled time (or "anytime"), plus a preview of the one after it; completing it advances the focus, and when everything is done it shows an all-clear message in the window's own words.

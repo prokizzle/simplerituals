@@ -7,6 +7,7 @@ import { clearedDayState, prepareRitualUpdate, rollbackFailedAdd, rollbackFailed
 import { reapplyLateRitualUpdate } from './ritualStore.lateWrites';
 import type { RitualState } from './ritualStore.types';
 import { reportHandledError } from '../utils/reportHandledError';
+import { playToggleHaptic } from '../haptics/ritualHaptics';
 import {
   deleteRitual as deleteRitualWrite,
   postponeRitual as postponeRitualWrite,
@@ -67,6 +68,7 @@ export const useRitualStore = create<RitualState>((set, get) => ({
     const { rituals, timeSegment } = get();
     const updated = flipRitualDone(rituals[timeSegment], id);
     set({ rituals: { ...rituals, [timeSegment]: updated } });
+    playToggleHaptic(rituals[timeSegment], updated);
     // `done` is per-day state; persist it only to the completion doc, never to
     // the durable ritual document.
     get().syncCompletion(timeSegment);

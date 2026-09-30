@@ -273,6 +273,7 @@ vi.mock('../firebase/config', () => ({
 import { useRitualStore } from './ritualStore';
 import { WRITE_TIMEOUT_MS } from './writeTimeout';
 import { deleteDoc, setDoc } from 'firebase/firestore';
+import * as Haptics from 'expo-haptics';
 
 describe('useRitualStore (integration)', () => {
   beforeEach(() => {
@@ -309,6 +310,31 @@ describe('useRitualStore (integration)', () => {
       useRitualStore.getState().toggleRitual('m1');
       const rituals = useRitualStore.getState().rituals;
       expect(rituals.morning[0].done).toBe(true);
+    });
+
+    it('plays one haptic per tap, and the success haptic when the window clears (SIM-186)', () => {
+      useRitualStore.setState({
+        rituals: {
+          morning: [
+            { id: 'm1', n: 'A', sub: '', t: '08:00', tier: 'must', done: false },
+            { id: 'm2', n: 'B', sub: '', t: '09:00', tier: 'should', done: false },
+          ],
+          afternoon: [],
+          evening: [],
+        },
+      });
+
+      useRitualStore.getState().toggleRitual('m1');
+      expect(Haptics.selectionAsync).toHaveBeenCalledTimes(1);
+      expect(Haptics.notificationAsync).not.toHaveBeenCalled();
+
+      useRitualStore.getState().toggleRitual('m2');
+      expect(Haptics.notificationAsync).toHaveBeenCalledTimes(1);
+      expect(Haptics.selectionAsync).toHaveBeenCalledTimes(1);
+
+      useRitualStore.getState().toggleRitual('m2');
+      expect(Haptics.selectionAsync).toHaveBeenCalledTimes(2);
+      expect(Haptics.notificationAsync).toHaveBeenCalledTimes(1);
     });
 
     it('does not affect non-matching ritual', () => {

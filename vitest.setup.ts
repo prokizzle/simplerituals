@@ -29,6 +29,14 @@ vi.mock('expo-updates', () => ({
   reloadAsync: vi.fn(),
 }));
 
+// expo-haptics is native. Spies, so a store test can assert the check-off haptic
+// (SIM-186) without every suite that toggles a ritual having to mock it.
+vi.mock('expo-haptics', () => ({
+  selectionAsync: vi.fn(() => Promise.resolve()),
+  notificationAsync: vi.fn(() => Promise.resolve()),
+  NotificationFeedbackType: { Success: 'success', Warning: 'warning', Error: 'error' },
+}));
+
 vi.mock('@expo/vector-icons', async () => {
   const React = await import('react');
   return {

@@ -12,6 +12,13 @@
 
 ## 2026-09-29
 
+- **Checking off a ritual now has a feel (SIM-186).** Each check or uncheck plays one light
+  selection haptic. The tap that completes the last non-parked ritual in a window plays a success
+  notification in its place, so it's still one haptic per tap. The haptic lives in the store's
+  `toggleRitual`, so the hero's "Begin" and the row tap share it. Rollbacks never pass through
+  there. `expo-haptics` was already a dependency, so there's no native change and this is OTA-safe.
+  It still needs a check on a physical iPhone; the simulator has no haptics.
+
 - **Coverage thresholds now protect something (SIM-208).** Measured coverage is statements
   86.09%, branches 80.15%, functions 84.06% and lines 87.24%, over 784 tests. The floors were
   15/5/15/15, and CI ran plain `npm test`, so they were never enforced. They are now 84/78/82/85,
