@@ -373,15 +373,15 @@
       "copyrightLine": "Copyright (c) Meta Platforms, Inc. and affiliates.",
       "text": "MIT License\n\nCopyright (c) Meta Platforms, Inc. and affiliates.\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE."
     },
-    "@revenuecat/purchases-js-hybrid-mappings@19.2.0": {
+    "@revenuecat/purchases-js-hybrid-mappings@19.3.1": {
       "upstream": "https://github.com/RevenueCat/purchases-hybrid-common",
-      "url": "https://raw.githubusercontent.com/RevenueCat/purchases-hybrid-common/19.2.0/LICENSE",
+      "url": "https://raw.githubusercontent.com/RevenueCat/purchases-hybrid-common/19.3.1/LICENSE",
       "copyrightLine": "Copyright (c) 2019 RevenueCat, Inc.",
       "text": "MIT License\n\nCopyright (c) 2019 RevenueCat, Inc.\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE."
     },
-    "@revenuecat/purchases-typescript-internal@19.2.0": {
+    "@revenuecat/purchases-typescript-internal@19.3.1": {
       "upstream": "https://github.com/RevenueCat/purchases-hybrid-common",
-      "url": "https://raw.githubusercontent.com/RevenueCat/purchases-hybrid-common/19.2.0/LICENSE",
+      "url": "https://raw.githubusercontent.com/RevenueCat/purchases-hybrid-common/19.3.1/LICENSE",
       "copyrightLine": "Copyright (c) 2019 RevenueCat, Inc.",
       "text": "MIT License\n\nCopyright (c) 2019 RevenueCat, Inc.\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE."
     },
@@ -734,7 +734,7 @@
       ],
       "verdict": "yes",
       "scope": "whole-upstream",
-      "checkedAtVersion": "19.2.0 (git tag `19.2.0`, no `v` prefix). Both packages' own package.json at this tag confirm name and version 19.2.0; root LICENSE has the same MIT text and RevenueCat copyright, so this is the exact installed release, not the default branch.",
+      "checkedAtVersion": "19.3.1 (git tag `19.3.1`, no `v` prefix). Both packages' own package.json at this tag confirm name and version 19.3.1; root LICENSE has the same MIT text and RevenueCat copyright, so this is the exact installed release, not the default branch.",
       "verifiedIndependently": true,
       "hasRealCopyrightLine": true
     },
@@ -821,7 +821,7 @@
       ],
       "verdict": "yes",
       "scope": "whole-upstream",
-      "checkedAtVersion": "GOO-790: @expo/ui 57.0.21, expo-router 57.0.24 and expo-updates 57.0.24 at npm gitHead ad1efa3fa5802156660198ba5d787f91014d8df3 (the same commit for all three); expo-structured-headers 57.0.1 at 9e5319c0f821a27b7924841903abae50e2b41790. Each package.json at that commit confirms name and version; packages/expo-ui, packages/expo-router and packages/expo-updates carry no LICENSE (404), so the root LICENSE (200, 1106 bytes) governs, and its holder and text are unchanged from the GOO-564 capture. Other captures retain their cited refs.",
+      "checkedAtVersion": "GOO-790: @expo/ui 57.0.21, expo-router 57.0.24 and expo-updates 57.0.24 at npm gitHead ad1efa3fa5802156660198ba5d787f91014d8df3 (the same commit for all three); GOO-698: @expo/ui 56.0.26 at npm gitHead 39f9dc47fb5ddd099a2533dd0ff24be7126a1ed0, expo-router 56.2.21 at 6a613ddc65139388dc1d25ccef2e88721fc66384, and expo-updates 56.0.28 at a3ef8f51297a0660cdf28639925e3f1c6276adaa. Each package.json confirms its exact name and version; package subdirectories have no LICENSE and the root MIT LICENSE text/holder is unchanged. expo-structured-headers 57.0.1 at 9e5319c0f821a27b7924841903abae50e2b41790. All cited refs were checked; other captures retain their cited refs.",
       "verifiedIndependently": true,
       "hasRealCopyrightLine": true,
       "independentVerification": "Independently re-derived on 2026-09-20 by the babysit sweep, separately from the run that wrote this entry: the cited ref was re-fetched over the network (HTTP 200) and the copyright line read off the returned file rather than from this record. LICENSE at 7687b079 returns 200, 1106 bytes, 'Copyright (c) 2015-present 650 Industries, Inc. (aka Expo)' — a real holder."
@@ -885,7 +885,7 @@
       ],
       "verdict": "yes",
       "scope": "whole-upstream",
-      "checkedAtVersion": "v0.84.4 (git tag, exact match for the installed version of all 15 packages — not the default branch)",
+      "checkedAtVersion": "v0.84.4 and v0.84.5 tags plus GOO-698 installed v0.84.6 packages at npm gitHead 118de9fdd60fde6a7aa9c0961e65f22492afffcc. Each package.json under packages/<name> confirms its exact name and version; package subdirectories have no LICENSE and the root MIT LICENSE text/holder is unchanged.",
       "verifiedIndependently": true,
       "hasRealCopyrightLine": true
     },
