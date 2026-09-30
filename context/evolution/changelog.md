@@ -2,6 +2,10 @@
 
 ## 2026-09-30
 
+- **Dev and web dependency patch bumps (Dependabot #735).** `@typescript-eslint/eslint-plugin`
+  8.70.1, `@vitest/coverage-v8` 5.0.2, `jsdom` 30.1.1 and `react-native-web` 0.21.3, plus their
+  lockfile updates. Everything is test tooling or web-only, so the runtime stays `ffe7ad89` (iOS)
+  and `476eb73b` (Android), measured after `npm ci`, and OTAs still reach build 26.
 - **`@supabase/supabase-js` joins the repo-wide exact pin at 2.116.0 (GOO-793 hold).** The
   caret range `^2.116.0` let Dependabot #709 move Simple Rituals alone to 2.117.2, and the
   required pin check never saw it because Simple Rituals wasn't one of its homes. The
