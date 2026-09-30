@@ -2,6 +2,13 @@
 
 ## 2026-09-30
 
+- **`@supabase/supabase-js` joins the repo-wide exact pin at 2.116.0 (GOO-793 hold).** The
+  caret range `^2.116.0` let Dependabot #709 move Simple Rituals alone to 2.117.2, and the
+  required pin check never saw it because Simple Rituals wasn't one of its homes. The
+  package.json and lockfile are now homes in `backend/scripts/check-supabase-js-pins.mjs`, and
+  the Simple Rituals Dependabot entry ignores the package at every version. The runtime stays
+  `ffe7ad89` (iOS) and `476eb73b` (Android), measured before and after, so OTAs still reach
+  build 26.
 - **RevenueCat pinned back to the version 1.0.1 shipped with, so OTAs reach the App Store build.**
   Dependabot's grouped bump (`93be70d9`) took `react-native-purchases` and `-ui` from 10.2.0 to
   10.10.1. Both are native modules, so the Expo fingerprint moved the iOS runtime from
