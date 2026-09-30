@@ -25,12 +25,13 @@ export function PacksView() {
   const { isPro } = useRevenueCat();
   const insets = useSafeAreaInsets();
   const reducedMotion = useReducedMotion();
-  const store = useRitualStore();
+  const activePackId = useRitualStore((s) => s.activePackId);
+  const switchToPack = useRitualStore((s) => s.switchToPack);
   const [paywallVisible, setPaywallVisible] = useState(false);
   const [preview, setPreview] = useState<Pack | null>(null);
   const [activeFilter, setActiveFilter] = useState('all');
 
-  const current = PACKS.find((p) => p.id === store.activePackId) || PACKS[0];
+  const current = PACKS.find((p) => p.id === activePackId) || PACKS[0];
   const others = PACKS.filter((p) => p.id !== current.id);
   const featured = others[0];
 
@@ -49,13 +50,13 @@ export function PacksView() {
     // A second tap while the first switch is still running resolves false
     // because the store refuses concurrent switches — not because anything
     // failed. Dropping it here keeps that from raising a false alarm.
-    if (store.isSwitching) return;
+    if (useRitualStore.getState().isSwitching) return;
     // switchToPack resolves false for a rejected or timed-out pack write, and
     // dismissing the sheet before the promise settled made that outcome look
     // exactly like success: the user watched the preview close and landed back
     // on the set they already had, with nothing said. Wait for the answer, and
     // close only on a switch that is known to have landed.
-    const applied = await store.switchToPack(pack);
+    const applied = await switchToPack(pack);
     if (!applied) {
       Alert.alert(
         'Could not switch sets',
@@ -158,7 +159,7 @@ export function PacksView() {
 
       <PackPreviewSheet
         pack={preview}
-        currentId={store.activePackId}
+        currentId={activePackId}
         accent={Colors.accent}
         onClose={() => setPreview(null)}
         onSwitch={(pack) => void handleSwitch(pack)}

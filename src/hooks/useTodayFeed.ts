@@ -8,8 +8,10 @@ import { selectTodayFeedData } from '../store/feedSelectors';
 export function useTodayFeed() {
   const { list, grouped, doneCount, totalCount, next, afterNext } =
     useRitualStore(selectTodayFeedData);
-  const { timeSegment, setTimeSegment, toggleRitual, postponeRitual } =
-    useRitualStore();
+  const timeSegment = useRitualStore((s) => s.timeSegment);
+  const setTimeSegment = useRitualStore((s) => s.setTimeSegment);
+  const toggleRitual = useRitualStore((s) => s.toggleRitual);
+  const postponeRitual = useRitualStore((s) => s.postponeRitual);
   const [daysOpen, setDaysOpen] = useState(false);
   const [addOpen, setAddOpen] = useState(false);
   const insets = useSafeAreaInsets();

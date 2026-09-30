@@ -43,7 +43,10 @@ export function TodayTab({ onOpenSettings }: TodayTabProps) {
     handleSkip,
   } = useTodayFeed();
 
-  const { addRitual, deleteRitual, toggleRitual, updateRitual } = useRitualStore();
+  const addRitual = useRitualStore((s) => s.addRitual);
+  const deleteRitual = useRitualStore((s) => s.deleteRitual);
+  const toggleRitual = useRitualStore((s) => s.toggleRitual);
+  const updateRitual = useRitualStore((s) => s.updateRitual);
   const { isPro } = useRevenueCat();
   const [paywallOpen, setPaywallOpen] = useState(false);
   const [selectedRitual, setSelectedRitual] = useState<Ritual | null>(null);

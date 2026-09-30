@@ -19,13 +19,17 @@ vi.mock('../revenuecat/provider', () => ({
 
 vi.mock('./PaywallView', () => ({ PaywallView: () => null }));
 
-vi.mock('../store/ritualStore', () => ({
-  useRitualStore: () => ({
+vi.mock('../store/ritualStore', () => {
+  const state = () => ({
     activePackId: 'slow',
     isSwitching: mocks.isSwitching,
     switchToPack: mocks.switchToPack,
-  }),
-}));
+  });
+  const useRitualStore = (selector: (value: ReturnType<typeof state>) => unknown) =>
+    selector(state());
+  useRitualStore.getState = state;
+  return { useRitualStore };
+});
 
 // The Editor's-pick "Switch to this set" button is the shortest path to the
 // handler; the preview sheet routes through the same one.

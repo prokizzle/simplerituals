@@ -12,6 +12,14 @@
 
 ## 2026-09-29
 
+- **The Today feed, Today tab and Packs view stop re-rendering on unrelated store writes (SIM-203).**
+  `useTodayFeed`, `TodayTab` and `PacksView` called `useRitualStore()` with no selector, so any
+  `set()` re-rendered them, including `completionSyncError`, `isSwitching` and `uid`, none of which
+  they show. Each now selects only the fields it reads. `PacksView` reads `isSwitching` through
+  `getState()` inside the tap handler. A render-count test on `useTodayFeed` locks this in: it went
+  from 4 renders to 1 across three unrelated writes. No `useRitualStore()` call without a selector
+  remains in `src/`.
+
 - **Ask for an App Store rating after a moment of success (SIM-187).** Before this, the rating
   sheet was reachable only from a Settings row. Now it's requested on an all-clear: the tap that
   completes a window's last non-parked ritual, and only once that completion has saved. The person
