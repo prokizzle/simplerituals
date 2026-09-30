@@ -11,6 +11,7 @@ const mocks = vi.hoisted(() => ({
   isPro: true,
   timeSegment: 'morning',
   addOpen: false,
+  welcomeBack: false,
   ritual: {
     id: 'r1',
     n: 'Morning stretch',
@@ -56,6 +57,8 @@ vi.mock('../hooks/useTodayFeed', () => ({
     totalCount: 1,
     next: mocks.ritual,
     afterNext: undefined,
+    welcomeBack: mocks.welcomeBack,
+    focus: mocks.ritual,
     timeSegment: mocks.timeSegment,
     setTimeSegment: vi.fn(),
     insets: { top: 0, right: 0, bottom: 0, left: 0 },
@@ -91,6 +94,7 @@ describe('TodayTab ritual CRUD', () => {
     mocks.isPro = true;
     mocks.timeSegment = 'morning';
     mocks.addOpen = false;
+    mocks.welcomeBack = false;
     mocks.addRitual.mockResolvedValue(true);
     mocks.updateRitual.mockResolvedValue(true);
     mocks.deleteRitual.mockResolvedValue(true);
@@ -201,5 +205,37 @@ describe('TodayTab ritual CRUD', () => {
     });
     expect(screen.getByText('EDIT RITUAL')).toBeInTheDocument();
     alert.mockRestore();
+  });
+});
+
+// SIM-188: after a gap the hero greets, points at one ritual, and every tally goes quiet.
+describe('TodayTab welcome back', () => {
+  beforeEach(() => {
+    mocks.isPro = true;
+    mocks.timeSegment = 'morning';
+    mocks.addOpen = false;
+  });
+
+  it('shows the greeting, the focused ritual and only the complete action', () => {
+    mocks.welcomeBack = true;
+    render(<TodayTab />);
+
+    const greeting = screen.getByRole('heading', { name: /Welcome back\.\s*Start with one\./ });
+    expect(greeting.textContent).not.toMatch(/\d/);
+    expect(screen.getAllByText(/Morning stretch/).length).toBeGreaterThan(0);
+    expect(screen.getByRole('button', { name: 'Complete ritual' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Postpone ritual' })).toBeNull();
+    expect(screen.queryByText('NEXT RITUAL')).toBeNull();
+    expect(screen.queryByText('/1')).toBeNull();
+  });
+
+  it('keeps the normal hero, postpone and tallies otherwise', () => {
+    mocks.welcomeBack = false;
+    render(<TodayTab />);
+
+    expect(screen.queryByText(/Welcome back/)).toBeNull();
+    expect(screen.getByText('NEXT RITUAL')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Postpone ritual' })).toBeInTheDocument();
+    expect(screen.getByText('/1')).toBeInTheDocument();
   });
 });

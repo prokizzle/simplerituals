@@ -11,6 +11,8 @@ interface TierSectionProps {
   accent?: string;
   onToggle: (id: string) => void;
   onOpenDetail: (ritual: Ritual) => void;
+  /** Hide the done-of-total tally, as welcome-back does for the whole screen (SIM-188). */
+  showCount?: boolean;
 }
 
 export function TierSection({
@@ -19,6 +21,7 @@ export function TierSection({
   accent = Colors.accent,
   onToggle,
   onOpenDetail,
+  showCount = true,
 }: TierSectionProps) {
   const cfg = TIERS[tier];
   const done = items.filter((r) => r.done).length;
@@ -37,10 +40,12 @@ export function TierSection({
             {cfg.sub}
           </Text>
         </View>
-        <View style={styles.countRow}>
-          <Text style={[Typography.title2, { color: accent }]}>{done}</Text>
-          <Text style={[Typography.denominator, { color: accent + '59' }]}>/{items.length}</Text>
-        </View>
+        {showCount ? (
+          <View style={styles.countRow}>
+            <Text style={[Typography.title2, { color: accent }]}>{done}</Text>
+            <Text style={[Typography.denominator, { color: accent + '59' }]}>/{items.length}</Text>
+          </View>
+        ) : null}
       </View>
       {items.map((ritual, i) => (
         <RitualRow

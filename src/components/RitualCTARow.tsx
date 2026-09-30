@@ -10,7 +10,8 @@ import { Typography } from '../design-tokens/typography';
 
 interface RitualCTARowProps {
   onBegin: () => void;
-  onSkip: () => void;
+  /** Omitted, the postpone control is not offered (the welcome-back hero, SIM-188). */
+  onSkip?: () => void;
 }
 
 export function RitualCTARow({ onBegin, onSkip }: RitualCTARowProps) {
@@ -25,14 +26,16 @@ export function RitualCTARow({ onBegin, onSkip }: RitualCTARowProps) {
         <Text style={[Typography.bodyMedium, { color: Colors.white, fontSize: 14 }]}>Complete ritual</Text>
         <Text style={{ color: Colors.white, fontSize: 16, marginLeft: 8 }}>✓</Text>
       </Touchable>
-      <Touchable
-        style={styles.skipBtn}
-        onPress={onSkip}
-        accessibilityRole="button"
-        accessibilityLabel="Postpone ritual"
-      accessibilityState={{}}>
-        <Text style={{ fontSize: 18, color: Colors.textSecondary }}>⏱</Text>
-      </Touchable>
+      {onSkip ? (
+        <Touchable
+          style={styles.skipBtn}
+          onPress={onSkip}
+          accessibilityRole="button"
+          accessibilityLabel="Postpone ritual"
+        accessibilityState={{}}>
+          <Text style={{ fontSize: 18, color: Colors.textSecondary }}>⏱</Text>
+        </Touchable>
+      ) : null}
     </View>
   );
 }

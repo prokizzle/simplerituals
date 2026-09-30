@@ -4,6 +4,7 @@ import { Colors } from '../design-tokens/colors';
 import { Spacing, Radius } from '../design-tokens/spacing';
 import { TopBar } from './TopBar';
 import { NextRitualHero } from './NextRitualHero';
+import { WelcomeBackHero } from './WelcomeBackHero';
 import { DaysSheet } from './DaysSheet';
 import { AddRitualSheet } from './AddRitualSheet';
 import { TierSection } from './TierSection';
@@ -34,6 +35,8 @@ export function TodayTab({ onOpenSettings }: TodayTabProps) {
     totalCount,
     next,
     afterNext,
+    welcomeBack,
+    focus,
     timeSegment,
     setTimeSegment,
     insets,
@@ -90,15 +93,19 @@ export function TodayTab({ onOpenSettings }: TodayTabProps) {
         ) : (
           <>
             <View style={styles.heroWrapper}>
-              <NextRitualHero
-                time={time}
-                done={doneCount}
-                total={totalCount}
-                nextRitual={next}
-                afterNext={afterNext}
-                onBegin={handleBegin}
-                onSkip={handleSkip}
-              />
+              {welcomeBack && focus ? (
+                <WelcomeBackHero time={time} ritual={focus} onBegin={handleBegin} />
+              ) : (
+                <NextRitualHero
+                  time={time}
+                  done={doneCount}
+                  total={totalCount}
+                  nextRitual={next}
+                  afterNext={afterNext}
+                  onBegin={handleBegin}
+                  onSkip={handleSkip}
+                />
+              )}
             </View>
 
             <View style={styles.listSurface}>
@@ -114,6 +121,7 @@ export function TodayTab({ onOpenSettings }: TodayTabProps) {
                       items={items}
                       onToggle={toggleRitual}
                       onOpenDetail={setSelectedRitual}
+                      showCount={!welcomeBack}
                     />
                   );
                 })

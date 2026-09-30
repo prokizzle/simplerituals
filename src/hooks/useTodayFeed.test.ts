@@ -15,7 +15,8 @@ vi.mock('react-native-safe-area-context', () => ({
   useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }),
 }));
 
-import { useRitualStore } from '../store/ritualStore';
+import { getTodayId, useRitualStore } from '../store/ritualStore';
+import { shiftDateId } from '../utils/statsUtils';
 import { useTodayFeed } from './useTodayFeed';
 
 // SIM-203: a whole-store subscription re-rendered the Today feed on every set(),
@@ -50,5 +51,50 @@ describe('useTodayFeed store subscription', () => {
     });
 
     expect(result.current.timeSegment).toBe('evening');
+  });
+});
+
+// SIM-188: after a gap, the hero greets and focuses the first open Must.
+describe('useTodayFeed welcome back', () => {
+  const ritual = (id: string, tier: 'must' | 'should', done = false) =>
+    ({ id, n: id, sub: '', t: '07:00', tier, done });
+  const seed = (completions: Record<string, 'kept'>) => useRitualStore.setState({
+    uid: null,
+    timeSegment: 'morning',
+    completions,
+    rituals: {
+      morning: [ritual('s1', 'should'), ritual('m1', 'must')],
+      afternoon: [],
+      evening: [],
+    },
+  });
+
+  it('greets after a gap, focuses the Must, and Begin checks that Must', () => {
+    seed({ [shiftDateId(getTodayId(), -5)]: 'kept' });
+    const { result } = renderHook(() => useTodayFeed());
+
+    expect(result.current.welcomeBack).toBe(true);
+    expect(result.current.focus?.id).toBe('m1');
+
+    act(() => result.current.handleBegin());
+
+    const morning = useRitualStore.getState().rituals.morning;
+    expect(morning.find((r) => r.id === 'm1')?.done).toBe(true);
+    expect(morning.find((r) => r.id === 's1')?.done).toBe(false);
+  });
+
+  it('is off for a recent kept day and focuses the normal next ritual', () => {
+    seed({ [shiftDateId(getTodayId(), -1)]: 'kept' });
+    const { result } = renderHook(() => useTodayFeed());
+
+    expect(result.current.welcomeBack).toBe(false);
+    expect(result.current.focus?.id).toBe('s1');
+  });
+
+  it('is off for someone with no history', () => {
+    seed({});
+    const { result } = renderHook(() => useTodayFeed());
+
+    expect(result.current.welcomeBack).toBe(false);
   });
 });

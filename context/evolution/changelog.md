@@ -2,6 +2,15 @@
 
 ## 2026-09-30
 
+- **Welcome back after a gap (SIM-188).** When nothing is kept today and the latest kept day is
+  3 or more days ago, the Today hero greets: "Welcome back. Start with one." Below that sits one
+  ritual (the first open Must, else the usual next) with only the complete action. For that
+  session the screen stops counting. There is no hero tally or progress dots, no done-of-total in
+  the tier headers, no postpone and no "after this" preview. The copy never says how long the
+  person was away. It's derived from the completion record (`store/welcomeBack.ts`), so a new user
+  never sees it and the first completion of the day ends it. `FocusedRitual` is extracted so both
+  hero modes render the ritual the same way, and ADR 021 is amended.
+
 - **Settings → Rate Simple Rituals now opens the App Store review form (SIM-228).** The row called
   `StoreReview.requestReview()` whenever it was available. That is the in-app sheet iOS rations
   (about three times a year, never again after a rating) and declines silently, so a tap usually

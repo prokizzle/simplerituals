@@ -3,10 +3,11 @@ import { View, Text, StyleSheet } from 'react-native';
 import { Colors } from '../design-tokens/colors';
 import { Typography } from '../design-tokens/typography';
 import { Spacing } from '../design-tokens/spacing';
-import { Ritual, TimeConfig, TIERS } from '../data/rituals';
+import { Ritual, TimeConfig } from '../data/rituals';
 import { ProgressDots } from './ProgressDots';
 import { RitualCTARow } from './RitualCTARow';
 import { ThenRow } from './ThenRow';
+import { FocusedRitual } from './FocusedRitual';
 
 interface NextRitualHeroProps {
   time: TimeConfig;
@@ -50,33 +51,7 @@ export function NextRitualHero({
       {/* Content: next ritual or all-done */}
       {nextRitual ? (
         <View>
-          <View style={styles.nextLabelRow}>
-            <Text style={[Typography.captionBold, { color: accent, letterSpacing: 1.8 }]}>
-              NEXT RITUAL
-            </Text>
-            <View style={styles.labelDivider} />
-            <View style={styles.tierBadge}>
-              <Text style={[styles.tierBadgeMark, { color: accent }]}>
-                {TIERS[nextRitual.tier].mark}
-              </Text>
-              <Text style={[Typography.captionBold, { color: Colors.textMuted, letterSpacing: 1.8 }]}>
-                {TIERS[nextRitual.tier].label.toUpperCase()}
-              </Text>
-            </View>
-          </View>
-
-          <Text style={Typography.largeTitle}>
-            {nextRitual.n}
-            <Text style={{ color: Colors.terracotta }}>.</Text>
-          </Text>
-
-          <Text style={[Typography.subheadline, { marginTop: 10, color: Colors.textSecondary }]}>
-            {nextRitual.sub ? `${nextRitual.sub} · ` : ''}
-            scheduled for{' '}
-            <Text style={{ fontStyle: 'normal', fontWeight: '600', color: Colors.textTertiary }}>
-              {nextRitual.t || 'anytime'}
-            </Text>
-          </Text>
+          <FocusedRitual ritual={nextRitual} label="NEXT RITUAL" />
 
           {/* CTA row */}
           <RitualCTARow onBegin={onBegin} onSkip={onSkip} />
@@ -115,26 +90,5 @@ const styles = StyleSheet.create({
   countBadge: {
     flexDirection: 'row',
     alignItems: 'baseline',
-  },
-  nextLabelRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
-    marginBottom: 10,
-  },
-  labelDivider: {
-    flex: 1,
-    height: 1,
-    backgroundColor: Colors.accent + '22',
-  },
-  tierBadge: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 5,
-  },
-  tierBadgeMark: {
-    fontSize: 14,
-    fontFamily: Typography.title3Serif.fontFamily,
-    lineHeight: 18,
   },
 });

@@ -96,6 +96,15 @@ longer a choice to persist), and SIM-179 and SIM-180 as won't-do, which removes 
 stated reason to add `react-native-svg`. The Settings surface itself is described in
 [Feature: Quiet settings and support](../intent/feature-quiet-settings-and-support.md).
 
+## Amendment (2026-09-30, SIM-188)
+
+The one-hero rule stands: the person still never chooses a hero. `TodayTab` now picks between
+two modes of it, and the choice is derived, not stored. After a gap it shows
+`WelcomeBackHero`, which greets and points at one ritual. Every other time it shows
+`NextRitualHero`. Both render the ritual through the shared `FocusedRitual`. The welcome mode
+removes every tally for the session, which follows the rationale above: remaining focus, not
+accumulated score.
+
 ## Related
 
 - [Project Intent](../intent/project-intent.md)
