@@ -2,6 +2,14 @@
 
 ## 2026-09-30
 
+- **RevenueCat pinned back to the version 1.0.1 shipped with, so OTAs reach the App Store build.**
+  Dependabot's grouped bump (`93be70d9`) took `react-native-purchases` and `-ui` from 10.2.0 to
+  10.10.1. Both are native modules, so the Expo fingerprint moved the iOS runtime from
+  `ffe7ad89` (1.0.1, build 26) to `91623a2f`, and an `eas update` from main would have matched
+  no installed binary. They're pinned exactly to 10.2.0, which restores `ffe7ad89` on iOS and
+  `476eb73b` on Android (both checked against build 26's commit). Dependabot now ignores both;
+  they move with the 1.0.2 store build (SIM-229).
+
 - **Welcome back after a gap (SIM-188).** When nothing is kept today and the latest kept day is
   3 or more days ago, the Today hero greets: "Welcome back. Start with one." Below that sits one
   ritual (the first open Must, else the usual next) with only the complete action. For that
