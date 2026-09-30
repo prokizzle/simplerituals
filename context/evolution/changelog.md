@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-09-29
+
+- **Coverage thresholds now protect something (SIM-208).** Measured coverage is statements
+  86.09%, branches 80.15%, functions 84.06% and lines 87.24%, over 784 tests. The floors were
+  15/5/15/15, and CI ran plain `npm test`, so they were never enforced. They are now 84/78/82/85,
+  and the `simplerituals` job in `becomingone.yml` runs `npm run test:coverage`, so a real drop
+  fails the check. No area is excluded on purpose. The 0%-covered files (`revenuecat/provider.tsx`,
+  `hooks/useTodayFeed.ts`, `components/StatsView.tsx` and a few small ones) are real gaps, not
+  flag-off exemptions.
+
 ## 2026-09-26
 
 - **Welcome no longer promises a starter list while packs ship off by default (SIM-222).**

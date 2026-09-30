@@ -22,11 +22,15 @@ export default defineConfig({
         'src/**/*.test.tsx',
         'src/**/__tests__/**',
       ],
+      // Floors sit about two points under the coverage measured on 2026-09-29
+      // (statements 86.09, branches 80.15, functions 84.06, lines 87.24), so a
+      // real drop fails CI (SIM-208). Raise them as coverage climbs; don't lower
+      // them to get a change through.
       thresholds: {
-        statements: 15,
-        branches: 5,
-        functions: 15,
-        lines: 15,
+        statements: 84,
+        branches: 78,
+        functions: 82,
+        lines: 85,
       },
     },
   },
