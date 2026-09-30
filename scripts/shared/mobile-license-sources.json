@@ -606,6 +606,96 @@
       "url": "https://raw.githubusercontent.com/fb55/boolbase/be0bcd8a4e917a0a5895e95b523fbbed05a64871/LICENSE",
       "text": "6cff4b134c10e192",
       "note": "License added upstream after 1.0.0; package remains 1.0.0 and index.js is byte-identical to the installed tarball."
+    },
+    "@expo/ui@56.0.26": {
+      "url": "https://raw.githubusercontent.com/expo/expo/39f9dc47fb5ddd099a2533dd0ff24be7126a1ed0/LICENSE",
+      "upstream": "https://github.com/expo/expo",
+      "text": "fb3ca4a837f5779e"
+    },
+    "expo-router@56.2.21": {
+      "url": "https://raw.githubusercontent.com/expo/expo/6a613ddc65139388dc1d25ccef2e88721fc66384/LICENSE",
+      "upstream": "https://github.com/expo/expo",
+      "text": "fb3ca4a837f5779e"
+    },
+    "expo-updates@56.0.28": {
+      "url": "https://raw.githubusercontent.com/expo/expo/a3ef8f51297a0660cdf28639925e3f1c6276adaa/LICENSE",
+      "upstream": "https://github.com/expo/expo",
+      "text": "fb3ca4a837f5779e"
+    },
+    "metro-babel-transformer@0.84.6": {
+      "url": "https://raw.githubusercontent.com/facebook/metro/v0.84.6/LICENSE",
+      "upstream": "https://github.com/facebook/metro",
+      "text": "da6d3703ed11cbe4"
+    },
+    "metro-cache-key@0.84.6": {
+      "url": "https://raw.githubusercontent.com/facebook/metro/v0.84.6/LICENSE",
+      "upstream": "https://github.com/facebook/metro",
+      "text": "da6d3703ed11cbe4"
+    },
+    "metro-cache@0.84.6": {
+      "url": "https://raw.githubusercontent.com/facebook/metro/v0.84.6/LICENSE",
+      "upstream": "https://github.com/facebook/metro",
+      "text": "da6d3703ed11cbe4"
+    },
+    "metro-config@0.84.6": {
+      "url": "https://raw.githubusercontent.com/facebook/metro/v0.84.6/LICENSE",
+      "upstream": "https://github.com/facebook/metro",
+      "text": "da6d3703ed11cbe4"
+    },
+    "metro-core@0.84.6": {
+      "url": "https://raw.githubusercontent.com/facebook/metro/v0.84.6/LICENSE",
+      "upstream": "https://github.com/facebook/metro",
+      "text": "da6d3703ed11cbe4"
+    },
+    "metro-file-map@0.84.6": {
+      "url": "https://raw.githubusercontent.com/facebook/metro/v0.84.6/LICENSE",
+      "upstream": "https://github.com/facebook/metro",
+      "text": "da6d3703ed11cbe4"
+    },
+    "metro-minify-terser@0.84.6": {
+      "url": "https://raw.githubusercontent.com/facebook/metro/v0.84.6/LICENSE",
+      "upstream": "https://github.com/facebook/metro",
+      "text": "da6d3703ed11cbe4"
+    },
+    "metro-resolver@0.84.6": {
+      "url": "https://raw.githubusercontent.com/facebook/metro/v0.84.6/LICENSE",
+      "upstream": "https://github.com/facebook/metro",
+      "text": "da6d3703ed11cbe4"
+    },
+    "metro-runtime@0.84.6": {
+      "url": "https://raw.githubusercontent.com/facebook/metro/v0.84.6/LICENSE",
+      "upstream": "https://github.com/facebook/metro",
+      "text": "da6d3703ed11cbe4"
+    },
+    "metro-source-map@0.84.6": {
+      "url": "https://raw.githubusercontent.com/facebook/metro/v0.84.6/LICENSE",
+      "upstream": "https://github.com/facebook/metro",
+      "text": "da6d3703ed11cbe4"
+    },
+    "metro-symbolicate@0.84.6": {
+      "url": "https://raw.githubusercontent.com/facebook/metro/v0.84.6/LICENSE",
+      "upstream": "https://github.com/facebook/metro",
+      "text": "da6d3703ed11cbe4"
+    },
+    "metro-transform-plugins@0.84.6": {
+      "url": "https://raw.githubusercontent.com/facebook/metro/v0.84.6/LICENSE",
+      "upstream": "https://github.com/facebook/metro",
+      "text": "da6d3703ed11cbe4"
+    },
+    "metro-transform-worker@0.84.6": {
+      "url": "https://raw.githubusercontent.com/facebook/metro/v0.84.6/LICENSE",
+      "upstream": "https://github.com/facebook/metro",
+      "text": "da6d3703ed11cbe4"
+    },
+    "metro@0.84.6": {
+      "url": "https://raw.githubusercontent.com/facebook/metro/v0.84.6/LICENSE",
+      "upstream": "https://github.com/facebook/metro",
+      "text": "da6d3703ed11cbe4"
+    },
+    "ob1@0.84.6": {
+      "url": "https://raw.githubusercontent.com/facebook/metro/v0.84.6/LICENSE",
+      "upstream": "https://github.com/facebook/metro",
+      "text": "da6d3703ed11cbe4"
     }
   },
   "notBundled": {
@@ -692,7 +782,9 @@
     "ca2abdf695884c77": "This is free and unencumbered software released into the public domain.\n\nAnyone is free to copy, modify, publish, use, compile, sell, or\ndistribute this software, either in source code form or as a compiled\nbinary, for any purpose, commercial or non-commercial, and by any\nmeans.\n\nIn jurisdictions that recognize copyright laws, the author or authors\nof this software dedicate any and all copyright interest in the\nsoftware to the public domain. We make this dedication for the benefit\nof the public at large and to the detriment of our heirs and\nsuccessors. We intend this dedication to be an overt act of\nrelinquishment in perpetuity of all present and future rights to this\nsoftware under copyright law.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND,\nEXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF\nMERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.\nIN NO EVENT SHALL THE AUTHORS BE LIABLE FOR ANY CLAIM, DAMAGES OR\nOTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE,\nARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR\nOTHER DEALINGS IN THE SOFTWARE.\n\nFor more information, please refer to <http://unlicense.org/>",
     "cf9b17822d1fcd4f": "MIT License\n\nCopyright (c) Meta Platforms, Inc. and affiliates.\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.",
     "cfe46dde9d4b5f4c": "MIT License\n\nCopyright (c) 2013 Julian Gruber <julian@juliangruber.com>\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.",
-    "fb0f4ab4a5dab3ce": "// Copyright (c) Meta Platforms, Inc. and affiliates.\n// Copyright 2014 The Chromium Authors. All rights reserved.\n//\n// Redistribution and use in source and binary forms, with or without\n// modification, are permitted provided that the following conditions are\n// met:\n//\n//    * Redistributions of source code must retain the above copyright\n// notice, this list of conditions and the following disclaimer.\n//    * Redistributions in binary form must reproduce the above\n// copyright notice, this list of conditions and the following disclaimer\n// in the documentation and/or other materials provided with the\n// distribution.\n//    * Neither the name of Google Inc., Meta Platforms, Inc., nor the\n// names of its contributors may be used to endorse or promote products\n// derived from this software without specific prior written permission.\n//\n// THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS\n// \"AS IS\" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT\n// LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR\n// A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT\n// OWNER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,\n// SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT\n// LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,\n// DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY\n// THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT\n// (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE\n// OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE."
+    "da6d3703ed11cbe4": "MIT License\n\nCopyright (c) Meta Platforms, Inc. and affiliates.\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n",
+    "fb0f4ab4a5dab3ce": "// Copyright (c) Meta Platforms, Inc. and affiliates.\n// Copyright 2014 The Chromium Authors. All rights reserved.\n//\n// Redistribution and use in source and binary forms, with or without\n// modification, are permitted provided that the following conditions are\n// met:\n//\n//    * Redistributions of source code must retain the above copyright\n// notice, this list of conditions and the following disclaimer.\n//    * Redistributions in binary form must reproduce the above\n// copyright notice, this list of conditions and the following disclaimer\n// in the documentation and/or other materials provided with the\n// distribution.\n//    * Neither the name of Google Inc., Meta Platforms, Inc., nor the\n// names of its contributors may be used to endorse or promote products\n// derived from this software without specific prior written permission.\n//\n// THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS\n// \"AS IS\" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT\n// LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR\n// A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT\n// OWNER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,\n// SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT\n// LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,\n// DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY\n// THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT\n// (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE\n// OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.",
+    "fb3ca4a837f5779e": "The MIT License (MIT)\n\nCopyright (c) 2015-present 650 Industries, Inc. (aka Expo)\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
   },
   "androidLicenses": {
     "73252b46f36df25ef51a7994de439aea": {
