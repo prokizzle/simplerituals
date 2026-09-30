@@ -174,6 +174,14 @@ export const LICENSE_CHOICES = [
       'MIT elected as the simpler grant: Apache-2.0 would add a NOTICE propagation duty for no benefit here. The package ships NO license file of any name, so the text has to come from upstream — tracked with the other textless packages in GOO-642.',
   },
   {
+    expression: 'MIT OR Apache-2.0',
+    kind: 'disjunctive',
+    elected: 'MIT',
+    packages: /^@biomejs\/(biome|cli-.+)$/,
+    reason:
+      'Biome, the repo-wide linter, pinned in tools/biome. MIT elected as the simpler grant, as for fb-dotslash. A dev tool run in CI and never bundled into an app, so nothing is distributed; the package ships LICENSE-MIT.',
+  },
+  {
     expression: 'MIT AND Apache-2.0',
     kind: 'conjunctive',
     elected: 'MIT AND Apache-2.0',
