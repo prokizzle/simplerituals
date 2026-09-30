@@ -30,22 +30,24 @@ import { useSettingsActions } from './useSettingsActions';
 describe('settings native actions', () => {
   beforeEach(() => vi.clearAllMocks());
 
-  it('requests an in-app review when SDK 57 reports availability', async () => {
+  // SIM-228: the row is a deliberate tap, so it must land on the review form every time.
+  // requestReview() is the rationed in-app sheet; iOS silently declines it after a few uses.
+  it('opens the App Store write-review page and never the rationed in-app sheet', async () => {
     isAvailableAsync.mockResolvedValue(true);
+    storeUrl.mockReturnValue('https://apps.apple.com/us/app/simplerituals/id6762166301');
     const { result } = renderHook(useSettingsActions);
     await act(() => result.current.rate());
-    expect(requestReview).toHaveBeenCalledOnce();
-    expect(openExternal).not.toHaveBeenCalled();
+    expect(requestReview).not.toHaveBeenCalled();
+    expect(openExternal).toHaveBeenCalledWith(
+      'https://apps.apple.com/us/app/simplerituals/id6762166301?action=write-review',
+      expect.any(String),
+    );
   });
 
-  it('opens the store review URL when the native prompt is unavailable', async () => {
-    isAvailableAsync.mockResolvedValue(false);
-    storeUrl.mockReturnValue('https://apps.apple.com/app/id1?action=write-review');
+  it('explains when no store URL is configured', async () => {
+    storeUrl.mockReturnValue(null);
     const { result } = renderHook(useSettingsActions);
     await act(() => result.current.rate());
-    expect(openExternal).toHaveBeenCalledWith(
-      'https://apps.apple.com/app/id1?action=write-review',
-      '',
-    );
+    expect(openExternal).toHaveBeenCalledWith('', expect.stringMatching(/\S/));
   });
 });

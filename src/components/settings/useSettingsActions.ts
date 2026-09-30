@@ -3,6 +3,7 @@ import * as StoreReview from 'expo-store-review';
 import { useRevenueCat } from '../../revenuecat/provider';
 import { ENTITLEMENT_ID } from '../../revenuecat/config';
 import { LINKS, openExternal } from '../../config/links';
+import { writeReviewUrl } from '../../config/writeReviewUrl';
 
 interface SettingsActions {
   restore: () => Promise<void>;
@@ -33,18 +34,14 @@ export function useSettingsActions(): SettingsActions {
   const openTerms = () => openExternal(LINKS.terms, 'The terms link isn’t configured yet.');
   const contactSupport = () => openExternal(LINKS.support, 'Support contact isn’t configured.');
 
-  const rate = async () => {
-    try {
-      if (await StoreReview.isAvailableAsync()) {
-        await StoreReview.requestReview();
-        return;
-      }
-      const url = StoreReview.storeUrl();
-      if (url) await openExternal(url, '');
-    } catch {
-      // best-effort
-    }
-  };
+  // A deliberate tap always goes to the App Store review form (SIM-228). The in-app
+  // sheet (requestReview) is rationed by iOS and silently declines, so it is kept for
+  // app-initiated asks only. openExternal alerts on a missing or unopenable URL.
+  const rate = () =>
+    openExternal(
+      writeReviewUrl(StoreReview.storeUrl()),
+      'The App Store link isn’t configured yet.',
+    );
 
   return { restore, openPrivacy, openTerms, contactSupport, rate };
 }

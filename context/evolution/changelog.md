@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-09-30
+
+- **Settings → Rate Simple Rituals now opens the App Store review form (SIM-228).** The row called
+  `StoreReview.requestReview()` whenever it was available. That is the in-app sheet iOS rations
+  (about three times a year, never again after a rating) and declines silently, so a tap usually
+  did nothing. The row now always opens the `ios.appStoreUrl` product page with
+  `action=write-review`, which is Apple's recommended target for a button. The old fallback opened
+  the plain product page. A missing URL now explains itself instead of alerting with an empty
+  message. The rationed sheet is left to app-initiated asks.
+
 ## 2026-09-29
 
 - **Coverage thresholds now protect something (SIM-208).** Measured coverage is statements
