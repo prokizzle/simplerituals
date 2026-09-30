@@ -12,6 +12,14 @@
 
 ## 2026-09-29
 
+- **Ask for an App Store rating after a moment of success (SIM-187).** Before this, the rating
+  sheet was reachable only from a Settings row. Now it's requested on an all-clear: the tap that
+  completes a window's last non-parked ritual, and only once that completion has saved. The person
+  must have 7 or more kept days, and we ask at most once per app version (recorded before the
+  sheet opens, since iOS rations it silently). The ask never happens before onboarding finishes,
+  and never within 10 minutes of a purchase or restore. `StoreReview.isAvailableAsync()` is checked
+  first, and the Settings row stays. `expo-store-review` was already a dependency, so this is OTA-safe.
+
 - **Checking off a ritual now has a feel (SIM-186).** Each check or uncheck plays one light
   selection haptic. The tap that completes the last non-parked ritual in a window plays a success
   notification in its place, so it's still one haptic per tap. The haptic lives in the store's

@@ -37,6 +37,21 @@ vi.mock('expo-haptics', () => ({
   NotificationFeedbackType: { Success: 'success', Warning: 'warning', Error: 'error' },
 }));
 
+// expo-store-review is native too. The store reaches it through the all-clear
+// rating ask (SIM-187). Default to "unavailable" so no suite opens a sheet by accident.
+vi.mock('expo-store-review', () => ({
+  isAvailableAsync: vi.fn(() => Promise.resolve(false)),
+  requestReview: vi.fn(() => Promise.resolve()),
+  storeUrl: vi.fn(() => null),
+}));
+
+// expo-constants loads expo-modules-core, which can't evaluate under jsdom. The store
+// now reaches it through config/links (the rating ask's app version, SIM-187). A neutral
+// default here; suites that need specific extras keep their own vi.mock.
+vi.mock('expo-constants', () => ({
+  default: { expoConfig: { version: '0.0.0-test', extra: {} } },
+}));
+
 vi.mock('@expo/vector-icons', async () => {
   const React = await import('react');
   return {

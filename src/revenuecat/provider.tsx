@@ -8,6 +8,7 @@ import { useRevenueCatIdentity } from './useRevenueCatIdentity';
 import { assertLifetimePackage, filterLifetimePackages } from './lifetimeProduct';
 import { useRitualStore } from '../store/ritualStore';
 import { reportHandledError } from '../utils/reportHandledError';
+import { notePurchaseFlow } from '../review/reviewPrompt';
 
 interface RCContextValue {
   customerInfo: CustomerInfo | null;
@@ -70,15 +71,25 @@ export function RevenueCatProvider({ children }: { children: React.ReactNode }) 
 
   const purchasePackage = useCallback(async (pkg: PurchasesPackage) => {
     assertLifetimePackage(pkg);
-    const { customerInfo: info } = await Purchases.purchasePackage(pkg);
-    setCustomerInfo(info);
-    return info;
+    notePurchaseFlow();
+    try {
+      const { customerInfo: info } = await Purchases.purchasePackage(pkg);
+      setCustomerInfo(info);
+      return info;
+    } finally {
+      notePurchaseFlow();
+    }
   }, []);
 
   const restorePurchases = useCallback(async () => {
-    const info = await Purchases.restorePurchases();
-    setCustomerInfo(info);
-    return info;
+    notePurchaseFlow();
+    try {
+      const info = await Purchases.restorePurchases();
+      setCustomerInfo(info);
+      return info;
+    } finally {
+      notePurchaseFlow();
+    }
   }, []);
 
   return (

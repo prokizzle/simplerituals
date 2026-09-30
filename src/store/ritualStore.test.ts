@@ -264,6 +264,9 @@ vi.mock('firebase/firestore', () => ({
   writeBatch: vi.fn(() => ({ set: vi.fn(), commit: batchCommit })),
 }));
 
+const maybeRequestReview = vi.hoisted(() => vi.fn(async () => {}));
+vi.mock('../review/reviewPrompt', () => ({ maybeRequestReview }));
+
 vi.mock('../firebase/config', () => ({
   db: {},
   auth: {},
@@ -374,6 +377,58 @@ describe('useRitualStore (integration)', () => {
       await useRitualStore.getState().syncCompletion('morning');
       expect(useRitualStore.getState().completionSyncError).toBeNull();
       consoleError.mockRestore();
+    });
+  });
+
+  describe('review prompt on all-clear (SIM-187)', () => {
+    const openMorning = () => useRitualStore.setState({
+      uid: 'test-uid',
+      completionSyncError: null,
+      completions: { '2000-01-01': 'kept' },
+      rituals: {
+        morning: [{ id: 'm1', n: 'A', sub: '', t: '08:00', tier: 'must', done: false }],
+        afternoon: [],
+        evening: [],
+      },
+    });
+    const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
+
+    it('asks with the kept-day count once the clearing tap has saved', async () => {
+      openMorning();
+
+      useRitualStore.getState().toggleRitual('m1');
+      await vi.waitFor(() => expect(maybeRequestReview).toHaveBeenCalledTimes(1));
+
+      // The old day plus today, which the clearing tap just made kept.
+      expect(maybeRequestReview).toHaveBeenCalledWith(2);
+    });
+
+    it('does not ask when the clearing tap failed to save', async () => {
+      const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});
+      openMorning();
+      vi.mocked(setDoc).mockRejectedValueOnce(new Error('offline'));
+
+      useRitualStore.getState().toggleRitual('m1');
+      await vi.waitFor(() => expect(useRitualStore.getState().completionSyncError).toBe('morning'));
+      await settle();
+
+      expect(maybeRequestReview).not.toHaveBeenCalled();
+      consoleError.mockRestore();
+    });
+
+    it('does not ask for a tap that leaves the window open', async () => {
+      openMorning();
+      useRitualStore.setState((state) => ({
+        rituals: {
+          ...state.rituals,
+          morning: [...state.rituals.morning, { id: 'm2', n: 'B', sub: '', t: '09:00', tier: 'must', done: false }],
+        },
+      }));
+
+      useRitualStore.getState().toggleRitual('m1');
+      await settle();
+
+      expect(maybeRequestReview).not.toHaveBeenCalled();
     });
   });
 

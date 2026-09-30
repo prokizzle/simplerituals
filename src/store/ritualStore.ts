@@ -7,7 +7,9 @@ import { clearedDayState, prepareRitualUpdate, rollbackFailedAdd, rollbackFailed
 import { reapplyLateRitualUpdate } from './ritualStore.lateWrites';
 import type { RitualState } from './ritualStore.types';
 import { reportHandledError } from '../utils/reportHandledError';
-import { playToggleHaptic } from '../haptics/ritualHaptics';
+import { isAllClear, playToggleHaptic } from '../haptics/ritualHaptics';
+import { maybeRequestReview } from '../review/reviewPrompt';
+import { keptStats } from '../utils/statsUtils';
 import {
   deleteRitual as deleteRitualWrite,
   postponeRitual as postponeRitualWrite,
@@ -66,12 +68,18 @@ export const useRitualStore = create<RitualState>((set, get) => ({
   toggleRitual: (id) => {
     get().rolloverIfNewDay();
     const { rituals, timeSegment } = get();
-    const updated = flipRitualDone(rituals[timeSegment], id);
+    const before = rituals[timeSegment];
+    const updated = flipRitualDone(before, id);
     set({ rituals: { ...rituals, [timeSegment]: updated } });
-    playToggleHaptic(rituals[timeSegment], updated);
+    playToggleHaptic(before, updated);
+    const cleared = !isAllClear(before) && isAllClear(updated);
     // `done` is per-day state; persist it only to the completion doc, never to
     // the durable ritual document.
-    get().syncCompletion(timeSegment);
+    void get().syncCompletion(timeSegment).then(() => {
+      // Only an all-clear that actually saved earns the rating ask (SIM-187).
+      if (!cleared || get().completionSyncError === timeSegment) return;
+      void maybeRequestReview(keptStats(get().completions, getTodayId()).keptDays);
+    });
   },
 
   postponeRitual: (id) => postponeRitualWrite(id, get, set),
