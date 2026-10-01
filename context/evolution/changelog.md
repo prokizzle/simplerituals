@@ -2,6 +2,28 @@
 
 ## 2026-09-30
 
+- **Sentry content scrubbing; replay off (SIM-237, port of GOO-865).** `src/observability/sentryScrub.ts`
+  is a copy of GoodParts' scrubber, identical below the header but for quote style, which
+  `sentryScrub.test.ts` checks against `apps/goodparts/src/services/sentryScrub.ts`. `App.tsx`
+  runs every breadcrumb, event and transaction through it (`beforeBreadcrumb`, `beforeSend`,
+  `beforeSendTransaction`), failing closed. The denylist gains ritual names and subtitles (`title`,
+  `subtitle`, `n`, `sub`, a whole `ritual`), completion notes, Firestore document `fields` and
+  REST values, and a FirebaseError's `customData`; Firestore document paths, which carry the user
+  id, are cut from error text. Console breadcrumbs are dropped from release builds, since
+  `reportHandledError` logs every caught value whole. Replay is refused (the `MobileReplay`
+  integration filtered, both rates 0), traces drop from 0.2 to 0.05, and profiling stays off.
+  Screenshots, the view hierarchy and default PII are off explicitly.
+  It also filters Firestore's description of a rejected value (`but it was: …`, `Unsupported field
+  value: …`), a bare `Failing row contains (…)` and the value of any `<content key>=`, each to the
+  end of its line; completion notes are left to the `note` suffixes; and a fail-closed event keeps
+  `debug_meta`, so it still symbolicates. The privacy contract test reads the `Sentry.init`
+  options alone, and fails on any `@sentry/` import outside `observability/` other than
+  `reportHandledError`'s `Sentry` namespace.
+  `src/` and `App.tsx` only: the runtime stays `ffe7ad89` (iOS) and `476eb73b` (Android),
+  measured before and after, so OTAs still reach build 26. Build 24 (1.0.0, runtime `40c58aba`)
+  needs a cherry-pick onto a branch from `fa32e0c9` and its own OTA, which this change does not
+  publish.
+
 - **Dev and web dependency patch bumps (Dependabot #735).** `@typescript-eslint/eslint-plugin`
   8.70.1, `@vitest/coverage-v8` 5.0.2, `jsdom` 30.1.1 and `react-native-web` 0.21.3, plus their
   lockfile updates. Everything is test tooling or web-only, so the runtime stays `ffe7ad89` (iOS)

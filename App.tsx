@@ -13,6 +13,13 @@ import { isOnboardingComplete } from './src/utils/onboardingStorage';
 import { ReminderSync } from './src/notifications/ReminderSync';
 import * as Sentry from '@sentry/react-native';
 import { reportHandledError } from './src/utils/reportHandledError';
+import {
+  SENTRY_SAMPLE_RATES,
+  beforeBreadcrumb,
+  beforeSendEvent,
+  beforeSendTransactionEvent,
+  buildSentryIntegrations,
+} from './src/observability/sentry';
 import { useOTAUpdates } from './src/hooks/useOTAUpdates';
 import { UpdateBanner } from './src/components/UpdateBanner';
 
@@ -24,8 +31,24 @@ const SENTRY_DSN = process.env.EXPO_PUBLIC_SENTRY_DSN;
 if (SENTRY_DSN) {
   Sentry.init({
     dsn: SENTRY_DSN,
-    // Keep performance tracing modest in prod; raise per environment if needed.
-    tracesSampleRate: 0.2,
+    // Traces at 5%, profiling off, replay off in both modes (SIM-237); SENTRY_SAMPLE_RATES says why.
+    ...SENTRY_SAMPLE_RATES,
+    // A ritual's name is private: never attach a screenshot or the view hierarchy to an event.
+    attachScreenshot: false,
+    attachViewHierarchy: false,
+    sendDefaultPii: false,
+    integrations: (defaults) => buildSentryIntegrations(defaults),
+    // Every breadcrumb, event and transaction is scrubbed of content first (SIM-237): ritual names,
+    // notes, Firestore document paths and fields, PostgREST `details` and `hint`, and any key on the
+    // denylist in src/observability/sentryScrub.ts.
+    beforeBreadcrumb,
+    beforeSend(event) {
+      return beforeSendEvent(event);
+    },
+    // Transactions skip beforeSend; at a 5% trace rate some are sent, so they are scrubbed too.
+    beforeSendTransaction(event) {
+      return beforeSendTransactionEvent(event);
+    },
   });
 }
 

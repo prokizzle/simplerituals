@@ -1,0 +1,175 @@
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import * as Sentry from '@sentry/react-native';
+import type { Breadcrumb, Event, Integration } from '@sentry/core';
+import {
+  SENTRY_SAMPLE_RATES,
+  beforeBreadcrumb,
+  beforeSendEvent,
+  beforeSendTransactionEvent,
+  buildSentryIntegrations,
+  filterAppBreadcrumb,
+  sanitizeBreadcrumbUrl,
+} from './sentry';
+import { FILTERED } from './sentryScrub';
+
+vi.mock('@sentry/react-native', () => ({
+  breadcrumbsIntegration: vi.fn(() => ({ name: 'Breadcrumbs' })),
+}));
+
+const RITUAL = 'Call Mum before her chemo appointment';
+
+afterEach(() => {
+  vi.clearAllMocks();
+});
+
+describe('sanitizeBreadcrumbUrl', () => {
+  it('filters tokens and signatures a signed audio or storage URL carries, and keeps the rest', () => {
+    const sanitized = sanitizeBreadcrumbUrl(
+      'https://storage.example.com/a.m4a?token=t0k&X-Goog-Signature=abc&X-Goog-Credential=cred&alt=media',
+    );
+
+    expect(sanitized).not.toContain('t0k');
+    expect(sanitized).not.toContain('abc');
+    expect(sanitized).not.toContain('cred');
+    expect(sanitized).toContain('token=%5Bfiltered%5D');
+    expect(sanitized).toContain('alt=media');
+  });
+
+  it('returns a URL with nothing sensitive in its query as it was given', () => {
+    const url = 'https://x.supabase.co/rest/v1/rituals?select=id';
+
+    expect(sanitizeBreadcrumbUrl(url)).toBe(url);
+  });
+
+  it('returns a string it cannot parse as it is', () => {
+    expect(sanitizeBreadcrumbUrl('not-a-url')).toBe('not-a-url');
+  });
+});
+
+describe('filterAppBreadcrumb', () => {
+  it('drops console breadcrumbs from a release build', () => {
+    expect(filterAppBreadcrumb({ category: 'console', message: RITUAL }, false)).toBeNull();
+  });
+
+  it('defaults to the build it runs in, which under test is a release build', () => {
+    expect(filterAppBreadcrumb({ category: 'console', message: RITUAL })).toBeNull();
+  });
+
+  it('keeps console breadcrumbs in development', () => {
+    const crumb: Breadcrumb = { category: 'console', message: 'x' };
+
+    expect(filterAppBreadcrumb(crumb, true)).toBe(crumb);
+  });
+
+  it('filters the API key a Firestore REST call carries', () => {
+    const crumb = filterAppBreadcrumb({
+      category: 'xhr',
+      data: { url: 'https://firestore.googleapis.com/v1/projects/p/databases/(default)/documents:commit?key=AIzaSecret' },
+    });
+
+    expect(crumb?.data?.url).not.toContain('AIzaSecret');
+  });
+
+  it('sanitizes the URL of an xhr or http breadcrumb', () => {
+    const xhr = filterAppBreadcrumb({ category: 'xhr', data: { url: 'https://a.test/?token=s', method: 'GET' } });
+    const http = filterAppBreadcrumb({ type: 'http', data: { url: 'https://a.test/?token=s' } });
+
+    expect(xhr?.data).toEqual({ url: 'https://a.test/?token=%5Bfiltered%5D', method: 'GET' });
+    expect(http?.data?.url).toBe('https://a.test/?token=%5Bfiltered%5D');
+  });
+
+  it('leaves other breadcrumbs, and an xhr one without a string URL, as they are', () => {
+    const playback: Breadcrumb = { category: 'ritual', data: { url: 'https://a.test/?token=s' } };
+    const xhr: Breadcrumb = { category: 'xhr', data: { status_code: 500 } };
+
+    expect(filterAppBreadcrumb(playback)).toBe(playback);
+    expect(filterAppBreadcrumb(xhr)).toBe(xhr);
+  });
+});
+
+describe('beforeBreadcrumb', () => {
+  it('scrubs content from a breadcrumb the app filter keeps', () => {
+    const crumb = beforeBreadcrumb({
+      category: 'sentry.exception',
+      message: `No document to update: users/uid-1/rituals/r-1`,
+      data: { title: RITUAL },
+    });
+
+    expect(crumb?.data).toEqual({ title: FILTERED });
+    expect(crumb?.message).toBe(`No document to update: users/${FILTERED}`);
+  });
+
+  it('returns null for a breadcrumb the app filter drops', () => {
+    expect(beforeBreadcrumb({ category: 'console', message: RITUAL })).toBeNull();
+  });
+
+  it('drops a breadcrumb it cannot scrub instead of throwing at the caller', () => {
+    const data = {
+      get detail(): string {
+        throw new Error('unreadable');
+      },
+    };
+    // A throwing getter is filtered; a Proxy that throws on enumeration cannot be walked at all.
+    const hostile = new Proxy(data, {
+      ownKeys() {
+        throw new Error('unreadable');
+      },
+    });
+
+    expect(beforeBreadcrumb({ category: 'x', data: hostile })).toBeNull();
+  });
+});
+
+describe('beforeSendEvent and beforeSendTransactionEvent', () => {
+  it('scrub content from an event', () => {
+    const event: Event = { extra: { ritualId: 'r', ritual: { n: RITUAL } } };
+
+    expect(beforeSendEvent(event)).toEqual({ extra: { ritualId: 'r', ritual: FILTERED } });
+    expect(beforeSendTransactionEvent(event)).toEqual({ extra: { ritualId: 'r', ritual: FILTERED } });
+  });
+
+  it('send an event with nothing to scrub as it is', () => {
+    const event: Event = { extra: { ritualId: 'r' } };
+
+    expect(beforeSendEvent(event)).toBe(event);
+  });
+});
+
+describe('buildSentryIntegrations', () => {
+  const named = (name: string): Integration => ({ name }) as Integration;
+
+  it('refuses session replay and replaces the default breadcrumbs integration', () => {
+    const defaults = [named('Breadcrumbs'), named('MobileReplay'), named('ReactNativeErrorHandlers')];
+
+    const names = buildSentryIntegrations(defaults, false).map((integration) => integration.name);
+
+    expect(names).toEqual(['ReactNativeErrorHandlers', 'Breadcrumbs']);
+    expect(Sentry.breadcrumbsIntegration).toHaveBeenCalledWith({ console: false, xhr: true, sentry: true });
+  });
+
+  it('records console breadcrumbs only in development', () => {
+    buildSentryIntegrations([], true);
+
+    expect(Sentry.breadcrumbsIntegration).toHaveBeenCalledWith({ console: true, xhr: true, sentry: true });
+  });
+
+  it('defaults to the build it runs in, which under test is a release build', () => {
+    buildSentryIntegrations([]);
+
+    expect(Sentry.breadcrumbsIntegration).toHaveBeenCalledWith({ console: false, xhr: true, sentry: true });
+  });
+});
+
+describe('SENTRY_SAMPLE_RATES', () => {
+  it('turns replay off and samples few traces', () => {
+    expect(SENTRY_SAMPLE_RATES).toEqual({
+      tracesSampleRate: 0.05,
+      replaysSessionSampleRate: 0,
+      replaysOnErrorSampleRate: 0,
+    });
+  });
+
+  it('sets no profiling rate, since any number, 0 included, makes the SDK add its Hermes profiler', () => {
+    expect(SENTRY_SAMPLE_RATES).not.toHaveProperty('profilesSampleRate');
+  });
+});

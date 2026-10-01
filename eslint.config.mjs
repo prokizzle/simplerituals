@@ -85,6 +85,14 @@ export default [
     },
   },
   {
+    // A copy of GoodParts' Sentry scrubber, held identical below its header by a parity test
+    // (SIM-237), so it cannot be split to fit the line limit without forking it.
+    files: ['src/observability/sentryScrub.ts'],
+    rules: {
+      'max-lines': 'off',
+    },
+  },
+  {
     // Allow multiple exports in type/constant files — not components.
     files: ['src/**/types.ts', 'src/**/*.types.ts'],
     rules: {

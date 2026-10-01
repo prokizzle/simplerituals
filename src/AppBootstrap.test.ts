@@ -34,6 +34,12 @@ vi.mock('./utils/onboardingStorage', () => ({
 // notifications/useReminderSync.test.ts.
 vi.mock('./notifications/ReminderSync', () => ({ ReminderSync: () => null }));
 
+type SentryHooks = {
+  beforeSend: (event: object) => unknown;
+  beforeSendTransaction: (event: object) => unknown;
+  beforeBreadcrumb: (breadcrumb: object) => unknown;
+};
+
 describe('app native bootstrap', () => {
   beforeEach(() => {
     vi.resetModules();
@@ -51,9 +57,29 @@ describe('app native bootstrap', () => {
   it('configures Sentry only when a DSN is present', async () => {
     vi.stubEnv('EXPO_PUBLIC_SENTRY_DSN', 'https://public@example.ingest.sentry.io/1');
     await import('../App');
-    expect(init).toHaveBeenCalledWith({
-      dsn: 'https://public@example.ingest.sentry.io/1',
-      tracesSampleRate: 0.2,
-    });
+    expect(init).toHaveBeenCalledWith(
+      expect.objectContaining({
+        dsn: 'https://public@example.ingest.sentry.io/1',
+        tracesSampleRate: 0.05,
+        replaysSessionSampleRate: 0,
+        replaysOnErrorSampleRate: 0,
+        attachScreenshot: false,
+        attachViewHierarchy: false,
+        sendDefaultPii: false,
+      }),
+    );
+    expect(init.mock.calls[0]?.[0]).not.toHaveProperty('profilesSampleRate');
+  });
+
+  it('scrubs ritual content from every event, transaction and breadcrumb it sends (SIM-237)', async () => {
+    vi.stubEnv('EXPO_PUBLIC_SENTRY_DSN', 'https://public@example.ingest.sentry.io/1');
+    await import('../App');
+    const options = (init.mock.calls[0] as unknown as [SentryHooks])[0];
+    const ritual = 'Call Mum before her chemo appointment';
+    const event = { extra: { ritualId: 'r-1', ritual: { n: ritual } } };
+
+    expect(JSON.stringify(options.beforeSend(event))).not.toContain(ritual);
+    expect(JSON.stringify(options.beforeSendTransaction(event))).not.toContain(ritual);
+    expect(JSON.stringify(options.beforeBreadcrumb({ category: 'ui', data: { title: ritual } }))).not.toContain(ritual);
   });
 });
