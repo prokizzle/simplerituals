@@ -63,6 +63,15 @@
   the Simple Rituals Dependabot entry ignores the package at every version. The runtime stays
   `ffe7ad89` (iOS) and `476eb73b` (Android), measured before and after, so OTAs still reach
   build 26.
+- **Version 1.0.2 and a Node floor that matches the test stack (SIM-229).** `expo.version` goes
+  to 1.0.2 for the next store build. `engines.node` goes from `>=22.13.0` to
+  `^22.22.2 || ^24.15.0`, the range jsdom 30 requires. Both are fingerprint inputs, so this
+  merges only at the 1.0.2 cut. Until then 1.0.1 keeps receiving OTAs on `ffe7ad89`.
+- **Privacy manifest declares email address and purchase history (SIM-229).**
+  `ios.privacyManifests.NSPrivacyCollectedDataTypes` adds `EmailAddress` (Sign in with Apple
+  can share one, and the account keeps it) and `PurchaseHistory` (RevenueCat records the lifetime
+  purchase against the account). Both are linked, not used for tracking, and declared for app
+  functionality only, matching the App Store privacy label.
 - **RevenueCat pinned back to the version 1.0.1 shipped with, so OTAs reach the App Store build.**
   Dependabot's grouped bump (`93be70d9`) took `react-native-purchases` and `-ui` from 10.2.0 to
   10.10.1. Both are native modules, so the Expo fingerprint moved the iOS runtime from
