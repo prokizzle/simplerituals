@@ -63,6 +63,16 @@
   the Simple Rituals Dependabot entry ignores the package at every version. The runtime stays
   `ffe7ad89` (iOS) and `476eb73b` (Android), measured before and after, so OTAs still reach
   build 26.
+- **Expo SDK 57 patch alignment for the 1.0.2 build (GOO-797).** `npx expo install --fix` moves
+  every SDK-owned package to the current SDK 57 pins: expo 57.0.26, expo-updates 57.0.24, and
+  expo-notifications 57.0.21, plus the rest of the expo-* set. expo-updates brings the
+  path-separator traversal fix (57.0.14) and the iOS repairs for devices stuck in a launch loop
+  after an interrupted OTA download (57.0.19), which matter for an app that lives on OTAs.
+  `react-native` goes to the SDK's 0.86.3. The GOO-564 reason for holding 0.86.2 no longer
+  applies, and GoodParts moved in #679. `npx expo install --check` is clean, expo-doctor passes
+  21/21, and typescript 6.0.3, Sentry 7.11, async-storage 2.2.0 and gesture-handler 2.x are
+  unchanged. Native, so it merges at the 1.0.2 cut.
+
 - **Version 1.0.2 and a Node floor that matches the test stack (SIM-229).** `expo.version` goes
   to 1.0.2 for the next store build. `engines.node` goes from `>=22.13.0` to
   `^22.22.2 || ^24.15.0`, the range jsdom 30 requires. Both are fingerprint inputs, so this
