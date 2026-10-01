@@ -21,6 +21,8 @@ on:
       # Lint reads the root Biome config and the pinned binary (GOO-821).
       - "biome.json"
       - "tools/biome/**"
+      # biome.json sets vcs.useIgnoreFile, so the root .gitignore decides what gets linted (GOO-886).
+      - ".gitignore"
       # The Sentry scrubber parity test reads the GoodParts copy.
       - "apps/goodparts/src/services/sentryScrub.ts"
       - ".github/workflows/simplerituals.yml"
@@ -34,6 +36,8 @@ on:
       # Lint reads the root Biome config and the pinned binary (GOO-821).
       - "biome.json"
       - "tools/biome/**"
+      # biome.json sets vcs.useIgnoreFile, so the root .gitignore decides what gets linted (GOO-886).
+      - ".gitignore"
       # The Sentry scrubber parity test reads the GoodParts copy.
       - "apps/goodparts/src/services/sentryScrub.ts"
       - ".github/workflows/simplerituals.yml"
