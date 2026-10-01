@@ -72,6 +72,13 @@
   can share one, and the account keeps it) and `PurchaseHistory` (RevenueCat records the lifetime
   purchase against the account). Both are linked, not used for tracking, and declared for app
   functionality only, matching the App Store privacy label.
+- **RevenueCat 10.2.0 → 10.10.2 for the 1.0.2 build (SIM-229).** `react-native-purchases` is
+  pinned exactly to 10.10.2, and `react-native-purchases-ui` is removed: nothing imports it. The
+  changelog shows no breaking change for this app: the iOS minimum stays 13.0 and there's no
+  config-plugin change. 10.10.2 normalizes bridge errors to the `PurchasesError` shape, which
+  keeps `userCancelled`. The Dependabot ignore stays, re-pointed to 1.0.2, so RevenueCat moves only
+  with a store build. Native module, so this merges only at the 1.0.2 cut.
+
 - **RevenueCat pinned back to the version 1.0.1 shipped with, so OTAs reach the App Store build.**
   Dependabot's grouped bump (`93be70d9`) took `react-native-purchases` and `-ui` from 10.2.0 to
   10.10.1. Both are native modules, so the Expo fingerprint moved the iOS runtime from
