@@ -128,6 +128,31 @@ describe('beforeSendEvent and beforeSendTransactionEvent', () => {
     expect(beforeSendTransactionEvent(event)).toEqual({ extra: { ritualId: 'r', ritual: FILTERED } });
   });
 
+  it('sanitizes the span URLs and data of a transaction (GOO-877)', () => {
+    const transaction: Event = {
+      type: 'transaction',
+      spans: [
+        {
+          span_id: 's',
+          trace_id: 't',
+          start_timestamp: 1,
+          description: 'GET https://h.co/rest/v1/x?user_id=eq.1&select=id',
+          data: { 'http.url': 'https://h.co/a?token=t&page=1', 'http.query': '?apikey=k', email: 'me@example.com' },
+        },
+      ],
+    };
+
+    expect(beforeSendTransactionEvent(transaction)?.spans).toEqual([
+      {
+        span_id: 's',
+        trace_id: 't',
+        start_timestamp: 1,
+        description: `GET https://h.co/rest/v1/x?user_id=${FILTERED}&select=id`,
+        data: { 'http.url': `https://h.co/a?token=${FILTERED}&page=1`, 'http.query': `?apikey=${FILTERED}`, email: FILTERED },
+      },
+    ]);
+  });
+
   it('send an event with nothing to scrub as it is', () => {
     const event: Event = { extra: { ritualId: 'r' } };
 

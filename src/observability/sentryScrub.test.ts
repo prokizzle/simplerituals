@@ -9,12 +9,15 @@ import {
   MAX_MESSAGE_CHARS,
   MAX_SCAN_CHARS,
   isContentKey,
+  isSensitiveParam,
   scrubBreadcrumb,
   scrubBreadcrumbSafely,
   scrubData,
   scrubEvent,
   scrubEventSafely,
+  scrubQueryString,
   scrubText,
+  scrubUrl,
 } from './sentryScrub';
 
 const JOURNAL = 'I told my sister I was scared of the part that keeps me quiet';
@@ -76,6 +79,7 @@ describe('isContentKey', () => {
     'dialogues',
     'meditationNote',
     'session_notes',
+    'email',
     'ritual',
     'rituals',
     'ritual_name',
@@ -722,5 +726,601 @@ describe('parity with the GoodParts scrubber (SIM-237)', () => {
 
     expect(code(SR_SCRUBBER).length).toBeGreaterThan(1000);
     expect(code(SR_SCRUBBER)).toBe(code(APP_SCRUBBER));
+  });
+});
+
+describe('email is content (GOO-877)', () => {
+  it('filters an email wherever it sits', () => {
+    expect(scrubData({ email: 'me@example.com', user: { Email: 'me@example.com' } })).toEqual({
+      email: FILTERED,
+      user: { Email: FILTERED },
+    });
+  });
+});
+
+describe('isSensitiveParam (GOO-877)', () => {
+  it.each([
+    'user_id',
+    'userId',
+    'uid',
+    'token',
+    'access_token',
+    'refresh_token',
+    'id_token',
+    'apikey',
+    'api_key',
+    'x-api-key',
+    'key',
+    'signature',
+    'X-Amz-Signature',
+    'X-Amz-Credential',
+    'sig',
+    'code',
+    'email',
+    'phone',
+    'password',
+    'client_secret',
+  ])('treats %s as sensitive', (name) => {
+    expect(isSensitiveParam(name)).toBe(true);
+  });
+
+  it.each(['id', 'select', 'order', 'limit', 'page', 'type', 'status_code', 'keyword', 'code.function'])(
+    'leaves %s alone',
+    (name) => {
+      expect(isSensitiveParam(name)).toBe(false);
+    },
+  );
+});
+
+describe('scrubUrl (GOO-877)', () => {
+  const USER = '0f8fad5b-d9cb-469f-a165-70867728950e';
+
+  it('masks sensitive and content parameters and keeps the rest', () => {
+    expect(scrubUrl('https://x.supabase.co/rest/v1/entries?select=id&user_id=eq.1&token=t&limit=5')).toBe(
+      `https://x.supabase.co/rest/v1/entries?select=id&user_id=${FILTERED}&token=${FILTERED}&limit=5`,
+    );
+    expect(scrubUrl('/search?text=hello&name=Ann&page=2')).toBe(`/search?text=${FILTERED}&name=${FILTERED}&page=2`);
+  });
+
+  it('masks the tokens an auth redirect carries in its fragment', () => {
+    expect(scrubUrl('goodparts://auth#access_token=a&refresh_token=b&type=recovery')).toBe(
+      `goodparts://auth#access_token=${FILTERED}&refresh_token=${FILTERED}&type=recovery`,
+    );
+  });
+
+  it('decodes a percent-encoded parameter name, and keeps one that does not decode', () => {
+    expect(scrubUrl('/a?user%5Fid=1&access%5Ftoken=2')).toBe(`/a?user%5Fid=${FILTERED}&access%5Ftoken=${FILTERED}`);
+    expect(scrubUrl('/a?%E0%A4%A=1')).toBe('/a?%E0%A4%A=1');
+  });
+
+  it('keeps a parameter without a value and an empty query', () => {
+    expect(scrubUrl('/a?flag&token=x&')).toBe(`/a?flag&token=${FILTERED}&`);
+    expect(scrubUrl('/a?')).toBe('/a?');
+  });
+
+  it('masks UUIDs, which in these apps are row ids or the auth uid a storage path starts with', () => {
+    expect(scrubUrl(`https://x.supabase.co/storage/v1/object/sign/audio/${USER}/take.m4a?token=t`)).toBe(
+      `https://x.supabase.co/storage/v1/object/sign/audio/${FILTERED}/take.m4a?token=${FILTERED}`,
+    );
+    expect(scrubUrl(`/rest/v1/entries?id=eq.${USER.toUpperCase()}`)).toBe(`/rest/v1/entries?id=eq.${FILTERED}`);
+  });
+
+  it('masks credentials in the authority but not an @ in the path', () => {
+    expect(scrubUrl('https://me:pw@example.com/p?q=1')).toBe(`https://${FILTERED}@example.com/p?q=1`);
+    expect(scrubUrl('https://me@example.com')).toBe(`https://${FILTERED}@example.com`);
+    expect(scrubUrl('https://example.com/a@b')).toBe('https://example.com/a@b');
+  });
+
+  it('returns a URL with nothing to mask as it is', () => {
+    const url = 'https://example.com/v1/entries/abc?select=id#top';
+
+    expect(scrubUrl(url)).toBe(url);
+  });
+
+  it('scans no further than MAX_SCAN_CHARS, marking the cut', () => {
+    const long = `/a?${'b'.repeat(MAX_SCAN_CHARS)}&token=x`;
+
+    expect(scrubUrl(long)).toBe(`/a?${'b'.repeat(MAX_SCAN_CHARS - 3)}…[truncated]`);
+  });
+
+  it.each([
+    ['separators', `?${'&='.repeat(200_000)}`],
+    ['percent signs', `?${'%'.repeat(400_000)}=1`],
+    ['near-UUIDs', `/${'0123abcd-'.repeat(50_000)}`],
+    ['at signs', `https://${'@'.repeat(400_000)}`],
+    ['hashes and queries', '?#'.repeat(200_000)],
+  ])('stays fast on a hostile run of %s', (_label, hostile) => {
+    // Warm up first, and allow for a loaded CI runner: a quadratic scan of 400K characters takes
+    // minutes, so the budget still catches one.
+    scrubUrl(hostile.slice(0, 64));
+    const started = Date.now();
+
+    scrubUrl(hostile);
+    scrubQueryString(hostile);
+
+    expect(Date.now() - started).toBeLessThan(1000);
+  });
+});
+
+describe('scrubQueryString (GOO-877)', () => {
+  it('masks a query with or without its leading ?', () => {
+    expect(scrubQueryString('user_id=1&page=2')).toBe(`user_id=${FILTERED}&page=2`);
+    expect(scrubQueryString('?uid=1&page=2')).toBe(`?uid=${FILTERED}&page=2`);
+  });
+
+  it('scans no further than MAX_SCAN_CHARS, marking the cut', () => {
+    expect(scrubQueryString(`a=${'b'.repeat(MAX_SCAN_CHARS)}`)).toBe(`a=${'b'.repeat(MAX_SCAN_CHARS - 2)}…[truncated]`);
+  });
+});
+
+describe('spans and the transaction request (GOO-877)', () => {
+  const USER = '0f8fad5b-d9cb-469f-a165-70867728950e';
+  // Span attributes are typed as primitives, but a capture site can set anything; build them loosely.
+  const span = (data: object, description?: string): NonNullable<Event['spans']>[number] => ({
+    span_id: 's',
+    trace_id: 't',
+    start_timestamp: 1,
+    description,
+    data: data as NonNullable<Event['spans']>[number]['data'],
+  });
+
+  it('sanitizes every URL-bearing attribute a fetch or http span carries', () => {
+    const event: Event = {
+      type: 'transaction',
+      spans: [
+        span(
+          {
+            url: `https://h.co/rest/v1/entries?user_id=eq.${USER}&select=id`,
+            'http.url': 'https://h.co/a?token=t',
+            'http.query': '?access_token=a&page=1',
+            'url.full': 'https://h.co/a?apikey=k',
+            'url.query': 'signature=s&x=1',
+            'http.target': '/a?sig=s',
+            'http.fragment': '#refresh_token=r',
+            'http.method': 'GET',
+            'server.address': 'h.co',
+            'sentry.op': 'http.client',
+            type: 'fetch',
+          },
+          `GET https://h.co/rest/v1/entries?user_id=eq.${USER}&select=id`,
+        ),
+      ],
+    };
+
+    const [scrubbed] = scrubEvent(event).spans ?? [];
+
+    expect(scrubbed?.data).toEqual({
+      url: `https://h.co/rest/v1/entries?user_id=${FILTERED}&select=id`,
+      'http.url': `https://h.co/a?token=${FILTERED}`,
+      'http.query': `?access_token=${FILTERED}&page=1`,
+      'url.full': `https://h.co/a?apikey=${FILTERED}`,
+      'url.query': `signature=${FILTERED}&x=1`,
+      'http.target': `/a?sig=${FILTERED}`,
+      'http.fragment': `#refresh_token=${FILTERED}`,
+      'http.method': 'GET',
+      'server.address': 'h.co',
+      'sentry.op': 'http.client',
+      type: 'fetch',
+    });
+    expect(scrubbed?.description).toBe(`GET https://h.co/rest/v1/entries?user_id=${FILTERED}&select=id`);
+  });
+
+  it('applies the content-key denylist and the sensitive keys to span data at any depth', () => {
+    const event: Event = {
+      spans: [
+        span({
+          user_id: USER,
+          'app.payload': { nested: { email: 'me@example.com', transcript: JOURNAL, token: 't', count: 2 } },
+          label: JOURNAL,
+          'ui.component_name': 'RecordButton',
+          'frames.total': 3,
+          'http.response.status_code': 200,
+          url: 42,
+          'http.url': null,
+        }),
+      ],
+    };
+
+    expect(scrubEvent(event).spans?.[0]?.data).toEqual({
+      user_id: FILTERED,
+      'app.payload': { nested: { email: FILTERED, transcript: FILTERED, token: FILTERED, count: 2 } },
+      label: FILTERED,
+      'ui.component_name': 'RecordButton',
+      'frames.total': 3,
+      'http.response.status_code': 200,
+      url: 42,
+      'http.url': null,
+    });
+  });
+
+  it('scrubs a span description that quotes content or embeds URLs', () => {
+    const event: Event = {
+      spans: [
+        span({}, `navigate goodparts://auth#access_token=a to /entry/${USER}`),
+        span({}, `save failed [code=23502 details=${JOURNAL}]`),
+      ],
+    };
+
+    const spans = scrubEvent(event).spans;
+
+    expect(spans?.[0]?.description).toBe(`navigate goodparts://auth#access_token=${FILTERED} to /entry/${FILTERED}`);
+    expect(spans?.[1]?.description).toBe(`save failed [code=23502] [details ${FILTERED}]`);
+  });
+
+  it('caps a span description, cutting a huge one before it is scanned', () => {
+    const event: Event = { spans: [span({}, 'x'.repeat(MAX_SCAN_CHARS * 4))] };
+
+    expect(scrubEvent(event).spans?.[0]?.description).toBe(`${'x'.repeat(MAX_MESSAGE_CHARS)}…[truncated]`);
+  });
+
+  it('caps a long span attribute at MAX_MESSAGE_CHARS', () => {
+    const event: Event = { spans: [span({ 'db.statement': 'q'.repeat(MAX_MESSAGE_CHARS + 1), url: `/${'p'.repeat(MAX_MESSAGE_CHARS)}` })] };
+
+    expect(scrubEvent(event).spans?.[0]?.data).toEqual({
+      'db.statement': `${'q'.repeat(MAX_MESSAGE_CHARS)}…[truncated]`,
+      url: `/${'p'.repeat(MAX_MESSAGE_CHARS - 1)}…[truncated]`,
+    });
+  });
+
+  it('sanitizes the root span data in the trace context', () => {
+    const event: Event = {
+      contexts: {
+        trace: { trace_id: 't', span_id: 's', data: { 'http.url': '/a?token=t', name: 'x', 'sentry.op': 'navigation' } },
+        os: { name: 'iOS' },
+      },
+    };
+
+    expect(scrubEvent(event).contexts).toEqual({
+      trace: { trace_id: 't', span_id: 's', data: { 'http.url': `/a?token=${FILTERED}`, name: FILTERED, 'sentry.op': 'navigation' } },
+      os: { name: 'iOS' },
+    });
+  });
+
+  it('sanitizes the transaction request URL and query string', () => {
+    const asString: Event = { request: { url: `https://h.co/u/${USER}?email=a@b.co&page=1`, query_string: 'token=t&page=1' } };
+    const asObject: Event = { request: { method: 'GET', query_string: { code: 'c', page: '1' } } };
+
+    expect(scrubEvent(asString).request).toEqual({
+      url: `https://h.co/u/${FILTERED}?email=${FILTERED}&page=1`,
+      query_string: `token=${FILTERED}&page=1`,
+    });
+    expect(scrubEvent(asObject).request).toEqual({ method: 'GET', query_string: { code: FILTERED, page: '1' } });
+  });
+
+  it('returns the event itself when no span, trace or request needed scrubbing', () => {
+    const event: Event = {
+      type: 'transaction',
+      spans: [span({ 'http.method': 'GET', url: 'https://h.co/a?select=id' }, 'GET https://h.co/a'), { span_id: 's', trace_id: 't', start_timestamp: 1 } as never],
+      contexts: { trace: { trace_id: 't', span_id: 's', data: { 'sentry.op': 'navigation' } }, app: { app_name: 'GP' } },
+      request: { method: 'GET', url: 'https://h.co/a?page=1', query_string: { page: '1' } },
+    };
+
+    expect(scrubEvent(event)).toBe(event);
+  });
+
+  it('never mutates the spans it was given', () => {
+    const data = { 'http.url': '/a?token=t' };
+    const event: Event = { spans: [span(data)] };
+
+    scrubEvent(event);
+
+    expect(data).toEqual({ 'http.url': '/a?token=t' });
+  });
+
+  it('drops a transaction whose span data cannot be scrubbed', () => {
+    const hostile = new Proxy(
+      {},
+      {
+        ownKeys() {
+          throw new Error('trap');
+        },
+      },
+    );
+    const event: Event = { event_id: 'e', type: 'transaction', spans: [span(hostile)] };
+
+    expect(scrubEventSafely(event)).toBeNull();
+  });
+});
+
+describe('review follow-ups (GOO-877)', () => {
+  const USER = '0f8fad5b-d9cb-469f-a165-70867728950e';
+  const span = (data: object, description?: string): NonNullable<Event['spans']>[number] => ({
+    span_id: 's',
+    trace_id: 't',
+    start_timestamp: 1,
+    description,
+    data: data as NonNullable<Event['spans']>[number]['data'],
+  });
+  const HYPHEN_RUN = 'a-'.repeat(MAX_SCAN_CHARS / 2);
+
+  it('scans a run of hyphen-joined words in linear time', () => {
+    scrubText(HYPHEN_RUN.slice(0, 64), Infinity);
+    const started = Date.now();
+
+    scrubText(HYPHEN_RUN, Infinity);
+    scrubText(`${HYPHEN_RUN}: "x"`, Infinity);
+
+    expect(Date.now() - started).toBeLessThan(1000);
+  });
+
+  it('still finds a quoted content field after a hyphenated word', () => {
+    expect(scrubText(`x-y {"transcript":"${JOURNAL}"}`)).toBe(`x-y {"transcript": '${FILTERED}'}`);
+    expect(scrubText(`{"x-transcript":"${JOURNAL}"}`)).toBe(`{"x-transcript": '${FILTERED}'}`);
+  });
+
+  it('scrubs a transaction of many hostile spans within a fixed budget', () => {
+    const spans = Array.from({ length: 300 }, () =>
+      span({ 'db.statement': HYPHEN_RUN, nested: [HYPHEN_RUN] }, `GET /${HYPHEN_RUN}`),
+    );
+    const event: Event = { type: 'transaction', spans, extra: { note_id: HYPHEN_RUN } };
+    scrubEvent({ type: 'transaction', spans: spans.slice(0, 1) });
+    const started = Date.now();
+
+    scrubEvent(event);
+
+    expect(Date.now() - started).toBeLessThan(5000);
+  });
+
+  it.each(['userEmail', 'user_email', 'emailAddress', 'contact_email_address'])('treats %s as content', (key) => {
+    expect(isContentKey(key)).toBe(true);
+    expect(scrubData({ [key]: 'me@example.com' })).toEqual({ [key]: FILTERED });
+  });
+
+  it('filters an email address in free text, a URL path and a PostgREST filter', () => {
+    expect(scrubText('Email address "me.too+x@example.co.uk" is invalid')).toBe(`Email address "${FILTERED}" is invalid`);
+    expect(scrubUrl('https://h.co/users-by-email/me@example.com/x')).toBe(`https://h.co/users-by-email/${FILTERED}/x`);
+    expect(scrubQueryString(`or=(email.eq.me@example.com,user_id.eq.${USER})`)).toBe(
+      `or=(${FILTERED},user_id.eq.${FILTERED})`,
+    );
+  });
+
+  it('keeps an @ that is not an address', () => {
+    expect(scrubText('expo-router@4.0.1 and @scope/pkg and a@b and x@')).toBe('expo-router@4.0.1 and @scope/pkg and a@b and x@');
+  });
+
+  it('filters adjacent and repeated addresses, each once', () => {
+    expect(scrubText('a@b.co,c@d.org a@b.co.')).toBe(`${FILTERED},${FILTERED} ${FILTERED}.`);
+  });
+
+  it('stays fast on a hostile run of at signs and address characters', () => {
+    const started = Date.now();
+
+    scrubText('a@'.repeat(MAX_SCAN_CHARS / 2), Infinity);
+    scrubText(`a@${'b.'.repeat(MAX_SCAN_CHARS / 2)}`, Infinity);
+    scrubText(`${'a'.repeat(MAX_SCAN_CHARS - 10)}@x.co`, Infinity);
+
+    expect(Date.now() - started).toBeLessThan(1000);
+  });
+
+  it('sanitizes a URL in span data under any key, in an array or nested', () => {
+    const event: Event = {
+      spans: [
+        span({
+          redirect: 'https://x.co/cb?code=abc&state=s',
+          'http.request.header.referer': 'https://x.co/?token=t',
+          nested: { deep: { list: ['https://h.co/?token=q'] } },
+          'http.url': ['https://h.co/?token=q'],
+          route: '/entry?entry_id=1#access_token=a',
+        }),
+      ],
+    };
+
+    expect(scrubEvent(event).spans?.[0]?.data).toEqual({
+      redirect: `https://x.co/cb?code=${FILTERED}&state=s`,
+      'http.request.header.referer': `https://x.co/?token=${FILTERED}`,
+      nested: { deep: { list: [`https://h.co/?token=${FILTERED}`] } },
+      'http.url': [`https://h.co/?token=${FILTERED}`],
+      route: `/entry?entry_id=1#access_token=${FILTERED}`,
+    });
+  });
+
+  it('sanitizes the URL and query of a fetch, xhr or http breadcrumb', () => {
+    const fetch: Breadcrumb = {
+      category: 'fetch',
+      data: { url: `https://x.co/rest/v1/e?user_id=eq.${USER}&access_token=SECRET`, method: 'GET', status_code: 200 },
+    };
+    const http: Breadcrumb = {
+      type: 'http',
+      category: 'http',
+      data: {
+        url: 'https://x.co/rest/v1/e',
+        'http.method': 'GET',
+        'http.query': `user_id=eq.${USER}&email=eq.me@example.com&select=id`,
+        'http.fragment': 'access_token=a',
+      },
+    };
+
+    expect(scrubBreadcrumb(fetch).data).toEqual({
+      url: `https://x.co/rest/v1/e?user_id=${FILTERED}&access_token=${FILTERED}`,
+      method: 'GET',
+      status_code: 200,
+    });
+    expect(scrubBreadcrumb(http).data).toEqual({
+      url: 'https://x.co/rest/v1/e',
+      'http.method': 'GET',
+      'http.query': `user_id=${FILTERED}&email=${FILTERED}&select=id`,
+      'http.fragment': `access_token=${FILTERED}`,
+    });
+  });
+
+  it('keeps an error code in breadcrumb data', () => {
+    const crumb: Breadcrumb = { category: 'sentry.exception', data: { code: 'PGRST116', key: 'k' } };
+
+    expect(scrubBreadcrumb(crumb)).toBe(crumb);
+  });
+
+  it('masks a query string given as pairs and the request headers', () => {
+    const event: Event = {
+      request: {
+        query_string: [
+          ['token', 'abc'],
+          ['email', 'me@example.com'],
+          ['id', `eq.${USER}`],
+          ['page', '1'],
+        ],
+        headers: {
+          Authorization: 'Bearer secret',
+          Cookie: 'sb=1',
+          Referer: 'https://x.co/?token=t&page=1',
+          'User-Agent': 'node',
+        },
+      },
+    };
+
+    expect(scrubEvent(event).request).toEqual({
+      query_string: [
+        ['token', FILTERED],
+        ['email', FILTERED],
+        ['id', `eq.${FILTERED}`],
+        ['page', '1'],
+      ],
+      headers: {
+        Authorization: FILTERED,
+        Cookie: FILTERED,
+        Referer: `https://x.co/?token=${FILTERED}&page=1`,
+        'User-Agent': 'node',
+      },
+    });
+  });
+
+  it('returns a request whose pairs and headers needed nothing as it is', () => {
+    const request = { query_string: [['page', '1']] as [string, string][], headers: { Accept: 'json' } };
+    const event: Event = { request };
+
+    expect(scrubEvent(event).request).toBe(request);
+  });
+
+  it('masks a sensitive assignment in a span description outside any query', () => {
+    const event: Event = {
+      spans: [
+        span({}, 'auth callback code=abc token=xyz state=s'),
+        span({}, 'save failed [code=23502] code=PGRST116 token= user_id=1&x'),
+      ],
+    };
+
+    const spans = scrubEvent(event).spans;
+
+    expect(spans?.[0]?.description).toBe(`auth callback code=${FILTERED} token=${FILTERED} state=s`);
+    expect(spans?.[1]?.description).toBe(`save failed [code=23502] code=PGRST116 token= user_id=${FILTERED}&x`);
+  });
+
+  it('masks a Firestore document path in a span URL, as in its description', () => {
+    const url = 'https://firestore.googleapis.com/v1/projects/p/databases/(default)/documents/users/abcUID123/rituals/r1?key=k';
+    const event: Event = { spans: [span({ 'http.url': url }, `GET ${url}`)] };
+
+    const [scrubbed] = scrubEvent(event).spans ?? [];
+
+    const expected = `https://firestore.googleapis.com/v1/projects/p/databases/(default)/documents/${FILTERED}?key=${FILTERED}`;
+    expect(scrubbed?.data).toEqual({ 'http.url': expected });
+    expect(scrubbed?.description).toBe(`GET ${expected}`);
+  });
+
+  it('gives the trace context data only the span treatment', () => {
+    const event: Event = {
+      contexts: {
+        trace: { trace_id: 't', span_id: 's', data: { 'http.url': '/a?title=foo&limit=10&token=x' } },
+        app: { note: JOURNAL },
+      },
+    };
+
+    expect(scrubEvent(event).contexts).toEqual({
+      trace: { trace_id: 't', span_id: 's', data: { 'http.url': `/a?title=${FILTERED}&limit=10&token=${FILTERED}` } },
+      app: { note: FILTERED },
+    });
+  });
+
+  it('masks a UUID in a standalone query attribute', () => {
+    const event: Event = { spans: [span({ 'http.query': `?id=eq.${USER}`, 'url.query': `entry=${USER}` })] };
+
+    expect(scrubEvent(event).spans?.[0]?.data).toEqual({
+      'http.query': `?id=eq.${FILTERED}`,
+      'url.query': `entry=${FILTERED}`,
+    });
+  });
+
+  it.each(['provider_token', 'sessionToken', 'X-Goog-Token', 'http.request.header.authorization', 'set-cookie'])(
+    'treats the prefixed credential %s as sensitive',
+    (name) => {
+      expect(isSensitiveParam(name)).toBe(true);
+      expect(scrubUrl(`/a?${name}=v&page=1`)).toBe(`/a?${name}=${FILTERED}&page=1`);
+    },
+  );
+
+  it('masks the parameters of a hash route', () => {
+    expect(scrubUrl('https://a.b/#/cb?code=abc&state=s')).toBe(`https://a.b/#/cb?code=${FILTERED}&state=s`);
+    expect(scrubUrl('https://a.b/#/cb')).toBe('https://a.b/#/cb');
+  });
+
+  it('filters the conversation in gen_ai span attributes and keeps the model and token counts', () => {
+    const event: Event = {
+      spans: [
+        span({
+          'gen_ai.request.messages': `[{"role":"user","content":"${JOURNAL}"}]`,
+          'gen_ai.input.messages': JOURNAL,
+          'gen_ai.output.messages': JOURNAL,
+          'gen_ai.response.text': JOURNAL,
+          'gen_ai.system_instructions': JOURNAL,
+          'gen_ai.request.model': 'claude',
+          'gen_ai.system': 'anthropic',
+          'gen_ai.operation.name': 'chat',
+          'gen_ai.response.id': 'r1',
+          'gen_ai.usage.input_tokens': 12,
+        }),
+      ],
+    };
+
+    expect(scrubEvent(event).spans?.[0]?.data).toEqual({
+      'gen_ai.request.messages': FILTERED,
+      'gen_ai.input.messages': FILTERED,
+      'gen_ai.output.messages': FILTERED,
+      'gen_ai.response.text': FILTERED,
+      'gen_ai.system_instructions': FILTERED,
+      'gen_ai.request.model': 'claude',
+      'gen_ai.system': 'anthropic',
+      'gen_ai.operation.name': 'chat',
+      'gen_ai.response.id': 'r1',
+      'gen_ai.usage.input_tokens': 12,
+    });
+  });
+
+  it('drops a transaction that cannot be scrubbed, and still fails an error event closed', () => {
+    const hostile = new Proxy(
+      {},
+      {
+        ownKeys() {
+          throw new Error('trap');
+        },
+      },
+    );
+
+    expect(scrubEventSafely({ event_id: 'e', type: 'transaction', spans: [span(hostile)] })).toBeNull();
+    expect(scrubEventSafely({ event_id: 'e', extra: hostile as Record<string, unknown> })).toEqual({ event_id: 'e' });
+  });
+  it('masks an assignment that runs to the end of a span description', () => {
+    expect(scrubEvent({ spans: [span({}, 'callback token=xyz')] }).spans?.[0]?.description).toBe(
+      `callback token=${FILTERED}`,
+    );
+  });
+
+  it('leaves odd query-string pairs as they are', () => {
+    const pairs = [['token', null], ['page', 1], ['solo'], [1, 'x'], 'flag', ['email', 'a@b.co']];
+    const event = { request: { query_string: pairs } } as unknown as Event;
+
+    expect(scrubEvent(event).request?.query_string).toEqual([
+      ['token', null],
+      ['page', 1],
+      ['solo'],
+      [1, 'x'],
+      'flag',
+      ['email', FILTERED],
+    ]);
+  });
+  it('keeps the parameters after a masked content parameter in a span description', () => {
+    const event: Event = { spans: [span({}, 'GET https://h.co/a?email=me@example.com&page=2&title=x&limit=5')] };
+
+    expect(scrubEvent(event).spans?.[0]?.description).toBe(
+      `GET https://h.co/a?email=${FILTERED}&page=2&title=${FILTERED}&limit=5`,
+    );
+    expect(scrubText(`title=${FILTERED} ${JOURNAL}`)).toBe(`title=${FILTERED}`);
   });
 });

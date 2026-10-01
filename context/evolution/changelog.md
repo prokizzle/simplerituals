@@ -2,6 +2,34 @@
 
 ## 2026-09-30
 
+- **Scrubber sanitizes spans and the transaction request; `email` is content (GOO-877).**
+  `src/observability/sentryScrub.ts` takes the GoodParts copy's change, which its parity test
+  requires. It now also scrubs a transaction's spans: each span's description and attributes, the trace context's root-span
+  `data`, and the request's `url` and `query_string`. In `url`, `http.url`, `url.full`,
+  `http.target`, `url.path` (any key ending in `url`), and in `http.query`, `url.query`,
+  `http.fragment` and `url.fragment`, the values of `user_id`, `uid`, `token`, `access_token`,
+  `refresh_token`, `apikey`, `api_key`, `key`, `signature`, `sig`, `code`, `email`, `phone` (and
+  any `…token`, `…signature`, `…credential`, `…secret`, `…password`, `…apikey` name, or a content
+  key) become `[Filtered]`, credentials before the host go, and every UUID becomes `[Filtered]`.
+  UUIDs are masked because Supabase storage paths start with the auth uid; Sentry's span grouping
+  parameterises ids anyway, so grouping loses nothing. The path and other parameters stay. Span
+  attributes also go through the content-key denylist at any depth, plus those sensitive keys.
+  `email` joins the content-key denylist. Scanning stays linear (index scans, one split, a
+  fixed-width UUID pattern, input cut at `MAX_SCAN_CHARS`), with hostile-input timing tests.
+  `beforeSendTransactionEvent` already calls `scrubEventSafely`. `src/` only: the runtime stays
+  `ffe7ad89` (iOS) and `476eb73b` (Android), measured before and after.
+  Review follow-ups: `QUOTED_FIELD_START` starts a match only where a hyphenated word does
+  (`(?<![\w-])`), since a bare `\b` made `a-a-a-…` quadratic once every span description and
+  span-data string went through `scrubText`; 300 hostile 16K spans now scrub in about 120 ms.
+  Email addresses are filtered in free text, URL paths and PostgREST filters (bounded index scans
+  from each `@`), and any key ending in `email` or `emailAddress` is content. Fetch, xhr and http
+  breadcrumbs get the span URL treatment for `url`, `http.query` and `http.fragment`; in span data,
+  breadcrumb data and request headers any string that looks like a URL is URL-sanitized at any
+  depth. The request's tuple-form `query_string` and its headers are scrubbed (`Authorization` and
+  `Cookie` filtered). Span descriptions mask `<sensitive>=value` outside a query, keeping
+  SQLSTATE/PostgREST codes. Span URLs mask Firestore document paths and hash-route parameters, the
+  trace context's `data` gets only the span pass, `gen_ai.*` message and instruction attributes are
+  filtered, and a transaction that cannot be scrubbed is dropped rather than sent as a skeleton.
 - **Sentry content scrubbing; replay off (SIM-237, port of GOO-865).** `src/observability/sentryScrub.ts`
   is a copy of GoodParts' scrubber, identical below the header but for quote style, which
   `sentryScrub.test.ts` checks against `apps/goodparts/src/services/sentryScrub.ts`. `App.tsx`
