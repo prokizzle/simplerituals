@@ -63,6 +63,12 @@
   the Simple Rituals Dependabot entry ignores the package at every version. The runtime stays
   `ffe7ad89` (iOS) and `476eb73b` (Android), measured before and after, so OTAs still reach
   build 26.
+- **Unused native modules removed (GOO-798).** `react-native-gesture-handler` and `expo-blur`
+  were declared but used nowhere: no import, no plugin, and nothing in the lockfile depends on
+  them. Both are gone from package.json and the lockfile, which drops dead native code from the
+  binary. It also takes the gesture-handler 2 → 3 step out of SR's SDK 58 upgrade. expo-doctor
+  passes 21/21. Native, so it merges at the 1.0.2 cut.
+
 - **Expo SDK 57 patch alignment for the 1.0.2 build (GOO-797).** `npx expo install --fix` moves
   every SDK-owned package to the current SDK 57 pins: expo 57.0.26, expo-updates 57.0.24, and
   expo-notifications 57.0.21, plus the rest of the expo-* set. expo-updates brings the
