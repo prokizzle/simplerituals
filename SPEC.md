@@ -14,7 +14,7 @@ C5: Reminders 100% on-device via `src/notifications/scheduler.ts`; ⊥ shared ba
 C6: `done` derives from per-day completion docs; ⊥ persist `done` on ritual docs.
 C7: Anonymous auth first; Apple/Google link optional; account switch ! preserve anonymous data.
 C8: Pro = non-consumable lifetime purchase; ⊥ subscription products/copy/actions.
-C9: iOS production ! `EXPO_PUBLIC_RC_IOS_KEY`; Google + Sentry optional/self-disable; Firebase public prod config fallback allowed; private secrets ⊥ client.
+C9: iOS production ! `EXPO_PUBLIC_RC_IOS_KEY`; Android production ! `EXPO_PUBLIC_RC_ANDROID_KEY`; Google + Sentry optional/self-disable; Firebase public prod config fallback allowed; private secrets ⊥ client.
 C10: 200 lines of code per file and one component per file, enforced by `src/sourceShape.test.ts`; Biome lints (root `biome.json`); tests use Vitest + React Native Web aliases.
 C11: Website + ASC metadata ⊥ scope; app code, build config, backend deletion endpoint, tests in scope.
 C12: Existing user changes preserved; `.superpowers/` untouched.
@@ -65,7 +65,7 @@ V16: ritual `done` ∀ → today completion doc only.
 V17: completion write success → optimistic state retained; failure → rollback or explicit retry; rapid writes serialize latest state.
 V18: postpone success → order persisted atomically; any failure → local rollback + visible retry; ⊥ partial remote order.
 V19: startup auth/read failure → error screen + retry; retry success → normal onboarding/feed without restart.
-V20: iOS production missing `EXPO_PUBLIC_RC_IOS_KEY` → preflight/build failure; Google/Sentry optional; Firebase public prod fallback accepted.
+V20: iOS production missing `EXPO_PUBLIC_RC_IOS_KEY` or Android production missing `EXPO_PUBLIC_RC_ANDROID_KEY` → preflight/build failure; Google/Sentry optional; Firebase public prod fallback accepted.
 V21: physical iPhone QA → configured provider link-switch, deletion/revocation, local notifications, lifetime purchase/restore pass.
 V22: `npm audit --omit=dev` critical/high finding → fixed or documented unreachable with owner + follow-up.
 V23: production iOS archive → expected `PrivacyInfo.xcprivacy`, Sign in with Apple entitlement, bundle id, version/build, ⊥ unexpected permissions.

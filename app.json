@@ -20,7 +20,13 @@
       ],
       "expo-web-browser",
       "expo-apple-authentication",
-      "expo-notifications",
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/notification-icon.png",
+          "color": "#4A7A4E"
+        }
+      ],
       "@sentry/react-native",
       "expo-status-bar"
     ],
@@ -108,6 +114,12 @@
       },
       "predictiveBackGestureEnabled": false,
       "package": "com.feelingmindful.simplerituals",
+      "blockedPermissions": [
+        "com.google.android.gms.permission.AD_ID",
+        "android.permission.SYSTEM_ALERT_WINDOW",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE"
+      ],
       "playStoreUrl": "https://play.google.com/store/apps/details?id=com.feelingmindful.simplerituals"
     },
     "web": {
@@ -117,7 +129,7 @@
       "eas": {
         "projectId": "b19d1ada-c689-44aa-a706-d1c379813802"
       },
-      "supportEmail": "nick@prokes.ch",
+      "supportEmail": "support@feelingmindful.com",
       "legal": {
         "privacyUrl": "https://feelingmindful.com/apps/simple-rituals/privacy",
         "termsUrl": "https://feelingmindful.com/apps/simple-rituals/terms"

@@ -551,12 +551,24 @@ describe('Simple Rituals capture paths (SIM-237)', () => {
   const RITUAL = 'Call Mum before her chemo appointment';
   const UID = 'kQ3vT9xZpL0aB7cD8eF1gH2iJ4k2';
 
-  it.each(['ritualId', 'timeKey', 'timeSegment', 'step', 'stage', 'provider', 'code', 'isPro', 'uid', 'source', 'errorType'])(
+  it.each(['ritualId', 'timeKey', 'timeSegment', 'step', 'stage', 'provider', 'code', 'isPro', 'sourceUid', 'destinationUid', 'source', 'errorType'])(
     'leaves %s alone',
     (key) => {
       expect(isContentKey(key)).toBe(false);
     },
   );
+
+  it('filters the auth uid the migration journal reports pass into extra', () => {
+    // journalRefresh.ts reports { uid, source, ...context }; without this the Play Data safety
+    // form would have to list User IDs as collected for Analytics.
+    expect(isContentKey('uid')).toBe(true);
+    expect(scrubData({ uid: UID, source: 'sync-ritual', ritualId: 'r-1', timeSegment: 'morning' })).toEqual({
+      uid: FILTERED,
+      source: 'sync-ritual',
+      ritualId: 'r-1',
+      timeSegment: 'morning',
+    });
+  });
 
   it('filters a ritual whole, and its name and subtitle wherever they sit', () => {
     const scrubbed = scrubData({

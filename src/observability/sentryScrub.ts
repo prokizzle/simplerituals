@@ -161,6 +161,10 @@ const CONTENT_KEYS: ReadonlySet<string> = new Set([
   'customdata',
   // An account's email address (GOO-877). Never content a user wrote, but it names them.
   'email',
+  // The auth uid (SIM Android launch). Pseudonymous, but it is the key every row a person owns
+  // sits under, and Simple Rituals passed it whole into `extra`. Exact key only: `ritualId`,
+  // `sourceUid` and the other ids stay readable. A uid in a URL is caught by SENSITIVE_PARAMS.
+  'uid',
 ]);
 
 /**

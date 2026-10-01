@@ -52,6 +52,21 @@ vi.mock('expo-constants', () => ({
   default: { expoConfig: { version: '0.0.0-test', extra: {} } },
 }));
 
+// react-native-safe-area-context ships a native SafeAreaView whose codegen spec
+// does not evaluate under jsdom. The sheets wrap their content in it (SIM Android
+// edge-to-edge), so stub it once: the view renders as a plain View, insets are zero.
+// Suites that only need useSafeAreaInsets may still override this with their own vi.mock.
+vi.mock('react-native-safe-area-context', async () => {
+  const React = await import('react');
+  const { View } = await import('react-native');
+  const insets = { top: 0, right: 0, bottom: 0, left: 0 };
+  return {
+    SafeAreaView: ({ edges: _edges, ...props }: Record<string, unknown>) => React.createElement(View, props),
+    SafeAreaProvider: ({ children }: { children: unknown }) => children,
+    useSafeAreaInsets: () => insets,
+  };
+});
+
 vi.mock('@expo/vector-icons', async () => {
   const React = await import('react');
   return {

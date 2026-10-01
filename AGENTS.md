@@ -50,8 +50,8 @@ maestro test maestro/enabled-path-smoke.yaml  # single enabled-path device smoke
 ```
 **Production preflight** (`scripts/production-preflight.mjs`) is wired to the
 `eas-build-pre-install` hook, so EAS runs it automatically. It fails the build when an
-iOS `production` build has no `EXPO_PUBLIC_RC_IOS_KEY`, or when any `production` build
-sets `EXPO_PUBLIC_USE_SUPABASE=true`. Run it locally before cutting a release.
+iOS `production` build has no `EXPO_PUBLIC_RC_IOS_KEY`, an Android `production` build has no
+`EXPO_PUBLIC_RC_ANDROID_KEY`, or any `production` build sets `EXPO_PUBLIC_USE_SUPABASE=true`. Run it locally before cutting a release.
 
 ## Architecture
 Expo SDK 57 + React Native 0.86 + TypeScript. State: Zustand (`src/store`). Backend:

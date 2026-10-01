@@ -11,11 +11,11 @@ const extra = (Constants.expoConfig?.extra ?? {}) as LinksExtra;
 export const APP_VERSION = Constants.expoConfig?.version ?? '';
 
 // Legal URLs come from app config (extra.legal) so they aren't faked; the rows
-// guard against an unset value. Support falls back to the project owner's email.
+// guard against an unset value. Support falls back to the public support address.
 export const LINKS = {
   privacy: extra.legal?.privacyUrl ?? '',
   terms: extra.legal?.termsUrl ?? '',
-  support: `mailto:${extra.supportEmail ?? 'nick@prokes.ch'}?subject=${encodeURIComponent('Simple Rituals support')}`,
+  support: `mailto:${extra.supportEmail ?? 'support@feelingmindful.com'}?subject=${encodeURIComponent('Simple Rituals support')}`,
 };
 
 export async function openExternal(url: string, missingMessage: string): Promise<void> {

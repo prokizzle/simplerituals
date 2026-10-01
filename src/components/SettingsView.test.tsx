@@ -1,4 +1,4 @@
-import { describe, it, expect, vi } from 'vitest';
+import { beforeEach, describe, it, expect, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import { SettingsView } from './SettingsView';
 
@@ -15,7 +15,14 @@ vi.mock('../revenuecat/provider', () => ({
   useRevenueCat: () => ({ isPro: false, restorePurchases: vi.fn() }),
 }));
 vi.mock('../revenuecat/config', () => ({ isRevenueCatConfigured: true, ENTITLEMENT_ID: 'full_day' }));
-vi.mock('../firebase/config', () => ({ auth: { currentUser: null } }));
+const authState = vi.hoisted(() => ({ currentUser: null as { isAnonymous: boolean } | null }));
+vi.mock('../firebase/config', () => ({ auth: authState }));
+const providers = vi.hoisted(() => ({ any: true }));
+vi.mock('../auth/signInProviders', () => ({
+  get hasAnySignInProvider() {
+    return providers.any;
+  },
+}));
 vi.mock('../config/links', () => ({ APP_VERSION: '1.0.0' }));
 vi.mock('../notifications/useNudgesToggle', () => ({
   useNudgesToggle: () => ({ nudges: false, toggleNudges: vi.fn() }),
@@ -42,6 +49,34 @@ vi.mock('./settings/useDeleteData', () => ({
 vi.mock('./PaywallView', () => ({ PaywallView: () => null }));
 vi.mock('./SignInSheet', () => ({ SignInSheet: () => null }));
 vi.mock('./GoogleReauthenticationSheet', () => ({ GoogleReauthenticationSheet: () => null }));
+
+beforeEach(() => {
+  authState.currentUser = null;
+  providers.any = true;
+});
+
+describe('SettingsView account card', () => {
+  const card = { name: 'Create an account or sign in' };
+
+  it('offers account creation to an anonymous user when a provider exists', () => {
+    render(<SettingsView />);
+    expect(screen.getByRole('button', card)).toBeInTheDocument();
+  });
+
+  it('hides account creation when the build has no sign-in provider', () => {
+    // Anonymous-only Android: the sheet behind the card would be empty.
+    providers.any = false;
+    render(<SettingsView />);
+    expect(screen.queryByRole('button', card)).toBeNull();
+    expect(screen.queryByText('Create an account')).toBeNull();
+  });
+
+  it('hides account creation from a user who already linked an account', () => {
+    authState.currentUser = { isAnonymous: false };
+    render(<SettingsView />);
+    expect(screen.queryByRole('button', card)).toBeNull();
+  });
+});
 
 describe('SettingsView footer', () => {
   it('shows the app version', () => {

@@ -15,10 +15,6 @@ const mocks = vi.hoisted(() => ({
   rituals: { morning: [], afternoon: [], evening: [] } as Record<string, unknown[]>,
 }));
 
-vi.mock('react-native-safe-area-context', () => ({
-  useSafeAreaInsets: () => ({ top: 0, right: 0, bottom: 0, left: 0 }),
-}));
-
 vi.mock('../revenuecat/provider', () => ({
   useRevenueCat: () => ({ isPro: mocks.isPro }),
 }));

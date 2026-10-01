@@ -4,9 +4,9 @@ import {
   Text,
   StyleSheet,
   Modal,
-  SafeAreaView,
   ActivityIndicator
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { Touchable } from './Touchable';
 import { Colors } from '../design-tokens/colors';
 import { HitTarget } from '../design-tokens/spacing';

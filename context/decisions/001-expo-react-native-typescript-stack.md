@@ -8,6 +8,8 @@ production-ready iOS code plus an Android-compatible build on Expo SDK 57, and �
 pins the runtime floor: "Expo SDK 57 stable only; React Native 0.86; React 19.2.3;
 Node ≥22.13." §C13 scopes the first release to iPhone, with iPad unsupported and
 Android production build/QA deferred but export and type compatibility required.
+(Superseded for Android on 2026-10-01, SIM-229: Android launches from the 1.0.2 commit,
+anonymous-only, with its own production preflight and native config.)
 
 ## Decision
 The stack, as declared in `package.json`, is Expo `~57.0.9`, React Native `0.86.2`,

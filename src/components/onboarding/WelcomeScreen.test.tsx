@@ -1,6 +1,17 @@
-import { describe, it, expect, vi } from 'vitest';
+import { beforeEach, describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { WelcomeScreen } from './WelcomeScreen';
+
+const providers = vi.hoisted(() => ({ any: true }));
+vi.mock('../../auth/signInProviders', () => ({
+  get hasAnySignInProvider() {
+    return providers.any;
+  },
+}));
+
+beforeEach(() => {
+  providers.any = true;
+});
 
 describe('WelcomeScreen', () => {
   it('renders the personal promise without starter-list copy', () => {
@@ -34,5 +45,15 @@ describe('WelcomeScreen', () => {
     expect(
       screen.getByRole('button', { name: 'Sign in to an existing account' })
     ).toBeInTheDocument();
+  });
+
+  it('hides the sign-in link when the build has no sign-in provider', () => {
+    // Anonymous-only Android: there is no account to sign in to, and the
+    // sheet behind the link would offer no provider.
+    providers.any = false;
+    render(<WelcomeScreen onNext={() => {}} onSignIn={() => {}} />);
+    expect(screen.queryByText('Sign in')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Sign in to an existing account' })).toBeNull();
+    expect(screen.getByText(/One small ritual/)).toBeInTheDocument();
   });
 });

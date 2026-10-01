@@ -21,6 +21,8 @@ on:
       # Lint reads the root Biome config and the pinned binary (GOO-821).
       - "biome.json"
       - "tools/biome/**"
+      # The Sentry scrubber parity test reads the GoodParts copy.
+      - "apps/goodparts/src/services/sentryScrub.ts"
       - ".github/workflows/simplerituals.yml"
   push:
     branches:
@@ -32,6 +34,8 @@ on:
       # Lint reads the root Biome config and the pinned binary (GOO-821).
       - "biome.json"
       - "tools/biome/**"
+      # The Sentry scrubber parity test reads the GoodParts copy.
+      - "apps/goodparts/src/services/sentryScrub.ts"
       - ".github/workflows/simplerituals.yml"
 
 concurrency:

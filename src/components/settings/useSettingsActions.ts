@@ -34,13 +34,15 @@ export function useSettingsActions(): SettingsActions {
   const openTerms = () => openExternal(LINKS.terms, 'The terms link isn’t configured yet.');
   const contactSupport = () => openExternal(LINKS.support, 'Support contact isn’t configured.');
 
-  // A deliberate tap always goes to the App Store review form (SIM-228). The in-app
-  // sheet (requestReview) is rationed by iOS and silently declines, so it is kept for
-  // app-initiated asks only. openExternal alerts on a missing or unopenable URL.
+  // A deliberate tap always goes to the store's review page (SIM-228): the App Store
+  // write-review form, or the Play listing. The in-app sheet (requestReview) is
+  // rationed by the OS and silently declines, so it is kept for app-initiated asks
+  // only. openExternal alerts on a missing or unopenable URL; the copy names no
+  // store because the same row ships on iOS and Android.
   const rate = () =>
     openExternal(
       writeReviewUrl(StoreReview.storeUrl()),
-      'The App Store link isn’t configured yet.',
+      'The store link isn’t configured yet.',
     );
 
   return { restore, openPrivacy, openTerms, contactSupport, rate };

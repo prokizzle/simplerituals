@@ -8,6 +8,7 @@ import {
 import { Touchable } from '../Touchable';
 import { Colors } from '../../design-tokens/colors';
 import { Typography } from '../../design-tokens/typography';
+import { hasAnySignInProvider } from '../../auth/signInProviders';
 import type { ScreenProps } from './types';
 
 export function WelcomeScreen({ onNext, onSignIn }: ScreenProps) {
@@ -26,14 +27,17 @@ export function WelcomeScreen({ onNext, onSignIn }: ScreenProps) {
         Create one ritual in your own words in about a minute.
       </Text>
       <View style={{ flex: 1 }} />
-      <Touchable
-        onPress={onSignIn ?? onNext}
-        style={styles.signInBtn}
-        accessibilityRole="button"
-        accessibilityLabel="Sign in to an existing account"
-      accessibilityState={{}}>
-        <Text style={styles.signInText}>Already have an account? <Text style={{ color: Colors.accent, fontWeight: '700' }}>Sign in</Text></Text>
-      </Touchable>
+      {/* No provider (anonymous-only Android) means no account to sign in to. */}
+      {hasAnySignInProvider && (
+        <Touchable
+          onPress={onSignIn ?? onNext}
+          style={styles.signInBtn}
+          accessibilityRole="button"
+          accessibilityLabel="Sign in to an existing account"
+          accessibilityState={{}}>
+          <Text style={styles.signInText}>Already have an account? <Text style={{ color: Colors.accent, fontWeight: '700' }}>Sign in</Text></Text>
+        </Touchable>
+      )}
       <View style={{ flex: 1 }} />
     </ScrollView>
   );

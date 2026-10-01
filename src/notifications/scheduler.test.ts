@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 
+const platform = vi.hoisted(() => ({ OS: 'ios' }));
 const { scheduleMock, cancelMock, getPermMock, reqPermMock, channelMock } = vi.hoisted(() => ({
   scheduleMock: vi.fn(),
   cancelMock: vi.fn(),
@@ -8,7 +9,7 @@ const { scheduleMock, cancelMock, getPermMock, reqPermMock, channelMock } = vi.h
   channelMock: vi.fn(),
 }));
 
-vi.mock('react-native', () => ({ Platform: { OS: 'ios' } }));
+vi.mock('react-native', () => ({ Platform: platform }));
 
 vi.mock('expo-notifications', () => ({
   setNotificationHandler: vi.fn(),
@@ -92,6 +93,32 @@ describe('ensureNotificationPermission', () => {
   beforeEach(() => {
     getPermMock.mockReset();
     reqPermMock.mockReset();
+    channelMock.mockReset();
+    platform.OS = 'ios';
+  });
+
+  it('creates the Android reminder channel before asking, so Android 13+ can prompt', async () => {
+    platform.OS = 'android';
+    const order: string[] = [];
+    channelMock.mockImplementation(async () => { order.push('channel'); });
+    getPermMock.mockImplementation(async () => {
+      order.push('get');
+      return { granted: false, canAskAgain: true };
+    });
+    reqPermMock.mockImplementation(async () => {
+      order.push('request');
+      return { granted: true };
+    });
+
+    expect(await ensureNotificationPermission()).toBe(true);
+    expect(order).toEqual(['channel', 'get', 'request']);
+    expect(channelMock).toHaveBeenCalledWith('reminders', expect.objectContaining({ name: 'Ritual reminders' }));
+  });
+
+  it('creates no channel on iOS', async () => {
+    getPermMock.mockResolvedValue({ granted: true, canAskAgain: true });
+    await ensureNotificationPermission();
+    expect(channelMock).not.toHaveBeenCalled();
   });
 
   it('returns true immediately when already granted', async () => {

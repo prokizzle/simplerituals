@@ -1,11 +1,11 @@
 import React from 'react';
 import {
   Modal,
-  SafeAreaView,
   StyleSheet,
   Text,
   View
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { Touchable } from './Touchable';
 import { useGoogleIdToken } from '../auth/useGoogleSignIn';
 import { Colors } from '../design-tokens/colors';

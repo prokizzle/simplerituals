@@ -62,8 +62,15 @@ export function buildWindowReminders(enabled: EnabledWindows): WindowReminder[] 
   }));
 }
 
-/** Ensure OS permission, requesting once if it has never been asked. */
+/**
+ * Ensure OS permission, requesting once if it has never been asked.
+ *
+ * The reminder channel is created first: Android 13+ shows the
+ * POST_NOTIFICATIONS prompt only once the app has a notification channel, so
+ * asking before the first reschedule would otherwise prompt into nothing.
+ */
 export async function ensureNotificationPermission(): Promise<boolean> {
+  await ensureAndroidChannel();
   const current = await Notifications.getPermissionsAsync();
   if (current.granted) return true;
   if (!current.canAskAgain) return false;

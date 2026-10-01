@@ -50,4 +50,21 @@ describe('settings native actions', () => {
     await act(() => result.current.rate());
     expect(openExternal).toHaveBeenCalledWith('', expect.stringMatching(/\S/));
   });
+
+  it('names no particular store when the link is missing, since the row ships on both', async () => {
+    storeUrl.mockReturnValue(null);
+    const { result } = renderHook(useSettingsActions);
+    await act(() => result.current.rate());
+    const [, missing] = vi.mocked(openExternal).mock.calls[0];
+    expect(missing).toBe('The store link isn’t configured yet.');
+    expect(missing).not.toMatch(/App Store|Google Play/);
+  });
+
+  it('opens the Play listing unchanged on Android', async () => {
+    const play = 'https://play.google.com/store/apps/details?id=com.feelingmindful.simplerituals';
+    storeUrl.mockReturnValue(play);
+    const { result } = renderHook(useSettingsActions);
+    await act(() => result.current.rate());
+    expect(openExternal).toHaveBeenCalledWith(play, expect.any(String));
+  });
 });

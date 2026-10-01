@@ -19,6 +19,7 @@ import { Typography } from '../design-tokens/typography';
 import { FeatureRow } from './FeatureRow';
 import { PaywallProducts } from './PaywallProducts';
 import { defaultLegalCopy } from './paywallLegal';
+import { purchaseFailureAlert } from './purchaseFailure';
 
 interface PaywallViewProps {
   onDismiss: () => void;
@@ -48,10 +49,9 @@ export function PaywallView({ onDismiss, headline, subcopy, legal, features }: P
     try {
       await purchasePackage(pkg);
       onDismiss();
-    } catch (e: any) {
-      if (!e.userCancelled) {
-        Alert.alert('Purchase failed', e.message || 'Please try again.');
-      }
+    } catch (e: unknown) {
+      const alert = purchaseFailureAlert(e, Platform.OS);
+      if (alert) Alert.alert(alert.title, alert.message);
     } finally {
       setPurchasing(false);
     }

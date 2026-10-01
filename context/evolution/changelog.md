@@ -1,5 +1,40 @@
 # Changelog
 
+## 2026-10-01 — Android launch prep: anonymous-only, Play key preflight, native config
+
+- **Preflight requires the Play key.** `scripts/production-preflight.mjs` now fails an Android
+  production build without `EXPO_PUBLIC_RC_ANDROID_KEY`, as it already did iOS without
+  `EXPO_PUBLIC_RC_IOS_KEY`. The first Android binary has to gate afternoon and evening: adding
+  the key later by OTA would lock windows installed users already had for free (the preflight
+  does not run for `eas update`). SPEC C9/V20 and `.env.example` say so; five new preflight tests.
+- **Native config (`app.json`).** `android.blockedPermissions` drops `AD_ID`,
+  `SYSTEM_ALERT_WINDOW` and the two external-storage permissions that dependencies merge in;
+  `VIBRATE` stays for the check-off haptic. `expo-notifications` gets a small icon,
+  `assets/notification-icon.png` (96×96, white on transparent, cut from the adaptive
+  monochrome icon) and the accent `#4A7A4E`. `allowBackup` keeps its default.
+  `extra.supportEmail` is `support@feelingmindful.com` (was a personal address), and
+  `config/links.ts` falls back to the same. **Fingerprint:** iOS `b0e905c3` → `37a1a390`,
+  Android `3f748e77` → `dcf36746`; only `contents/expoConfig` moved. Installed iOS builds stop
+  receiving OTAs from this merge, so it ships with the next iOS store build, and any interim
+  iOS OTA for `b0e905c3` is published from the commit before it.
+- **No sign-in dead end on Android.** New `src/auth/signInProviders.ts` exports
+  `hasAnySignInProvider` (iOS, where Apple exists, or a configured Google client id). Without
+  one, Settings hides "Create an account" and Welcome hides "Already have an account? Sign in".
+  iOS is unchanged. Android launches anonymous-only.
+- **Android polish.** SignInSheet, GoogleReauthenticationSheet, AddRitualSheet and DaysSheet
+  take `SafeAreaView` from `react-native-safe-area-context`: core's is iOS-only and a plain View
+  on Android. The native view measures its own insets inside a Modal and needs no provider; on
+  iOS it pads a page sheet as core's did. A source test keeps core's out; `vitest.setup.ts`
+  stubs the module for jsdom. A pending payment (`PAYMENT_PENDING_ERROR`) now reads "Payment
+  pending: Pro unlocks once Google Play confirms it." (the App Store on iOS) instead of
+  "Purchase failed", via the pure `components/purchaseFailure.ts`. The Rate row's missing-link
+  copy names no store. `ensureNotificationPermission()` creates the reminder channel first,
+  since Android 13+ prompts only once a channel exists.
+- **Sentry: `uid` is filtered.** `observability/sentryScrub.ts` adds `uid` to the content-key
+  denylist, after the GoodParts copy (parity test). The migration-journal reports passed
+  `{ uid, … }` into `extra`, which would have put User IDs under Analytics on the Play Data
+  safety form. Exact key only: `ritualId`, `sourceUid` and the rest stay readable.
+
 ## 2026-09-30
 
 - **Scrubber sanitizes spans and the transaction request; `email` is content (GOO-877).**

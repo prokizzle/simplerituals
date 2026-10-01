@@ -82,16 +82,19 @@ unset").
 
 **The counterweight: a build-time preflight.** `scripts/production-preflight.mjs` is
 wired via `package.json`'s `"eas-build-pre-install": "npm run preflight:production"`
-and exits non-zero when an iOS production build lacks a non-blank purchase key, or when
-any production build enables the alternate backend:
+and exits non-zero when an iOS or Android production build lacks a non-blank purchase key
+for its platform, or when any production build enables the alternate backend:
 
 ```js
 if (iosProduction && !process.env.EXPO_PUBLIC_RC_IOS_KEY?.trim()) { ... }
+if (androidProduction && !process.env.EXPO_PUBLIC_RC_ANDROID_KEY?.trim()) { ... }
 if (production && process.env.EXPO_PUBLIC_USE_SUPABASE === 'true') { ... }
 ```
 
 `src/config/productionPreflight.test.ts` spawns the script and asserts exit status and
-stderr for all three cases.
+stderr for each case. The Android key check was added for the Android launch (SIM-229): an
+Android binary built without it would ship with purchases off, and adding the key later
+by OTA would lock windows early users had been given for free.
 
 The one deliberate exception to the no-fallback rule is the public Firebase production
 config in `src/firebase/config.ts`, permitted by §C9 and V20.

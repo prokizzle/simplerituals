@@ -18,6 +18,7 @@ import { PremiumCard } from './settings/PremiumCard';
 import { useRevenueCat } from '../revenuecat/provider';
 import { isRevenueCatConfigured } from '../revenuecat/config';
 import { auth } from '../firebase/config';
+import { hasAnySignInProvider } from '../auth/signInProviders';
 import { PaywallView } from './PaywallView';
 import { SignInSheet } from './SignInSheet';
 import { GoogleReauthenticationSheet } from './GoogleReauthenticationSheet';
@@ -37,8 +38,10 @@ export function SettingsView({ onBack }: SettingsViewProps) {
   const reducedMotion = useReducedMotion();
   const { isPro } = useRevenueCat();
   // Only offer "Create an account" to anonymous users; a linked user tapping it
-  // would hit a confusing link-failure.
+  // would hit a confusing link-failure. A build with no sign-in provider (the
+  // anonymous-only Android launch) never offers it: the sheet would be empty.
   const isAnonymous = auth?.currentUser?.isAnonymous !== false;
+  const canCreateAccount = isAnonymous && hasAnySignInProvider;
   const [paywallVisible, setPaywallVisible] = useState(false);
   const [signInVisible, setSignInVisible] = useState(false);
   const { nudges, toggleNudges } = useNudgesToggle();
@@ -62,7 +65,7 @@ export function SettingsView({ onBack }: SettingsViewProps) {
           </View>
         </View>
 
-        {isAnonymous && (
+        {canCreateAccount && (
           <Touchable
             style={styles.accountCard}
             onPress={() => setSignInVisible(true)}
