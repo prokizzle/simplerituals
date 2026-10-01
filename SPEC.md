@@ -15,7 +15,7 @@ C6: `done` derives from per-day completion docs; ⊥ persist `done` on ritual do
 C7: Anonymous auth first; Apple/Google link optional; account switch ! preserve anonymous data.
 C8: Pro = non-consumable lifetime purchase; ⊥ subscription products/copy/actions.
 C9: iOS production ! `EXPO_PUBLIC_RC_IOS_KEY`; Google + Sentry optional/self-disable; Firebase public prod config fallback allowed; private secrets ⊥ client.
-C10: ESLint `max-lines`; one component/file; tests use Vitest + React Native Web aliases.
+C10: 200 lines of code per file and one component per file, enforced by `src/sourceShape.test.ts`; Biome lints (root `biome.json`); tests use Vitest + React Native Web aliases.
 C11: Website + ASC metadata ⊥ scope; app code, build config, backend deletion endpoint, tests in scope.
 C12: Existing user changes preserved; `.superpowers/` untouched.
 C13: First release = iPhone; iPad unsupported; Android export/type compatibility required; Android production build/QA deferred.

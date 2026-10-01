@@ -87,6 +87,36 @@ and the pure store helpers in `ritualStore.helpers.ts` need no store at all.
 ## Outcomes
 Outcomes to be documented as project evolves.
 
+## Amendment (2026-09-30, GOO-821): Biome replaces ESLint
+
+Simple Rituals now lints with the monorepo's root Biome install (`biome.json`, binary pinned in
+`tools/biome`). ESLint, typescript-eslint, `eslint-plugin-react` and `eslint-plugin-unicorn` are
+gone, along with `eslint.config.mjs`. The three structural rules survive with the same
+semantics. The limits were set by hand: `biome migrate eslint` silently rewrote the 200-line
+file cap to 300, the 80-line function cap to 50, and added kebab-only filename-case, which this
+app never had.
+
+| Rule | Before (ESLint) | Now |
+|---|---|---|
+| One component per file | `react/no-multi-comp`, error | `src/sourceShape.test.ts`: a second top-level PascalCase function or function const in a `.tsx` fails `npm test`. Biome has no equivalent. |
+| File size | `max-lines` 200, skips blanks and comments, error | `sourceShape.test.ts`: over **200 lines of code** fails. Same counting: blanks and comments skipped. |
+| Function size | `max-lines-per-function` 80, warn | Biome `complexity/noExcessiveLinesPerFunction` **80**, warn, blank lines skipped |
+| `no-typeof-undefined` | unicorn, error | `sourceShape.test.ts` (Biome has no equivalent) |
+| `prefer-includes`, `no-instanceof-array`, `throw-new-error` | unicorn, error | `nursery/useIncludes`, `suspicious/useIsArray`, `style/useThrowNewError`, error |
+| Style warnings | unicorn and core | `useObjectSpread`, `useFlatMap`, `useNumberNamespace`, `noUselessCatchBinding`, `noSubstr`, `useCollapsedElseIf`, warn. `prefer-ternary` and `prefer-logical-operator-over-ternary` have no Biome rule and are dropped. |
+
+**Why the file cap is a test rather than Biome's `noExcessiveLinesPerFile`.** Biome's rule can
+skip blank lines but always counts comments. Measured on 2026-09-30, six files sat over 200
+comment-inclusive lines (the largest at 229), while every file was under 200 lines of code.
+A comment-inclusive cap would make deleting documentation the cheapest way to pass, which the
+Rationale above rules out. Raising Biome's cap to about 230 would pass today, but it would
+tax comments at the margin forever. The test keeps ESLint's exact semantics. Biome's file rule
+stays off for this app.
+
+Function length is comment-inclusive now. At 80 that raises a few more warnings than before,
+which is acceptable because it was always a warning. Tests stay exempt from both caps, and
+`types.ts` / `*.types.ts` from the component rule, as before.
+
 ## Related
 - [Project Intent](../intent/project-intent.md)
 - [Feature: The day's ritual feed](../intent/feature-daily-ritual-feed.md)

@@ -6,7 +6,7 @@ name: Simple Rituals
 # Each skip still took a self-hosted runner and its queue wait. With its own filter, a Simple
 # Rituals change starts one job and a meditation change starts none here.
 #
-# Its install is a plain npm ci, and it lints. The working directory is the app, so a step
+# Its install is a plain npm ci, and it lints with the root Biome install (GOO-821). The working directory is the app, so a step
 # cannot see another app's tree unless it says so.
 #
 # Path-filtered because it is not a required check. A skipped required check never reports
@@ -18,6 +18,9 @@ on:
       - "apps/simplerituals/**"
       # The Context Mesh folder is documentation; nothing this workflow runs reads it.
       - "!apps/simplerituals/context/**"
+      # Lint reads the root Biome config and the pinned binary (GOO-821).
+      - "biome.json"
+      - "tools/biome/**"
       - ".github/workflows/simplerituals.yml"
   push:
     branches:
@@ -26,6 +29,9 @@ on:
       - "apps/simplerituals/**"
       # The Context Mesh folder is documentation; nothing this workflow runs reads it.
       - "!apps/simplerituals/context/**"
+      # Lint reads the root Biome config and the pinned binary (GOO-821).
+      - "biome.json"
+      - "tools/biome/**"
       - ".github/workflows/simplerituals.yml"
 
 concurrency:
@@ -60,6 +66,13 @@ jobs:
 
       - name: Typecheck
         run: npm run typecheck
+
+      # Biome replaced ESLint (GOO-821). The binary is pinned in tools/biome, in a lockfile of
+      # its own, so a Biome bump never moves this app's fingerprint. `npm run lint` runs it
+      # from the repo root against the root biome.json.
+      - name: Install Biome
+        working-directory: tools/biome
+        run: npm ci
 
       - name: Lint
         run: npm run lint

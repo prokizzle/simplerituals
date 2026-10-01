@@ -94,7 +94,24 @@
   config-plugin change. 10.10.2 normalizes bridge errors to the `PurchasesError` shape, which
   keeps `userCancelled`. The Dependabot ignore stays, re-pointed to 1.0.2, so RevenueCat moves only
   with a store build. Native module, so this merges only at the 1.0.2 cut.
-
+- **RevenueCat 10.2.0 → 10.10.2 for the 1.0.2 build (SIM-229).** `react-native-purchases` and
+  `-ui` go back to a caret range at the current release, and the Dependabot ignores that held
+  them (#703) are lifted. The changelog shows no breaking change for this app: the iOS minimum
+  stays 13.0 and there's no config-plugin change. 10.10.2 normalizes bridge errors to the
+  `PurchasesError` shape, and `PaywallView` reads only `userCancelled`, which that shape keeps.
+  Native module, so this merges only at the 1.0.2 cut.
+- **Lint moves from ESLint to Biome (GOO-821).** `npm run lint` now runs the monorepo's root
+  Biome (`biome.json`, pinned in `tools/biome`), and the ESLint, typescript-eslint, react and
+  unicorn devDependencies are removed. Decision 019's size and shape rules keep their exact
+  meaning. One component per file, 200 lines of *code* per file, and the `typeof … ===
+  'undefined'` ban now live in `src/sourceShape.test.ts`, because Biome has no one-component
+  rule and its file cap counts comments. Functions warn at 80 in Biome. The limits were set by
+  hand, since `biome migrate` had turned 200 into 300 and 80 into 50. The Simple Rituals CI lint
+  step installs the pinned Biome. `package.json` scripts are a fingerprint input, so this
+  ships with a store build (SIM-229).
+  Rebased over SIM-237: `src/observability/sentryScrub.ts` (609 code lines) is exempt from the
+  line limit only, as its ESLint `max-lines` override was, because its parity test with the
+  GoodParts copy forbids splitting it. Biome reports 0 errors on `src/observability/`.
 - **RevenueCat pinned back to the version 1.0.1 shipped with, so OTAs reach the App Store build.**
   Dependabot's grouped bump (`93be70d9`) took `react-native-purchases` and `-ui` from 10.2.0 to
   10.10.1. Both are native modules, so the Expo fingerprint moved the iOS runtime from

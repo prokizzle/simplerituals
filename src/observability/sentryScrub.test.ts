@@ -656,7 +656,7 @@ describe('Simple Rituals capture paths (SIM-237)', () => {
     const scrubbed = scrubEvent(event);
 
     expect(JSON.stringify(scrubbed)).not.toContain(RITUAL);
-    expect((scrubbed.extra?.cause as Record<string, unknown>).details).toBe(FILTERED);
+    expect((scrubbed.extra?.cause as Record<string, unknown> | undefined)?.details).toBe(FILTERED);
     expect(scrubbed.extra?.ritualId).toBe('r-1');
   });
 

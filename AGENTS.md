@@ -25,15 +25,15 @@ root — open `context/intent/project-intent.md` to read the first one directly.
 npm install         # setup — Node >= 22.13 required (package.json engines)
 npm run typecheck   # tsc --noEmit
 npm test            # vitest run
-npm run lint        # eslint src  (max-lines is enforced — see Gotchas)
+npm run lint        # Biome, root biome.json (needs `npm ci` in tools/biome once)
 npm start           # expo start  (npm run ios | android | web)
 
 npm run test:watch          # vitest
 npm run test:coverage       # vitest run --coverage
 npm run preflight:production # node scripts/production-preflight.mjs
 ```
-CI (`.github/workflows/ci.yml`) runs typecheck + lint + test on every PR/push
-(lint fails on errors, not warnings). Native auth/notifications/IAP
+CI (`.github/workflows/simplerituals.yml`) runs typecheck + lint + test with coverage on every
+PR/push (lint fails on errors, not warnings). Native auth/notifications/IAP
 need a dev build (`eas build --profile development`) — they do NOT work in Expo Go.
 
 Builds and release checks (not npm scripts — run directly):
@@ -100,11 +100,12 @@ Firebase **Firestore** (project `goodparts-prod`), anonymous auth. IAP: RevenueC
 `/ios` and `/android` are CNG-generated and gitignored — never hand-edit or commit them.
 
 ## Code Style
-- **One component per file.** `react/no-multi-comp` is an ESLint **error**
-  (`ignoreStateless: false`). `types.ts` / `*.types.ts` are exempt.
-- **File size is a hard gate.** `max-lines` = **error at 200** and
-  `max-lines-per-function` = **warning at 80** (both skip blanks and comments; test files
-  are exempt). Extract a hook or a subcomponent instead of growing a file.
+- **One component per file.** `src/sourceShape.test.ts` fails on a `.tsx` file that defines two
+  top-level components. `types.ts` / `*.types.ts` and tests are exempt.
+- **File size is a hard gate.** The same test fails any source file over **200 lines of code**
+  (blanks and comments don't count, so documentation is never the thing to cut). Biome's
+  `noExcessiveLinesPerFunction` **warns at 80**. Tests are exempt from both. Extract a hook or a
+  subcomponent instead of growing a file.
 - **TypeScript strict.** `tsconfig.json` extends `expo/tsconfig.base` with `strict: true`.
   Type public/exported surfaces explicitly; avoid `any`.
 - **Design tokens over literal colors.** Import `Colors`, `Typography`, `Spacing` from
@@ -116,11 +117,12 @@ Firebase **Firestore** (project `goodparts-prod`), anonymous auth. IAP: RevenueC
 - **Explicit accessibility on every touchable.** Declare `accessibilityRole`,
   `accessibilityLabel` and `accessibilityState` inline (see `src/components/settings/Row.tsx`);
   these double as the test selectors.
-- **Lint rules worth knowing:** `unicorn/prefer-includes`, `unicorn/no-instanceof-array`,
-  `unicorn/throw-new-error`, `unicorn/no-typeof-undefined` are errors;
-  `prefer-object-spread` and several unicorn style rules are warnings. RN-hostile unicorn
-  rules (`prevent-abbreviations`, `no-array-for-each`, `prefer-module`, `no-nested-ternary`)
-  are deliberately **off** — don't re-enable them.
+- **Lint rules worth knowing** (root `biome.json`, Simple Rituals override): `useIncludes`,
+  `useIsArray` and `useThrowNewError` are errors, and `sourceShape.test.ts` bans
+  `typeof x === 'undefined'`. `useObjectSpread`, `useFlatMap`, `useNumberNamespace`,
+  `noUselessCatchBinding`, `noSubstr` and `useCollapsedElseIf` are warnings. Abbreviations,
+  `forEach`, CommonJS-for-Metro and nested ternaries are allowed; Biome has no rules against
+  them to switch off.
 
 Follow patterns from `@context/knowledge/patterns/`.
 
@@ -146,8 +148,8 @@ Follow patterns from `@context/knowledge/patterns/`.
   `src/auth/`). Bind RevenueCat to the Firebase uid via `Purchases.logIn(uid)`.
   RC/Google/legal config come from `EXPO_PUBLIC_*` env + `app.json` `extra` — no
   hardcoded fallbacks; features self-disable when unset (`isRevenueCatConfigured`).
-- **ESLint `max-lines`:** file > 200 lines = **error**, function > 80 = warning,
-  one component per file. Extract hooks/subcomponents instead of growing a file.
+- **Size and shape gate (`src/sourceShape.test.ts`):** a file over 200 lines of code fails,
+  and so does a second component in one file; Biome warns on functions over 80 lines. Extract hooks/subcomponents instead of growing a file.
 - **Local `expo run:ios` needs `SENTRY_DISABLE_AUTO_UPLOAD=true`.** The `development`
   and `preview` `eas.json` profiles set it, but a local build inherits nothing from
   EAS, so the "Upload Debug Symbols to Sentry" phase runs, finds no auth token, and
@@ -275,7 +277,7 @@ tells you the actual mapping.
 - Never persist per-day `done` on a ritual doc — it is always derived from completions.
 - Never wire this app to the `feeling-mindful-backend` ritual-reminder Cloud Functions;
   reminders are on-device only.
-- Never grow a file past the 200-line ESLint error or put two components in one file.
+- Never grow a file past 200 lines of code or put two components in one file (`sourceShape.test.ts`).
 - Never flip `EXPO_PUBLIC_USE_SUPABASE=true` for a production build — the preflight rejects it.
 - Never hand-edit or commit `/ios` or `/android`; regenerate with `npx expo prebuild --clean`.
 - Never remove the scoped `@ts-expect-error` on the RN persistence import in
@@ -306,7 +308,7 @@ A change is done only when **all** of these hold:
 - [ ] Changelog updated in `@context/evolution/changelog.md` (plus an
       `@context/knowledge/anti-patterns/*.md` file for anything learned the hard way).
 - [ ] `npm run typecheck` — green.
-- [ ] `npm run lint` — green (0 errors; `max-lines` and `react/no-multi-comp` are errors).
+- [ ] `npm run lint` — green (0 Biome errors; warnings are the ratchet).
 - [ ] `npm test` — green.
 - [ ] For release-affecting work: `npm run preflight:production`, `npx expo-doctor@latest`,
       and `npx expo export --platform ios|android` all pass.

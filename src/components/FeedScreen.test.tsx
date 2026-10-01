@@ -15,12 +15,12 @@ vi.mock('./CompletionSyncBanner', () => ({
 }));
 vi.mock('./TodayTab', () => ({
   TodayTab: ({ onOpenSettings }: { onOpenSettings?: () => void }) => (
-    <button aria-label="Open settings" onClick={onOpenSettings}>Today screen</button>
+    <button type="button" aria-label="Open settings" onClick={onOpenSettings}>Today screen</button>
   ),
 }));
 vi.mock('./SettingsView', () => ({
   SettingsView: ({ onBack }: { onBack?: () => void }) => (
-    <button aria-label="Back to today" onClick={onBack}>Settings screen</button>
+    <button type="button" aria-label="Back to today" onClick={onBack}>Settings screen</button>
   ),
 }));
 vi.mock('./StatsView', () => ({ StatsView: () => null }));
