@@ -15,6 +15,7 @@ import {
 } from '../../firebase/reportDeletionFailure';
 import { revokeAppleAuthorizationCode } from '../../firebase/appleRevocation';
 import { cancelAllReminders } from '../../notifications/scheduler';
+import { notifyAccountReset } from '../../account/accountReset';
 import { useRitualStore } from '../../store/ritualStore';
 import { DELETE_TIMEOUT_MS, withSingleFlightTimeout } from '../../store/writeTimeout';
 
@@ -86,6 +87,9 @@ export function useDeleteData(): DeleteData {
           await cancelAllReminders();
           await AsyncStorage.clear();
           resetStore();
+          // SIM-246: App read the onboarding flag and signed in once, at mount. Without this the
+          // user was left on an empty list with no account and no way to add a ritual.
+          notifyAccountReset();
         },
         onStage: (nextStage) => {
           if (nextStage !== 'failed' && nextStage !== 'succeeded') {

@@ -1,5 +1,18 @@
 # Changelog
 
+## 2026-10-02 — Deleting an account returns to first run with a fresh account (SIM-246)
+
+- Bug: after Settings → Delete account (anonymous or Apple), the app stayed on an empty rituals
+  list with no signed-in account, so no ritual could be created and onboarding never came back.
+  `App.tsx` read the onboarding flag and ran `initialize()` (the anonymous sign-in) once, at mount;
+  the delete flow cleared AsyncStorage and reset the store, but nothing told `App`.
+- Fix: `src/account/accountReset.ts` is a small reset signal. `useDeleteData`'s `clearLocalData`
+  announces it after the store reset, and `useAccountResetRecovery` in `App` answers it by showing
+  onboarding and re-running `initialize()`, which signs in a fresh anonymous account (Firebase has
+  no current user after the delete).
+- JS only: iOS runtime `37a1a390…` and Android `dcf36746…` are unchanged, the 1.0.2 (build 28) line,
+  so it can ship as an OTA.
+
 ## 2026-10-01 — Android launch prep: anonymous-only, Play key preflight, native config
 
 - **Preflight requires the Play key.** `scripts/production-preflight.mjs` now fails an Android

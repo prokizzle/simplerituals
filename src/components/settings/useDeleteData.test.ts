@@ -34,6 +34,8 @@ vi.mock('../../firebase/accountDeletion', () => ({
 vi.mock('../../firebase/reportDeletionFailure', () => ({ reportDeletionFailure }));
 vi.mock('../../firebase/appleRevocation', () => ({ revokeAppleAuthorizationCode: vi.fn() }));
 vi.mock('../../notifications/scheduler', () => ({ cancelAllReminders: vi.fn() }));
+const { notifyAccountReset } = vi.hoisted(() => ({ notifyAccountReset: vi.fn() }));
+vi.mock('../../account/accountReset', () => ({ notifyAccountReset }));
 vi.mock('../../store/ritualStore', () => ({
   useRitualStore: {
     getState: () => ({ uid: 'user-1' }),
@@ -125,6 +127,20 @@ describe('useDeleteData', () => {
 
     expect(reportDeletionFailure).toHaveBeenCalledWith('unknown', error);
     expect(alert).toHaveBeenCalledWith('Deletion unavailable', error.message);
+  });
+
+  // SIM-246: clearing local data used to stop there, leaving App on an empty list with no account.
+  // The reset signal is what sends it back through onboarding with a fresh anonymous session.
+  it.each(['anonymous', 'apple'])('announces an account reset once %s local data is cleared', async (provider) => {
+    mocks.provider = provider;
+    runAccountDeletion.mockResolvedValue(undefined);
+    const { result } = renderHook(useDeleteData);
+    act(() => { result.current.confirmDelete(); });
+    act(() => { confirmDestructive(); });
+    const steps = runAccountDeletion.mock.calls.at(-1)?.[0];
+    expect(notifyAccountReset).not.toHaveBeenCalled();
+    await steps.clearLocalData();
+    expect(notifyAccountReset).toHaveBeenCalledTimes(1);
   });
 
   // Deletion is the one durable path that had no deadline. Firestore's RN build

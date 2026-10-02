@@ -10,6 +10,7 @@ import { StartupErrorView } from './src/components/StartupErrorView';
 import { RevenueCatProvider } from './src/revenuecat/provider';
 import { refreshAfterRollover, useRitualStore } from './src/store/ritualStore';
 import { isOnboardingComplete } from './src/utils/onboardingStorage';
+import { useAccountResetRecovery } from './src/account/useAccountResetRecovery';
 import { ReminderSync } from './src/notifications/ReminderSync';
 import * as Sentry from '@sentry/react-native';
 import { reportHandledError } from './src/utils/reportHandledError';
@@ -77,6 +78,9 @@ function App() {
   useEffect(() => {
     isOnboardingComplete().then((done) => setShowOnboarding(!done));
   }, []);
+
+  // SIM-246: an account deletion returns the app to first run, with a fresh anonymous account.
+  useAccountResetRecovery({ initialize, showOnboarding: () => setShowOnboarding(true) });
 
   // A backgrounded app can be resumed on a later day with yesterday's per-day
   // `done` overlay still in memory. Drop it on foreground, and reload today's
