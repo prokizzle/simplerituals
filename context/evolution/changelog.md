@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-10-04 — Measure the lifetime purchase funnel (SIM-242)
+
+- Each visible full-day paywall presentation records a RevenueCat custom impression. Sentry records
+  paywall source, purchase lifecycle and restore outcome through structured logs protected by a
+  strict allowlist; ritual content, uid and arbitrary error text are removed. The provider's
+  `notePurchaseFlow()` lifecycle and RevenueCat errors retain their existing behavior.
+- Updated the two Simple Rituals App Store Connect vendor numbers in RevenueCat to `94027869`.
+- JS and dashboard configuration only: no dependencies or native config changed. iOS runtime
+  `37a1a390…` and Android runtime `dcf36746…` remain unchanged.
+
 ## 2026-10-02 — Deleting an account returns to first run with a fresh account (SIM-246)
 
 - Bug: after Settings → Delete account (anonymous or Apple), the app stayed on an empty rituals

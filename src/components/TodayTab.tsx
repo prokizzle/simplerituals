@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Alert, View, ScrollView, Modal, StyleSheet } from 'react-native';
+import { Alert, View, ScrollView, StyleSheet } from 'react-native';
 import { Colors } from '../design-tokens/colors';
 import { Spacing, Radius } from '../design-tokens/spacing';
 import { TopBar } from './TopBar';
@@ -10,7 +10,8 @@ import { AddRitualSheet } from './AddRitualSheet';
 import { TierSection } from './TierSection';
 import { EmptyRitualsState } from './EmptyRitualsState';
 import { LockedWindowState } from './LockedWindowState';
-import { PaywallView } from './PaywallView';
+import { FullDayPaywall } from './FullDayPaywall';
+import type { PaywallTrigger } from '../revenuecat/purchaseFunnel';
 import { Ritual, TIER_ORDER, TIMES, TimeOfDay } from '../data/rituals';
 import { useRitualStore } from '../store/ritualStore';
 import { useTodayFeed } from '../hooks/useTodayFeed';
@@ -18,7 +19,6 @@ import { useRevenueCat } from '../revenuecat/provider';
 import { isRevenueCatConfigured } from '../revenuecat/config';
 import { isWindowUnlocked } from '../config/windowAccess';
 import { isTabBarEnabled } from '../config/featureFlags';
-import { getModalAnimationType, useReducedMotion } from '../hooks/useReducedMotion';
 
 interface TodayTabProps {
   // When set (single-page mode), the header's upper-left button opens Settings
@@ -27,7 +27,6 @@ interface TodayTabProps {
 }
 
 export function TodayTab({ onOpenSettings }: TodayTabProps) {
-  const reducedMotion = useReducedMotion();
   const {
     time,
     grouped,
@@ -52,12 +51,17 @@ export function TodayTab({ onOpenSettings }: TodayTabProps) {
   const updateRitual = useRitualStore((s) => s.updateRitual);
   const { isPro } = useRevenueCat();
   const [paywallOpen, setPaywallOpen] = useState(false);
+  const [paywallTrigger, setPaywallTrigger] = useState<PaywallTrigger>('locked_window');
   const [selectedRitual, setSelectedRitual] = useState<Ritual | null>(null);
   const unlocked = isWindowUnlocked(timeSegment, isPro, isRevenueCatConfigured);
   const availableWindows = (['morning', 'afternoon', 'evening'] as TimeOfDay[])
     .filter((window) => isWindowUnlocked(window, isPro, isRevenueCatConfigured));
   const hasAny = TIER_ORDER.some((t) => grouped[t]?.length);
-  const openAdd = () => unlocked ? setAddOpen(true) : setPaywallOpen(true);
+  const openPaywall = (trigger: PaywallTrigger) => {
+    setPaywallTrigger(trigger);
+    setPaywallOpen(true);
+  };
+  const openAdd = () => unlocked ? setAddOpen(true) : openPaywall('add_on_locked');
   const closeEditor = () => {
     setAddOpen(false);
     setSelectedRitual(null);
@@ -86,7 +90,7 @@ export function TodayTab({ onOpenSettings }: TodayTabProps) {
             <LockedWindowState
               windowLabel={TIMES[timeSegment].label}
               windowCopy={TIMES[timeSegment].copy}
-              onUnlock={() => setPaywallOpen(true)}
+              onUnlock={() => openPaywall('locked_window')}
             />
             <View style={isTabBarEnabled ? styles.bottomClearance : styles.bottomClearanceFlat} />
           </>
@@ -176,19 +180,7 @@ export function TodayTab({ onOpenSettings }: TodayTabProps) {
         } : undefined}
       />
 
-      <Modal
-        visible={paywallOpen}
-        animationType={getModalAnimationType(reducedMotion)}
-        presentationStyle="fullScreen"
-        onRequestClose={() => setPaywallOpen(false)}
-      >
-        <PaywallView
-          headline="Unlock your full day"
-          subcopy="Morning is always free. Open the afternoon and evening windows with a one-time purchase."
-          features={['Afternoon window, unlocked', 'Evening window, unlocked', 'Pay once, yours to keep']}
-          onDismiss={() => setPaywallOpen(false)}
-        />
-      </Modal>
+      <FullDayPaywall visible={paywallOpen} trigger={paywallTrigger} onDismiss={() => setPaywallOpen(false)} />
     </View>
   );
 }

@@ -10,7 +10,7 @@
  * lets a test reach the development branch.
  */
 import * as Sentry from '@sentry/react-native';
-import type { Breadcrumb, BreadcrumbHint, Event, Integration } from '@sentry/core';
+import type { Breadcrumb, BreadcrumbHint, Event, Integration, Log } from '@sentry/core';
 import { scrubBreadcrumbSafely, scrubEventSafely } from './sentryScrub';
 
 /**
@@ -86,6 +86,79 @@ export function beforeSendEvent<E extends Event>(event: E): E | null {
 /** `beforeSendTransaction`. Transactions skip `beforeSend`, so they need their own scrub. */
 export function beforeSendTransactionEvent<E extends Event>(event: E): E | null {
   return scrubEventSafely(event);
+}
+
+export type PaywallTrigger = 'locked_window' | 'add_on_locked' | 'settings_card';
+
+export type PurchaseFunnelEvent =
+  | 'paywall_viewed'
+  | 'purchase_started'
+  | 'purchase_completed'
+  | 'purchase_cancelled'
+  | 'purchase_failed'
+  | 'purchase_pending'
+  | 'restore_started'
+  | 'restore_completed'
+  | 'restore_failed';
+
+export type PurchaseFunnelAttributes = {
+  trigger?: PaywallTrigger;
+  error_code?: string;
+  entitled?: boolean;
+};
+
+const PURCHASE_FUNNEL_EVENTS: ReadonlySet<string> = new Set([
+  'paywall_viewed',
+  'purchase_started',
+  'purchase_completed',
+  'purchase_cancelled',
+  'purchase_failed',
+  'purchase_pending',
+  'restore_started',
+  'restore_completed',
+  'restore_failed',
+]);
+
+const PAYWALL_TRIGGERS: ReadonlySet<string> = new Set([
+  'locked_window',
+  'add_on_locked',
+  'settings_card',
+]);
+
+/** Structured logs bypass beforeSend; retain only the explicit purchase-funnel allowlist. */
+export function beforeSendLog(log: Log): Log | null {
+  if (!PURCHASE_FUNNEL_EVENTS.has(log.message)) return null;
+
+  const attributes: Record<string, string | boolean> = {};
+  const values = log.attributes ?? {};
+  if (
+    log.message === 'paywall_viewed' &&
+    typeof values.trigger === 'string' &&
+    PAYWALL_TRIGGERS.has(values.trigger)
+  ) {
+    attributes.trigger = values.trigger;
+  }
+  if (
+    ['purchase_cancelled', 'purchase_failed', 'purchase_pending', 'restore_failed'].includes(log.message) &&
+    typeof values.error_code === 'string' &&
+    /^(?:\d{1,3}|unknown)$/.test(values.error_code)
+  ) {
+    attributes.error_code = values.error_code;
+  }
+  if (log.message === 'restore_completed' && typeof values.entitled === 'boolean') {
+    attributes.entitled = values.entitled;
+  }
+
+  return { ...log, attributes: Object.keys(attributes).length ? attributes : undefined };
+}
+
+/** Funnel logs use only static event names and allowlisted attributes; a Sentry error cannot block IAP. */
+export function logPurchaseFunnelEvent(event: PurchaseFunnelEvent, attributes?: PurchaseFunnelAttributes): void {
+  try {
+    Sentry.logger.info(event, attributes);
+  } catch {
+    // Telemetry must not interrupt a purchase or restore.
+  }
 }
 
 /**

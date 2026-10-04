@@ -106,7 +106,9 @@ exactly what the provider comment forbids.
   stale, unpurchasable price.
 
 ## Outcomes
-Outcomes to be documented as project evolves.
+The provider remains the sole purchase and restore boundary. SIM-242 adds funnel telemetry around
+its existing operations without changing the allowlist, account binding, entitlement refresh, or
+`notePurchaseFlow()` lifecycle. See [Decision 032](032-purchase-funnel-telemetry.md).
 
 ## Related
 - [Project Intent](../intent/project-intent.md)

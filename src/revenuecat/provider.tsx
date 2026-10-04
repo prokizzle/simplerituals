@@ -9,6 +9,7 @@ import { assertLifetimePackage, filterLifetimePackages } from './lifetimeProduct
 import { useRitualStore } from '../store/ritualStore';
 import { reportHandledError } from '../utils/reportHandledError';
 import { notePurchaseFlow } from '../review/reviewPrompt';
+import { trackPurchase, trackRestore } from './purchaseFunnel';
 
 interface RCContextValue {
   customerInfo: CustomerInfo | null;
@@ -73,9 +74,11 @@ export function RevenueCatProvider({ children }: { children: React.ReactNode }) 
     assertLifetimePackage(pkg);
     notePurchaseFlow();
     try {
-      const { customerInfo: info } = await Purchases.purchasePackage(pkg);
-      setCustomerInfo(info);
-      return info;
+      return await trackPurchase(async () => {
+        const { customerInfo: info } = await Purchases.purchasePackage(pkg);
+        setCustomerInfo(info);
+        return info;
+      });
     } finally {
       notePurchaseFlow();
     }
@@ -84,9 +87,11 @@ export function RevenueCatProvider({ children }: { children: React.ReactNode }) 
   const restorePurchases = useCallback(async () => {
     notePurchaseFlow();
     try {
-      const info = await Purchases.restorePurchases();
-      setCustomerInfo(info);
-      return info;
+      return await trackRestore(async () => {
+        const info = await Purchases.restorePurchases();
+        setCustomerInfo(info);
+        return info;
+      }, (info) => Boolean(info.entitlements.active[ENTITLEMENT_ID]?.isActive));
     } finally {
       notePurchaseFlow();
     }

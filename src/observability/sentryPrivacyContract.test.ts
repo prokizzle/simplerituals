@@ -68,6 +68,11 @@ describe('Sentry privacy wiring', () => {
     expect(init).toMatch(/beforeSendTransaction\(event\) \{\s*return beforeSendTransactionEvent\(event\);/);
   });
 
+  it('enables structured logs only with the strict beforeSendLog filter', () => {
+    expect(init).toContain('enableLogs: true');
+    expect(init).toMatch(/^\s*beforeSendLog,$/m);
+  });
+
   it('scrubs breadcrumbs through the service beforeBreadcrumb', () => {
     expect(init).toMatch(/^\s*beforeBreadcrumb,$/m);
   });

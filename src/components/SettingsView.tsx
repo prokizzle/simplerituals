@@ -134,6 +134,8 @@ export function SettingsView({ onBack }: SettingsViewProps) {
         onRequestClose={() => setPaywallVisible(false)}
       >
         <PaywallView
+          visible={paywallVisible}
+          trigger="settings_card"
           headline="Unlock your full day"
           subcopy="Morning is always free. Open the afternoon and evening windows with a one-time purchase."
           features={['Afternoon window, unlocked', 'Evening window, unlocked', 'Pay once, yours to keep']}

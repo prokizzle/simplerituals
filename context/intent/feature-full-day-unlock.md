@@ -22,6 +22,7 @@ A single lifetime price is the clearest possible offer for a small habit app —
 ## Related
 - [Project Intent](project-intent.md)
 - [Decision: Lifetime-Only Purchase Bound to the Account](../decisions/011-revenuecat-lifetime-only-and-uid-bound.md)
+- [Decision: Purchase funnel telemetry](../decisions/032-purchase-funnel-telemetry.md)
 - [Decision: One Source of Truth for the Window Gate](../decisions/012-window-gate-single-source-of-truth.md)
 - [Decision: Self-Disabling Configuration and Release Preflight](../decisions/014-env-and-build-config-self-disable.md)
 - [Pattern: Self-Disabling Config and Pure Gate Modules](../knowledge/patterns/env-self-disable-config-module.md)

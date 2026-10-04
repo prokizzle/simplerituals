@@ -4,16 +4,20 @@ import type { Breadcrumb, Event, Integration } from '@sentry/core';
 import {
   SENTRY_SAMPLE_RATES,
   beforeBreadcrumb,
+  beforeSendLog,
   beforeSendEvent,
   beforeSendTransactionEvent,
   buildSentryIntegrations,
   filterAppBreadcrumb,
+  logPurchaseFunnelEvent,
   sanitizeBreadcrumbUrl,
 } from './sentry';
 import { FILTERED } from './sentryScrub';
 
+const { logInfo } = vi.hoisted(() => ({ logInfo: vi.fn() }));
 vi.mock('@sentry/react-native', () => ({
   breadcrumbsIntegration: vi.fn(() => ({ name: 'Breadcrumbs' })),
+  logger: { info: logInfo },
 }));
 
 const RITUAL = 'Call Mum before her chemo appointment';
@@ -196,5 +200,68 @@ describe('SENTRY_SAMPLE_RATES', () => {
 
   it('sets no profiling rate, since any number, 0 included, makes the SDK add its Hermes profiler', () => {
     expect(SENTRY_SAMPLE_RATES).not.toHaveProperty('profilesSampleRate');
+  });
+});
+
+describe('Sentry purchase funnel logs', () => {
+  it('keeps only the valid trigger from a paywall-viewed log', () => {
+    const result = beforeSendLog({
+      level: 'info',
+      message: 'paywall_viewed',
+      attributes: { trigger: 'settings_card', uid: 'private-uid', ritual: 'private text' },
+    });
+
+    expect(result?.attributes).toEqual({ trigger: 'settings_card' });
+  });
+
+  it('drops a paywall-viewed log with an unknown trigger', () => {
+    const result = beforeSendLog({
+      level: 'info',
+      message: 'paywall_viewed',
+      attributes: { trigger: 'other', uid: 'private-uid' },
+    });
+
+    expect(result?.attributes).toBeUndefined();
+  });
+
+  it('keeps a RevenueCat code and strips unapproved failure attributes', () => {
+    const result = beforeSendLog({
+      level: 'info',
+      message: 'purchase_failed',
+      attributes: { error_code: '20', uid: 'private-uid', message: 'private text' },
+    });
+
+    expect(result?.attributes).toEqual({ error_code: '20' });
+  });
+
+  it('drops malformed error codes and records no other failure properties', () => {
+    const result = beforeSendLog({
+      level: 'info',
+      message: 'restore_failed',
+      attributes: { error_code: 'private error message', entitled: true },
+    });
+
+    expect(result?.attributes).toBeUndefined();
+  });
+
+  it('keeps only the entitlement boolean on restore completion', () => {
+    const result = beforeSendLog({
+      level: 'info',
+      message: 'restore_completed',
+      attributes: { entitled: false, uid: 'private-uid' },
+    });
+
+    expect(result?.attributes).toEqual({ entitled: false });
+  });
+
+  it('drops unrecognized log messages entirely', () => {
+    expect(beforeSendLog({ level: 'info', message: 'user entered ritual title' })).toBeNull();
+  });
+
+  it('uses a static log event and does not let Sentry failures escape', () => {
+    logInfo.mockImplementationOnce(() => { throw new Error('Sentry unavailable'); });
+
+    expect(() => logPurchaseFunnelEvent('purchase_started')).not.toThrow();
+    expect(logInfo).toHaveBeenCalledWith('purchase_started', undefined);
   });
 });

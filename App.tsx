@@ -18,6 +18,7 @@ import {
   SENTRY_SAMPLE_RATES,
   beforeBreadcrumb,
   beforeSendEvent,
+  beforeSendLog,
   beforeSendTransactionEvent,
   buildSentryIntegrations,
 } from './src/observability/sentry';
@@ -32,6 +33,7 @@ const SENTRY_DSN = process.env.EXPO_PUBLIC_SENTRY_DSN;
 if (SENTRY_DSN) {
   Sentry.init({
     dsn: SENTRY_DSN,
+    enableLogs: true,
     // Traces at 5%, profiling off, replay off in both modes (SIM-237); SENTRY_SAMPLE_RATES says why.
     ...SENTRY_SAMPLE_RATES,
     // A ritual's name is private: never attach a screenshot or the view hierarchy to an event.
@@ -46,6 +48,7 @@ if (SENTRY_DSN) {
     beforeSend(event) {
       return beforeSendEvent(event);
     },
+    beforeSendLog,
     // Transactions skip beforeSend; at a 5% trace rate some are sent, so they are scrubbed too.
     beforeSendTransaction(event) {
       return beforeSendTransactionEvent(event);

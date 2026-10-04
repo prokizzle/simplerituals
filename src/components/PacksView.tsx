@@ -171,7 +171,11 @@ export function PacksView() {
         presentationStyle="fullScreen"
         onRequestClose={() => setPaywallVisible(false)}
       >
-        <PaywallView onDismiss={() => setPaywallVisible(false)} />
+        <PaywallView
+          visible={paywallVisible}
+          trigger="add_on_locked"
+          onDismiss={() => setPaywallVisible(false)}
+        />
       </Modal>
     </View>
   );

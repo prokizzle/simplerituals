@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   View,
   Text,
@@ -20,9 +20,12 @@ import { FeatureRow } from './FeatureRow';
 import { PaywallProducts } from './PaywallProducts';
 import { defaultLegalCopy } from './paywallLegal';
 import { purchaseFailureAlert } from './purchaseFailure';
+import { trackPaywallView, type PaywallTrigger } from '../revenuecat/purchaseFunnel';
 
 interface PaywallViewProps {
   onDismiss: () => void;
+  visible: boolean;
+  trigger: PaywallTrigger;
   headline?: string;
   subcopy?: string;
   legal?: string;
@@ -37,12 +40,23 @@ const DEFAULT_FEATURES = [
   'Support independent development',
 ];
 
-export function PaywallView({ onDismiss, headline, subcopy, legal, features }: PaywallViewProps) {
+export function PaywallView({ onDismiss, visible, trigger, headline, subcopy, legal, features }: PaywallViewProps) {
   const { offerings, purchasePackage, restorePurchases, reloadOfferings, isReady } =
     useRevenueCat();
   const [purchasing, setPurchasing] = useState(false);
   const [retrying, setRetrying] = useState(false);
   const insets = useSafeAreaInsets();
+  const wasVisible = useRef(false);
+
+  useEffect(() => {
+    if (!visible) {
+      wasVisible.current = false;
+      return;
+    }
+    if (wasVisible.current) return;
+    wasVisible.current = true;
+    trackPaywallView(trigger);
+  }, [trigger, visible]);
 
   const handlePurchase = async (pkg: PurchasesPackage) => {
     setPurchasing(true);

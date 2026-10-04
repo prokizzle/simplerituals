@@ -35,9 +35,11 @@ vi.mock('./utils/onboardingStorage', () => ({
 vi.mock('./notifications/ReminderSync', () => ({ ReminderSync: () => null }));
 
 type SentryHooks = {
+  enableLogs: boolean;
   beforeSend: (event: object) => unknown;
   beforeSendTransaction: (event: object) => unknown;
   beforeBreadcrumb: (breadcrumb: object) => unknown;
+  beforeSendLog: (log: { message: string; attributes?: Record<string, unknown> }) => unknown;
 };
 
 describe('app native bootstrap', () => {
@@ -60,6 +62,7 @@ describe('app native bootstrap', () => {
     expect(init).toHaveBeenCalledWith(
       expect.objectContaining({
         dsn: 'https://public@example.ingest.sentry.io/1',
+        enableLogs: true,
         tracesSampleRate: 0.05,
         replaysSessionSampleRate: 0,
         replaysOnErrorSampleRate: 0,
@@ -81,5 +84,16 @@ describe('app native bootstrap', () => {
     expect(JSON.stringify(options.beforeSend(event))).not.toContain(ritual);
     expect(JSON.stringify(options.beforeSendTransaction(event))).not.toContain(ritual);
     expect(JSON.stringify(options.beforeBreadcrumb({ category: 'ui', data: { title: ritual } }))).not.toContain(ritual);
+  });
+
+  it('filters structured logs through the purchase-funnel allowlist (SIM-242)', async () => {
+    vi.stubEnv('EXPO_PUBLIC_SENTRY_DSN', 'https://public@example.ingest.sentry.io/1');
+    await import('../App');
+    const options = (init.mock.calls[0] as unknown as [SentryHooks])[0];
+
+    expect(options.beforeSendLog({
+      message: 'paywall_viewed',
+      attributes: { trigger: 'settings_card', ritual: 'private ritual', uid: 'user-1' },
+    })).toEqual({ message: 'paywall_viewed', attributes: { trigger: 'settings_card' } });
   });
 });
