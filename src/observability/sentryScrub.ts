@@ -627,14 +627,21 @@ function isContentKeyIn(key: string, options: ScrubOptions): boolean {
   return isContentKey(key) || (options.filterNames && normalizeKey(key) === NAME_KEY);
 }
 
+/** Map entries while keeping the source array when no child changed. */
+function mapIfChanged<T>(values: T[], scrub: (value: T) => T): T[];
+function mapIfChanged<T>(values: readonly T[], scrub: (value: T) => T): readonly T[];
+function mapIfChanged<T>(values: readonly T[], scrub: (value: T) => T): readonly T[] {
+  const next = values.map(scrub);
+  return next.some((value, index) => value !== values[index]) ? next : values;
+}
+
 function scrubArray(
   values: readonly unknown[],
   options: ScrubOptions,
   depth: number,
   seen: WeakSet<object>,
 ): readonly unknown[] {
-  const next = values.map((value) => scrubAny(value, options, depth + 1, seen));
-  return next.some((value, index) => value !== values[index]) ? next : values;
+  return mapIfChanged(values, (value) => scrubAny(value, options, depth + 1, seen));
 }
 
 /** What `readProperty` returns for a property whose getter threw. */
@@ -755,11 +762,11 @@ export function scrubBreadcrumbSafely(breadcrumb: Breadcrumb): Breadcrumb | null
 function scrubException(exception: Event['exception']): Event['exception'] {
   const values = exception?.values;
   if (!values) return exception;
-  const next = values.map((entry) => {
+  const next = mapIfChanged(values, (entry) => {
     const value = scrubOptionalText(entry.value, MAX_MESSAGE_CHARS);
     return value === entry.value ? entry : { ...entry, value };
   });
-  return next.some((entry, index) => entry !== values[index]) ? { ...exception, values: next } : exception;
+  return next === values ? exception : { ...exception, values: next };
 }
 
 function scrubLogentry(logentry: Event['logentry']): Event['logentry'] {
@@ -786,8 +793,7 @@ function scrubQueryPair(pair: unknown): unknown {
 function scrubQuery(query: QueryString): QueryString {
   if (typeof query === 'string') return scrubQueryString(query);
   if (!Array.isArray(query)) return query && (scrubSpanData(query) as QueryString);
-  const next = query.map(scrubQueryPair);
-  return next.some((pair, index) => pair !== query[index]) ? (next as QueryString) : query;
+  return mapIfChanged(query, scrubQueryPair) as QueryString;
 }
 
 /**
@@ -823,8 +829,7 @@ function scrubSpan(span: Span): Span {
 /** Each span's description and attributes (GOO-877). A transaction carries its child spans here. */
 function scrubSpans(spans: Event['spans']): Event['spans'] {
   if (!spans) return spans;
-  const next = spans.map(scrubSpan);
-  return next.some((span, index) => span !== spans[index]) ? next : spans;
+  return mapIfChanged(spans, scrubSpan);
 }
 
 /**
@@ -847,8 +852,7 @@ function scrubContexts(contexts: Event['contexts']): Event['contexts'] {
 
 function scrubBreadcrumbs(breadcrumbs: Event['breadcrumbs']): Event['breadcrumbs'] {
   if (!breadcrumbs) return breadcrumbs;
-  const next = breadcrumbs.map(scrubBreadcrumb);
-  return next.some((crumb, index) => crumb !== breadcrumbs[index]) ? next : breadcrumbs;
+  return mapIfChanged(breadcrumbs, scrubBreadcrumb);
 }
 
 const SCRUBBED_FIELDS = [

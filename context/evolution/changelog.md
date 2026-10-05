@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-10-03 — Sentry scrubber preserves untouched event arrays
+
+- `src/observability/sentryScrub.ts` takes the GoodParts authority's internal array mapper, as its
+  parity test requires. Exception values, request query pairs, spans and breadcrumbs keep their
+  original arrays whenever none of their children need filtering.
+  
 ## 2026-10-04 — Measure the lifetime purchase funnel (SIM-242)
 
 - Each visible full-day paywall presentation records a RevenueCat custom impression. Sentry records
