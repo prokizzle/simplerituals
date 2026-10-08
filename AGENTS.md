@@ -10,8 +10,9 @@ Load these BEFORE implementing anything. They are the Context Mesh: intent (what
 decisions (which technical choice + why), patterns (how to write the code here).
 
 The leading `@` is the agent file-import prefix (the same one `CLAUDE.md` uses for
-`@AGENTS.md`), not part of the path. On disk these live under `context/` at the repo
-root — open `context/intent/project-intent.md` to read the first one directly.
+`@AGENTS.md`), not part of the path. On disk these live under `apps/simplerituals/context/`
+(the monorepo root has its own, different `context/`) — open
+`apps/simplerituals/context/intent/project-intent.md` to read the first one directly.
 - `@context/intent/project-intent.md` — **always**, first, every task.
 - `@context/intent/feature-*.md` — the feature(s) your change touches (user-facing what/why;
   contains no library names, file paths or architecture by design).
@@ -22,7 +23,7 @@ root — open `context/intent/project-intent.md` to read the first one directly.
 
 ## Commands
 ```bash
-npm install         # setup — Node >= 22.13 required (package.json engines)
+npm install         # setup — Node ^22.22.2 || ^24.15.0 (package.json engines)
 npm run typecheck   # tsc --noEmit
 npm test            # vitest run
 npm run lint        # Biome, root biome.json (needs `npm ci` in tools/biome once)
@@ -32,8 +33,10 @@ npm run test:watch          # vitest
 npm run test:coverage       # vitest run --coverage
 npm run preflight:production # node scripts/production-preflight.mjs
 ```
-CI (`.github/workflows/simplerituals.yml`) runs typecheck + lint + test with coverage on every
-PR/push (lint fails on errors, not warnings). Native auth/notifications/IAP
+CI (`.github/workflows/simplerituals.yml`) runs typecheck + lint + `test:coverage` (thresholds
+enforced; plain `npm test` skips them) on PRs touching this app (lint fails on errors, not
+warnings). It is path-filtered and **not a required check**: auto-merge does not wait for it, so
+confirm it is green before arming. Native auth/notifications/IAP
 need a dev build (`eas build --profile development`) — they do NOT work in Expo Go.
 
 Builds and release checks (not npm scripts — run directly):
@@ -51,14 +54,16 @@ maestro test maestro/enabled-path-smoke.yaml  # single enabled-path device smoke
 **Production preflight** (`scripts/production-preflight.mjs`) is wired to the
 `eas-build-pre-install` hook, so EAS runs it automatically. It fails the build when an
 iOS `production` build has no `EXPO_PUBLIC_RC_IOS_KEY`, an Android `production` build has no
-`EXPO_PUBLIC_RC_ANDROID_KEY`, or any `production` build sets `EXPO_PUBLIC_USE_SUPABASE=true`. Run it locally before cutting a release.
+`EXPO_PUBLIC_RC_ANDROID_KEY`, or any `production` build sets `EXPO_PUBLIC_USE_SUPABASE=true`. Locally it is a no-op unless
+`EAS_BUILD_PROFILE=production` is set.
 
 ## Architecture
 Expo SDK 57 + React Native 0.86 + TypeScript. State: Zustand (`src/store`). Backend:
 Firebase **Firestore** (project `goodparts-prod`), anonymous auth. IAP: RevenueCat.
 `src/`: `components/` (one component per file), `store/`, `data/`, `utils/`,
-`notifications/`, `auth/`, `revenuecat/`, `firebase/`, `design-tokens/`,
-`machines/` (xstate, currently unused), `hooks/`, `config/`.
+`notifications/`, `auth/`, `account/`, `revenuecat/`, `firebase/`, `design-tokens/`,
+`machines/` (xstate, currently unused), `hooks/`, `config/`, `haptics/`, `observability/`,
+`review/`, `updates/`.
 
 ## Project Structure
 ```
@@ -225,7 +230,7 @@ For the Supabase backend (off by default): set `EXPO_PUBLIC_SUPABASE_URL`,
 
 ## OTA updates (EAS Update)
 ```bash
-eas update --branch production --message "…"   # publish to the `production` BRANCH
+eas update --branch production --environment production --message "…"   # publish to the `production` BRANCH; without --environment the bundle lacks EXPO_PUBLIC_RC_* and purchases break
 eas update:list --branch production            # what has been published to it
 eas channel:view production                    # which branch that channel points at
 npx expo-updates fingerprint:generate --platform ios   # what a build will accept
@@ -242,6 +247,10 @@ tells you the actual mapping.
   `@context/decisions/025-eas-update-fingerprint-runtime.md`.
 - **`eas update:configure` silently resets the policy to `appVersion`.** It did that here and
   had to be corrected by hand. Re-check `app.json` after ever running it.
+- **`expo.version` is a fingerprint input.** Bumping it (now 1.0.2) changes the runtime, so an
+  OTA from `main` silently misses older versions. Base a backport on that runtime's **latest
+  update group** commit (`eas update:view <group> --json` → `gitCommitHash`), not the build
+  commit, and check `npx expo-updates runtimeversion:resolve --platform ios` before publishing.
 - A native change (new module, changed `ios`/`android` config, Expo SDK bump) moves the
   fingerprint, so it needs a **new store build** — an OTA cannot cover it. That is correct
   behaviour, not a limitation.
