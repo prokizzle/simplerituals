@@ -80,12 +80,33 @@ export function beforeBreadcrumb(breadcrumb: Breadcrumb, _hint?: BreadcrumbHint)
  * rather than sent as it is or lost.
  */
 export function beforeSendEvent<E extends Event>(event: E): E | null {
-  return scrubEventSafely(event);
+  return withoutUser(scrubEventSafely(event));
 }
 
 /** `beforeSendTransaction`. Transactions skip `beforeSend`, so they need their own scrub. */
 export function beforeSendTransactionEvent<E extends Event>(event: E): E | null {
-  return scrubEventSafely(event);
+  return withoutUser(scrubEventSafely(event));
+}
+
+/**
+ * No JS event leaves with a `user` (GOO-1016). Every app shares one sign-in, so an account id on
+ * Sentry events would let one person's reports be joined across apps. Simple Rituals never sets
+ * a Sentry user (sentryPrivacyContract.test.ts holds that); this drops any user that reaches an
+ * event some other way, the whole object. Structured logs get only their allowlisted attributes
+ * (beforeSendLog), so the SDK's user.* attributes never leave either. App-only, so the shared
+ * scrubber copies stay identical.
+ *
+ * What this cannot reach: the native SDKs send their own reports without passing through
+ * beforeSend. Native crash reports carry Sentry's per-install installation id as the user id
+ * when no user is set (always, here), and release-health sessions carry it as `did`. That id is
+ * random and made by Sentry for this app on this device, never the account id, but every account
+ * on the device shares it. A JS event gains it from the DeviceContext integration before this
+ * runs, so it is dropped here; native-side enrichment after the JS transport cannot be excluded.
+ */
+function withoutUser<E extends Event>(event: E | null): E | null {
+  if (event === null || event.user === undefined) return event;
+  const { user: _dropped, ...rest } = event;
+  return rest as E;
 }
 
 export type PaywallTrigger = 'locked_window' | 'add_on_locked' | 'settings_card';

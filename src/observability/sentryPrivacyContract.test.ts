@@ -13,6 +13,15 @@ import path from 'node:path';
 const LAYOUT = path.join(__dirname, '../../App.tsx');
 const SENTRY_SERVICE = path.join(__dirname, 'sentry.ts');
 
+/** Every non-test .ts/.tsx under `dir`, at any depth. */
+function allSources(dir: string): string[] {
+  return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) return allSources(full);
+    return /\.tsx?$/.test(entry.name) && !/\.test\.tsx?$/.test(entry.name) ? [full] : [];
+  });
+}
+
 /** Every `Sentry.<call>(` under src outside tests and this folder, as `file:call`. */
 function sentryCallSites(root: string, dir = ''): string[] {
   return readdirSync(path.join(root, dir), { withFileTypes: true }).flatMap((entry) => {
@@ -97,6 +106,32 @@ describe('Sentry privacy wiring', () => {
     expect(init).toContain('attachScreenshot: false');
     expect(init).toContain('attachViewHierarchy: false');
     expect(init).toContain('sendDefaultPii: false');
+  });
+
+  it('never sets a Sentry user anywhere in the app, so no account id is attached (GOO-1016)', () => {
+    // Every app shares one sign-in, so an account id on Sentry events would join one person's
+    // reports across apps. Simple Rituals sets no user; beforeSendEvent drops any that appears.
+    // Every non-test .ts/.tsx under src (observability included) and App.tsx; Sentry's own forms
+    // only, so a state setter named setUser is fine.
+    const sentryUser = [
+      /\bSentry\.setUser\s*\(/,
+      /(?:\bscope|Scope\(\))\s*\.\s*setUser\s*\(/,
+      /import\s*\{[^}]*\bsetUser\b[^}]*\}\s*from\s*['"]@sentry\//,
+    ];
+    for (const sample of [
+      'Sentry.setUser({ id })',
+      'Sentry.getCurrentScope().setUser({ id })',
+      'Sentry.withScope((scope) => scope.setUser({ id }))',
+      "import { setUser } from '@sentry/react-native';",
+    ]) {
+      expect(sentryUser.some((pattern) => pattern.test(sample))).toBe(true);
+    }
+    expect(sentryUser.some((pattern) => pattern.test('setUser(next);'))).toBe(false);
+
+    const src = path.join(__dirname, '..');
+    const files = [LAYOUT, ...allSources(src)];
+    const offenders = files.filter((file) => sentryUser.some((pattern) => pattern.test(readFileSync(file, 'utf8'))));
+    expect(offenders).toEqual([]);
   });
 
   it('initialises Sentry exactly once', () => {

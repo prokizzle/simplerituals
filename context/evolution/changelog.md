@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-10-08 — No account id reaches Sentry, and tests hold it (GOO-1016)
+
+- Simple Rituals already sent Sentry no account id (`sendDefaultPii` false, no `Sentry.setUser`;
+  Sentry's last 30 days held only installation-id-shaped user ids). This pins it: the privacy
+  contract test fails if any non-test source sets a Sentry user, and `beforeSendEvent` /
+  `beforeSendTransactionEvent` now drop `user` from every JS event, including the native
+  installation id `DeviceContext` copies onto one. Log user attributes were already dropped by
+  `beforeSendLog`; a test now pins it. Native crash reports and release-health sessions still carry
+  Sentry's per-install installation id; decision 023's amendment lists exactly what reaches Sentry.
+  JS only under `src/`: no `app.json`, version or `package.json` change, so OTA-safe.
+
 ## 2026-10-03 — Sentry scrubber preserves untouched event arrays
 
 - `src/observability/sentryScrub.ts` takes the GoodParts authority's internal array mapper, as its

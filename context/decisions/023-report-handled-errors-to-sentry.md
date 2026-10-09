@@ -139,3 +139,23 @@ proves the whole chain.
 - **Status**: Accepted
 - **Note**: Written during a pre-submission audit that found crash reporting initialised but
   never fed. The source-map half is explicitly unfinished and blocked on a credential.
+
+## Amendment — 2026-10-08: no account id reaches Sentry (GOO-1016)
+
+Every Feeling Mindful app shares one sign-in, so a user id on Sentry events would let one
+person's reports be joined across apps. Simple Rituals never sets a Sentry user and
+`sendDefaultPii` is false; `sentryPrivacyContract.test.ts` scans every non-test `.ts`/`.tsx` under
+`src/` and `App.tsx` for `Sentry.setUser`, a scope's `setUser` or `setUser` imported from Sentry.
+`beforeSendEvent` and `beforeSendTransactionEvent` drop `user` from every JS event, including the
+native installation id the SDK's `DeviceContext` integration copies onto an event that has no user
+(`@sentry/react-native` 7.11.0 `devicecontext.js:38-40`, before `beforeSend`). Structured logs keep
+only their allowlisted attributes (`beforeSendLog`), so the SDK's `user.*` log attributes never
+leave. What still carries an id, the exact list:
+- native crash reports carry Sentry's per-install installation id as the user id, since no user is
+  ever set;
+- release-health sessions carry that installation id as `did`.
+
+That id is random and made by Sentry for this app on this device, never the account id, but every
+account on the device shares it; native reports bypass `beforeSend`. Existing Sentry issues are not
+re-keyed. Sentry's last 30 days held only installation-id-shaped user ids, no uid.
+
