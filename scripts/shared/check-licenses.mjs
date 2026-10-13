@@ -23,7 +23,7 @@
  * MIT for a GPL package. That is out of scope on purpose. This guards against copyleft
  * arriving by accident, and a lockfile edit is part of the reviewed diff, just as an edit to
  * ALLOWED, EXCEPTIONS or the CI step would be. A post-install check would not raise that bar,
- * and the `ci` job installs only apps/goodparts, so it would cover one lockfile of five.
+ * and the `ci` job installs only apps/goodparts, so it would cover one lockfile of nine.
  *
  * USAGE
  *   node scripts/check-licenses.mjs              # exit 0 = every package allowed or excepted
@@ -66,14 +66,18 @@ export const NO_LICENSE = 'NONE';
 
 /** Lockfiles of the store-shipped Expo apps. */
 const MOBILE_LOCKFILES = ['apps/becomingone/package-lock.json', 'apps/goodparts/package-lock.json', 'apps/shanks-awareness/package-lock.json'];
-/** Lockfile of the server-rendered web app. */
-const WEB_LOCKFILES = ['apps/goodparts-web/package-lock.json'];
+/**
+ * Lockfiles of the Next.js web surfaces: goodparts-web (server-rendered) and shanks-web (the
+ * static Shanks Awareness Training marketing site). Neither ships to a device; sharp's libvips
+ * reaches them only through Next.js image optimisation.
+ */
+const WEB_LOCKFILES = ['apps/goodparts-web/package-lock.json', 'apps/shanks-web/package-lock.json'];
 
 /**
  * Reviewed packages outside ALLOWED. `name` matches the package name; `license` must equal
  * the lockfile's string exactly; `lockfiles` lists the only lockfiles the review covers, so a
- * reason that holds for one surface (sharp's LGPL libvips is fine server-side in
- * goodparts-web) does not silently bless the same package in a shipped mobile app.
+ * reason that holds for one surface (sharp's LGPL libvips is fine server-side in the
+ * Next.js web surfaces) does not silently bless the same package in a shipped mobile app.
  */
 export const EXCEPTIONS = [
   {
