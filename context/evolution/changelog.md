@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-10-12 — @supabase/supabase-js 2.116.0 → 2.117.3 (GOO-1080)
+
+- Exact pin and lockfile move to 2.117.3 with every other home (root changelog). This
+  change leaves the fingerprint where GOO-1077 put it (entry below): iOS
+  `20409e5b642ddb57a595b6b9d15fbea60433f037`, Android `0ae7dffba972c3aa0e4b988ebf8e65164a399768`,
+  measured before and after. It ships with GOO-1077's store build.
+
 ## 2026-10-12 — Expo 57 patch refresh and react-native-purchases 10.12.2, store build (GOO-1077)
 
 - `npx expo install expo@~57.0.28 --fix`, then `expo install --check` is clean. Every package stays
