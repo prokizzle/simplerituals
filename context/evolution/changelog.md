@@ -1,5 +1,28 @@
 # Changelog
 
+## 2026-10-12 — Expo 57 patch refresh and react-native-purchases 10.12.2, store build (GOO-1077)
+
+- `npx expo install expo@~57.0.28 --fix`, then `expo install --check` is clean. Every package stays
+  on Expo 57's pins:
+  - expo 57.0.28 and expo-updates 57.0.26;
+  - expo-notifications 57.0.22, which retries push-token requests after a transient failure;
+  - expo-splash-screen 57.0.10 and expo-dev-client 57.0.20;
+  - expo-auth-session 57.0.15 and expo-crypto 57.0.4;
+  - expo-modules-core 57.0.22, which fixes the iOS "app context has been lost" crash.
+- react-native-purchases 10.10.2 → 10.12.2, still an exact pin. PurchasesHybridCommon moves
+  19.3.1 → 19.10.0, and with it purchases-ios 5.94 and purchases-android 10.26. That is native
+  code.
+  - It is the core SDK only: Simple Rituals does not install `react-native-purchases-ui`, so
+    RevenueCatUI fixes in that range, such as purchases-ios #7836 (paywall crash on logout), do not
+    ship. PurchasesHybridCommon 19.8.0's iOS fix for `automaticDeviceIdentifierCollectionEnabled`
+    (#1956) does ship; the app does not set that option.
+- `npm audit --package-lock-only` goes from 0 critical / 23 high / 8 moderate to 0 / 22 / 8.
+- iOS fingerprint `37a1a39038cdd8c20b7613b2df579c49a2515dbe` (93 sources) →
+  `20409e5b642ddb57a595b6b9d15fbea60433f037` (93). Android
+  `dcf3674669c0d152568825c4b1eb4b6e2f0a5467` (96) → `0ae7dffba972c3aa0e4b988ebf8e65164a399768`
+  (96). **Store build, not OTA:** submit both store builds before any OTA targets the new runtime.
+- Typecheck and vitest pass (125 files, 1,183 tests).
+
 ## 2026-10-08 — No account id reaches Sentry, and tests hold it (GOO-1016)
 
 - Simple Rituals already sent Sentry no account id (`sendDefaultPii` false, no `Sentry.setUser`;
