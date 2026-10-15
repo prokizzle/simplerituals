@@ -25,6 +25,10 @@ on:
       - ".gitignore"
       # The Sentry scrubber parity test reads the GoodParts copy.
       - "apps/goodparts/src/services/sentryScrub.ts"
+      # The Test Lab detector sync check reads its authority and both copies (GOO-1112).
+      - "packages/test-lab-device/**"
+      - "scripts/sync-test-lab-device.mjs"
+      - "apps/goodparts/src/services/testLabDevice.ts"
       - ".github/workflows/simplerituals.yml"
   push:
     branches:
@@ -40,6 +44,10 @@ on:
       - ".gitignore"
       # The Sentry scrubber parity test reads the GoodParts copy.
       - "apps/goodparts/src/services/sentryScrub.ts"
+      # The Test Lab detector sync check reads its authority and both copies (GOO-1112).
+      - "packages/test-lab-device/**"
+      - "scripts/sync-test-lab-device.mjs"
+      - "apps/goodparts/src/services/testLabDevice.ts"
       - ".github/workflows/simplerituals.yml"
 
 concurrency:
@@ -74,6 +82,10 @@ jobs:
 
       - name: Typecheck
         run: npm run typecheck
+
+      # GOO-1112, decision 005: this app's Test Lab detector is a generated copy.
+      - name: Check generated Test Lab detector
+        run: node ../../scripts/sync-test-lab-device.mjs --check
 
       # Biome replaced ESLint (GOO-821). The binary is pinned in tools/biome, in a lockfile of
       # its own, so a Biome bump never moves this app's fingerprint. `npm run lint` runs it

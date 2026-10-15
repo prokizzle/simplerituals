@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { AppState, View, StyleSheet } from 'react-native';
+import { AppState, Platform, View, StyleSheet } from 'react-native';
 import { useFonts } from 'expo-font';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
@@ -22,6 +22,7 @@ import {
   beforeSendTransactionEvent,
   buildSentryIntegrations,
 } from './src/observability/sentry';
+import { testLabTags, type AndroidBuildConstants } from './src/observability/testLabDevice';
 import { useOTAUpdates } from './src/hooks/useOTAUpdates';
 import { UpdateBanner } from './src/components/UpdateBanner';
 
@@ -54,6 +55,9 @@ if (SENTRY_DSN) {
       return beforeSendTransactionEvent(event);
     },
   });
+  // Google Play's pre-launch devices are tagged, not dropped (GOO-1112): alert rules leave out
+  // `test_lab:true`. Scope tags are synced to the native SDK, so native crash reports carry them too.
+  Sentry.setTags(testLabTags(Platform.OS, Platform.constants as AndroidBuildConstants));
 }
 
 function App() {

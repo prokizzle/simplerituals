@@ -1,8 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-const { preventAutoHideAsync, init, wrap } = vi.hoisted(() => ({
+const { preventAutoHideAsync, init, setTags, wrap } = vi.hoisted(() => ({
   preventAutoHideAsync: vi.fn(() => Promise.resolve(true)),
   init: vi.fn(),
+  setTags: vi.fn(),
   wrap: vi.fn((component: unknown) => component),
 }));
 
@@ -10,7 +11,7 @@ vi.mock('expo-splash-screen', () => ({
   preventAutoHideAsync,
   hideAsync: vi.fn(),
 }));
-vi.mock('@sentry/react-native', () => ({ init, wrap }));
+vi.mock('@sentry/react-native', () => ({ init, setTags, wrap }));
 vi.mock('expo-font', () => ({ useFonts: () => [true, null] }));
 vi.mock('expo-status-bar', () => ({ StatusBar: () => null }));
 vi.mock('react-native-safe-area-context', () => ({
@@ -54,6 +55,7 @@ describe('app native bootstrap', () => {
     expect(preventAutoHideAsync).toHaveBeenCalledOnce();
     expect(wrap).toHaveBeenCalledOnce();
     expect(init).not.toHaveBeenCalled();
+    expect(setTags).not.toHaveBeenCalled();
   });
 
   it('configures Sentry only when a DSN is present', async () => {
@@ -72,6 +74,10 @@ describe('app native bootstrap', () => {
       }),
     );
     expect(init.mock.calls[0]?.[0]).not.toHaveProperty('profilesSampleRate');
+    // GOO-1112: the Test Lab device tags, set once, after init. Not a pre-launch device here.
+    expect(setTags).toHaveBeenCalledTimes(1);
+    expect(setTags).toHaveBeenCalledWith({});
+    expect(setTags.mock.invocationCallOrder[0]).toBeGreaterThan(init.mock.invocationCallOrder[0]!);
   });
 
   it('scrubs ritual content from every event, transaction and breadcrumb it sends (SIM-237)', async () => {

@@ -125,6 +125,12 @@ describe('beforeBreadcrumb', () => {
 });
 
 describe('beforeSendEvent and beforeSendTransactionEvent', () => {
+  // GOO-1112: alert rules match the Test Lab tags, so the content scrub must keep them.
+  it('keeps the Test Lab tags', () => {
+    const tags = { test_lab: 'true', test_lab_signal: 'prelaunch_build' };
+    expect(beforeSendEvent({ tags } as Event)?.tags).toEqual(tags);
+  });
+
   it('scrub content from an event', () => {
     const event: Event = { extra: { ritualId: 'r', ritual: { n: RITUAL } } };
 
