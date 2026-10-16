@@ -30,7 +30,7 @@ describe('TopBar window locks', () => {
     render(
       <TopBar {...baseProps} onSegmentChange={onSegmentChange} isPro={false} rcConfigured={true} />,
     );
-    fireEvent.click(screen.getByLabelText('afternoon segment'));
+    fireEvent.click(screen.getByLabelText('afternoon segment, locked'));
     expect(onSegmentChange).toHaveBeenCalledWith('afternoon');
   });
 
@@ -38,7 +38,25 @@ describe('TopBar window locks', () => {
     render(<TopBar {...baseProps} isPro={false} rcConfigured={true} />);
 
     expect(screen.getByRole('button', { name: 'morning segment' })).toHaveStyle('min-height: 44px');
-    expect(screen.getByRole('button', { name: 'afternoon segment' })).toHaveStyle('min-height: 44px');
-    expect(screen.getByRole('button', { name: 'evening segment' })).toHaveStyle('min-height: 44px');
+    expect(screen.getByRole('button', { name: 'afternoon segment, locked' })).toHaveStyle('min-height: 44px');
+    expect(screen.getByRole('button', { name: 'evening segment, locked' })).toHaveStyle('min-height: 44px');
+  });
+});
+
+// SIM-201: the lock icon was the only sign a window is locked, so a screen reader never said so.
+describe('TopBar locked windows for screen readers', () => {
+  it('announces a locked window as locked', () => {
+    render(<TopBar {...baseProps} isPro={false} rcConfigured={true} />);
+    expect(screen.getByRole('button', { name: 'afternoon segment, locked' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'evening segment, locked' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'morning segment' })).toBeInTheDocument();
+  });
+
+  it('leaves an unlocked window\'s announcement unchanged', () => {
+    render(<TopBar {...baseProps} isPro={true} rcConfigured={true} />);
+    for (const seg of ['morning', 'afternoon', 'evening']) {
+      expect(screen.getByRole('button', { name: `${seg} segment` })).toBeInTheDocument();
+    }
+    expect(screen.queryByRole('button', { name: /locked/ })).not.toBeInTheDocument();
   });
 });

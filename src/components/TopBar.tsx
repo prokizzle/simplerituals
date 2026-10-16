@@ -59,7 +59,8 @@ export function TopBar({
                 style={[styles.segment, active && styles.segmentActive]}
                 onPress={() => onSegmentChange(seg)}
                 accessibilityRole="button"
-                accessibilityLabel={`${seg} segment`}
+                // The lock icon is decorative; the label carries "locked" for screen readers (SIM-201).
+                accessibilityLabel={locked ? `${seg} segment, locked` : `${seg} segment`}
                 accessibilityState={{ selected: active }}
               >
               <View style={styles.segmentInner}>
@@ -78,7 +79,15 @@ export function TopBar({
                 {/* No style prop: `size`/`color` own the rendering. A style `opacity` would
                       still undercut the contrast floor we enforce on the shared text tokens,
                       and a style `fontSize` would override the `size` prop outright. */}
-                  {locked && <Feather name="lock" size={11} color={Colors.textMuted} />}
+                  {locked && (
+                    <Feather
+                      name="lock"
+                      size={11}
+                      color={Colors.textMuted}
+                      accessibilityElementsHidden
+                      importantForAccessibility="no"
+                    />
+                  )}
               </View>
             </Touchable>
           );

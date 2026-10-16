@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-10-16 — A locked part of the day says so to a screen reader (SIM-201)
+
+- The Today header's segment buttons were labelled only "afternoon segment"; the lock icon was the
+  only sign a window was locked. A locked segment is now labelled "afternoon segment, locked", and
+  the icon is hidden from assistive tech as decoration. An unlocked segment's label is unchanged.
+- JS only (`TopBar.tsx`); ships by OTA.
+
 ## 2026-10-13 — Simple Rituals 1.0.3: store build carrying GOO-1077 and GOO-1080
 
 - `expo.version` 1.0.3 for the store build that ships the Expo 57 patch refresh and react-native-purchases 10.12.2 (GOO-1077) and supabase-js 2.117.3 (GOO-1080). Simple Rituals needed no GOO-1076 lockfile fix, and GOO-1082 (the firebase uninstall) is GoodParts-only. Build numbers come from EAS (`appVersionSource: remote`, `autoIncrement`).
