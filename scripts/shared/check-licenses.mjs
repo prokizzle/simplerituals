@@ -100,6 +100,13 @@ export const EXCEPTIONS = [
       'Build-time source-map upload tool for @sentry/react-native. Functional Source License only restricts building a competing product; each release becomes MIT after two years.',
   },
   {
+    name: /^sentry$/,
+    license: 'FSL-1.1-Apache-2.0',
+    lockfiles: ['backend/worker/package-lock.json'],
+    reason:
+      'The `sentry` CLI, a hard dependency of @sentry/bundler-plugins, which @sentry/node 11 lists as a runtime dependency (GOO-801). The worker imports only the root `@sentry/node` entry, which never loads the bundler plugins (only the ./vite, ./rollup, ./webpack and ./esbuild subpaths do), and the package has no install script, so it sits unused in the image. Functional Source License only restricts building a competing product; each release becomes Apache-2.0 after two years.',
+  },
+  {
     name: /^@img\/sharp-libvips-.+$/,
     license: 'LGPL-3.0-or-later',
     lockfiles: WEB_LOCKFILES,
