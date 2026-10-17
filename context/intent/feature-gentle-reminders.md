@@ -1,7 +1,7 @@
 # Feature: Gentle nudges
 
 ## What
-One quiet reminder a day at the moment each chosen part of the day opens — 6:00, 12:00 and 19:00 — carrying that part of the day's own name and single line of description rather than nagging about specific tasks. They arrive without sound or badge, appear as a plain banner even when the app is open, keep working after the phone restarts, and are removed entirely if the person deletes their account. During first-run setup the person is shown what a nudge looks like and when it would arrive before being asked once for permission; afterwards a single "Gentle nudges" switch in settings turns them on and off. The switch never claims a state it has not achieved.
+One quiet reminder a day at the moment each chosen part of the day opens — 6:00, 12:00 and 19:00 — carrying that part of the day's own name and single line of description rather than nagging about specific tasks. They arrive without sound or badge, appear as a plain banner even when the app is open, keep working after the phone restarts, and are removed entirely if the person deletes their account. During first-run setup the person is shown what a nudge looks like and when it would arrive before being asked once for permission; afterwards a "Gentle nudges" switch in settings turns them on and off, and a switch for each part of the day the person can open chooses which ones arrive. The switch never claims a state it has not achieved.
 
 ## Why
 A ritual you forget is a ritual you did not do, but an app that nags is deleted and an app that begs repeatedly for notification permission is the opposite of calm. One silent, opt-in nudge per part of the day, asked for once at the moment its value is obvious, with a one-tap off switch, is the smallest thing that helps. And because this is the one feature that reaches out unprompted, a switch that disagrees with what the phone is actually doing destroys trust in the whole feature.
@@ -16,7 +16,8 @@ A ritual you forget is a ritual you did not do, but an app that nags is deleted 
 - [ ] First-run setup previews a sample nudge and the times it would arrive before asking for permission, and offers both "Allow gentle nudges" and a way to skip; declining still completes setup and saves the chosen ritual.
 - [ ] The times shown in that preview are the times reminders actually arrive. The preview is never written down separately from what the app schedules, so the two cannot disagree.
 - [ ] The permission request is made only once — someone who has permanently declined is never re-prompted and is instead told to enable notifications for the app in their device settings.
-- [ ] A single switch in settings reflects the saved preference on every visit, moves to on only after reminders are actually scheduled, and moves to off only after they are actually cleared.
+- [ ] The "Gentle nudges" switch in settings reflects the saved preference on every visit, moves to on only after reminders are actually scheduled, and moves to off only after they are actually cleared.
+- [ ] Settings shows a reminder switch for each part of the day the person can open. Turning one off or on saves the choice and, while nudges are on, changes the schedule at once; a failure puts the switch back and says so. A part of the day the person cannot open shows as locked and does nothing. A part of the day the person turned off stays off, through a purchase or an upgrade (SIM-241).
 - [ ] If turning reminders on or off fails, the person is told to try again and the switch does not claim success.
 - [ ] Rapidly tapping the switch does not produce overlapping or contradictory results.
 - [ ] Launching the app re-applies the saved preference, and a failure to do so does not block the app from starting.

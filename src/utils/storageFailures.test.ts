@@ -61,8 +61,8 @@ describe('storage failures are reported and fall back (SIM-207)', () => {
     expectReported('prefs.enabledWindows.read');
   });
 
-  it('saving the reminder windows reports and does not throw', async () => {
-    await expect(setEnabledWindows(ALL_ON)).resolves.toBeUndefined();
+  it('saving the reminder windows reports, does not throw, and says it was not saved', async () => {
+    await expect(setEnabledWindows(ALL_ON)).resolves.toBe(false);
     expectReported('prefs.enabledWindows.write');
   });
 

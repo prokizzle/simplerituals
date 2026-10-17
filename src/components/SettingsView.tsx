@@ -15,6 +15,7 @@ import { Row } from './settings/Row';
 import { SettingsHeader } from './settings/SettingsHeader';
 import { SettingsDaysRow } from './settings/SettingsDaysRow';
 import { PremiumCard } from './settings/PremiumCard';
+import { WindowReminderRows } from './settings/WindowReminderRows';
 import { useRevenueCat } from '../revenuecat/provider';
 import { isRevenueCatConfigured } from '../revenuecat/config';
 import { auth } from '../firebase/config';
@@ -88,7 +89,8 @@ export function SettingsView({ onBack }: SettingsViewProps) {
         )}
 
         <SectionGroup header="Reminders">
-          <Row icon="bell" title="Gentle nudges" toggle={nudges} onToggle={toggleNudges} isLast />
+          <Row icon="bell" title="Gentle nudges" toggle={nudges} onToggle={toggleNudges} />
+          <WindowReminderRows />
         </SectionGroup>
 
         {/* Single-page mode only (onBack is set iff no tab bar): the calendar

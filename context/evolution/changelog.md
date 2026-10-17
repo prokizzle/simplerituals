@@ -14,6 +14,27 @@
   network, so the same-day refresh and the rollover reload no longer report it (`isOfflineRead`,
   `utils/offlineRead.ts`). Every other code is still reported, and both still change nothing.
 - JS only; fingerprint unchanged.
+## 2026-10-16 — A reminder switch for each part of the day in Settings (SIM-241, store build)
+
+- Under "Gentle nudges", Settings lists one switch per part of the day: "Morning reminder",
+  "Afternoon reminder", "Evening reminder" (`WindowReminderRows`, `useWindowReminders`). A switch
+  saves the window set with the version marker, so the one-time repair never overrides it, and
+  while nudges are on it reschedules at once: the saved windows the person can open. A failed
+  reschedule, or a set that could not be saved, restores the switch and the saved set, with an
+  alert: `setEnabledWindows` now resolves whether it saved, and still never throws.
+- A failed reschedule also restores the phone's schedule. It cancels everything before adding, so
+  a failed add could leave some reminders or none; the switch now reschedules the previous
+  unlocked set. If that fails too, it reports "Reminder schedule not restored" and the alert
+  still only asks for a retry.
+- The switches stay disabled until the saved set has loaded, so a tap cannot save the all-on
+  placeholder and turn back on a window the person had switched off.
+- The master switch, the window switches and the launch sync each run as one step under a
+  shared lock (`withReminderLock`), from the preference read to the schedule write. A window
+  tap or a sync that read "nudges on" can no longer reschedule after the master switch's cancel.
+- A part of the day that is not unlocked shows a "LOCKED" badge and no switch. `Row` drops its
+  chevron when the row has no action, so the locked row does not look tappable.
+- A new control, so it ships in a reviewed store build, not by OTA (AGENTS.md). JS only; the
+  fingerprint is unchanged.
 
 ## 2026-10-16 — Full-day buyers get a reminder for each part of the day (SIM-241)
 

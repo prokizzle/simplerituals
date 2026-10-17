@@ -63,12 +63,16 @@ export async function getEnabledWindows(): Promise<EnabledWindows> {
   }
 }
 
-export async function setEnabledWindows(windows: EnabledWindows): Promise<void> {
+/** Resolves true when the set was saved. Never throws. */
+export async function setEnabledWindows(windows: EnabledWindows): Promise<boolean> {
   try {
     await AsyncStorage.setItem(WINDOWS_KEY, JSON.stringify(windows));
     await AsyncStorage.setItem(WINDOWS_VERSION_KEY, WINDOWS_VERSION);
+    return true;
   } catch (error) {
-    // Best effort: an unsaved set reads back as the default next time.
+    // Best effort: an unsaved set reads back as the default next time. The Settings switch
+    // checks the result so it never shows a choice that was not saved (useWindowReminders).
     reportStorageFailure('prefs.enabledWindows.write', error);
+    return false;
   }
 }

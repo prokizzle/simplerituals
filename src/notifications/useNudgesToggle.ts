@@ -7,6 +7,7 @@ import {
   filterUnlockedWindows,
 } from './scheduler';
 import { getNotificationsEnabled, setNotificationsEnabled, getEnabledWindows } from './prefs';
+import { withReminderLock } from './reminderLock';
 import { useRevenueCat } from '../revenuecat/provider';
 import { isRevenueCatConfigured } from '../revenuecat/config';
 
@@ -46,6 +47,9 @@ export function useNudgesToggle(): NudgesToggle {
     inFlight.current = true;
     interacted.current = true;
     try {
+    // The whole change, preference read to schedule write, runs under the shared reminder lock,
+    // so a window switch cannot reschedule between this cancel and the "off" it saves.
+    await withReminderLock(async () => {
     if (nudges) {
       // Cancel first; only mark off once it succeeds, so the toggle never claims
       // reminders are off while the OS still has them scheduled.
@@ -77,6 +81,7 @@ export function useNudgesToggle(): NudgesToggle {
       await setNotificationsEnabled(false);
       Alert.alert('Couldn’t enable reminders', 'Please try again.');
     }
+    });
     } finally {
       inFlight.current = false;
     }

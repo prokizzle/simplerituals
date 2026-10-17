@@ -17,11 +17,13 @@ interface RowProps {
   toggle?: boolean;
   badge?: string;
   isLast?: boolean;
+  /** A switch that is shown but takes no tap yet (a reminder switch before its saved value loads). */
+  disabled?: boolean;
   onToggle?: () => void;
   onPress?: () => void;
 }
 
-export function Row({ icon, title, detail, toggle, badge, isLast, onToggle, onPress }: RowProps) {
+export function Row({ icon, title, detail, toggle, badge, isLast, disabled, onToggle, onPress }: RowProps) {
   // The row's own text names the control, since an explicit label replaces —
   // rather than adds to — the name React Native derives from child text.
   // `detail` is folded in only for the whole-row button, which is the branch
@@ -39,6 +41,7 @@ export function Row({ icon, title, detail, toggle, badge, isLast, onToggle, onPr
         <Touchable
           style={[styles.toggle, toggle && styles.toggleOn]}
           onPress={onToggle}
+          disabled={disabled}
           accessibilityRole="switch"
           accessibilityLabel={title}
           accessibilityState={{ checked: toggle }}
@@ -47,11 +50,14 @@ export function Row({ icon, title, detail, toggle, badge, isLast, onToggle, onPr
       ) : (
         <>
           {detail && <Text style={[Typography.caption, { color: Colors.textMuted }]}>{detail}</Text>}
-          <Text
-            style={{ color: Colors.textMuted, fontSize: 16 }}
-            accessibilityElementsHidden
-            importantForAccessibility="no"
-          >›</Text>
+          {/* A row that does nothing on tap (a locked reminder, SIM-241) gets no chevron. */}
+          {onPress && (
+            <Text
+              style={{ color: Colors.textMuted, fontSize: 16 }}
+              accessibilityElementsHidden
+              importantForAccessibility="no"
+            >›</Text>
+          )}
         </>
       )}
     </>

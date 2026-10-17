@@ -47,6 +47,7 @@ vi.mock('./settings/useDeleteData', () => ({
   }),
 }));
 vi.mock('./PaywallView', () => ({ PaywallView: () => null }));
+vi.mock('./settings/WindowReminderRows', () => ({ WindowReminderRows: () => 'WINDOW_REMINDER_ROWS' }));
 vi.mock('./SignInSheet', () => ({ SignInSheet: () => null }));
 vi.mock('./GoogleReauthenticationSheet', () => ({ GoogleReauthenticationSheet: () => null }));
 
@@ -129,4 +130,12 @@ describe('SettingsView accessibility', () => {
     }
   });
 
+});
+
+describe('SettingsView reminders (SIM-241)', () => {
+  it('lists the per-window reminder switches under Gentle nudges', () => {
+    render(<SettingsView />);
+    expect(screen.getByRole('switch', { name: 'Gentle nudges' })).toBeInTheDocument();
+    expect(screen.getByText('WINDOW_REMINDER_ROWS')).toBeInTheDocument();
+  });
 });

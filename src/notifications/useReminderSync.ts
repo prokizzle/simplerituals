@@ -4,6 +4,7 @@ import { getNotificationsEnabled, getEnabledWindows } from './prefs';
 import { useRevenueCat } from '../revenuecat/provider';
 import { isRevenueCatConfigured } from '../revenuecat/config';
 import { reportHandledError } from '../utils/reportHandledError';
+import { withReminderLock } from './reminderLock';
 
 /**
  * Single owner of the invariant: while nudges are on, the reminders actually
@@ -28,7 +29,9 @@ export function useReminderSync(): void {
 
   useEffect(() => {
     let active = true;
-    (async () => {
+    // Under the shared reminder lock, so a sync that reads "nudges on" cannot reschedule after the
+    // master switch's cancel (withReminderLock).
+    withReminderLock(async () => {
       if (!(await getNotificationsEnabled())) return;
       const windows = filterUnlockedWindows(
         await getEnabledWindows(),
@@ -36,7 +39,7 @@ export function useReminderSync(): void {
         isRevenueCatConfigured,
       );
       if (active) await rescheduleWindowReminders(windows);
-    })().catch((e) => {
+    }).catch((e) => {
       // Silent to the person by design — nothing here was initiated by a tap.
       // But it must not vanish: the toggle still reads "on" while the schedule
       // is stale, and only a deliberate toggle would repair it.
