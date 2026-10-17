@@ -71,9 +71,10 @@ totalCount, next, afterNext }`. `useTodayFeed` subscribes with
 empty list is a real, distinct state (new user / cleared window) handled by the UI's
 empty state."
 
-**The xstate machine is deliberately unwired.** `src/machines/ritualMachine.ts`
-defines a `ritualCompletionMachine` with its own `completedIds`/`postponedIds` sets;
-`AGENTS.md` lists `machines/` as "(xstate, currently unused)".
+**No state machine owns completion.** An unwired xstate machine,
+`src/machines/ritualMachine.ts` (`ritualCompletionMachine`, with its own
+`completedIds`/`postponedIds` sets), sat in the tree with no production caller until SIM-204
+deleted it and dropped `xstate` and `@xstate/react`.
 
 ## Rationale
 Pessimistic writes are unusable latency on a phone and unusable offline, but a naive
@@ -89,9 +90,9 @@ Substituting starter content on an empty read is indistinguishable from a failed
 and silently overrides someone who deliberately cleared a window — hence the explicit
 no-seed-fallback comment.
 
-Rationale for leaving the xstate machine unwired is not documented in the existing
-codebase beyond `AGENTS.md`'s "currently unused"; inferred from implementation: the
-machine keeps `completedIds` in its own context, which would create a second
+The xstate machine was never wired, and its rationale was never written down beyond
+`AGENTS.md`'s "currently unused". Inferred from the implementation: the machine kept
+`completedIds` in its own context, which would have created a second
 unsynchronised owner of `done` — exactly what the derived-completion model in
 Decision 003 exists to prevent.
 

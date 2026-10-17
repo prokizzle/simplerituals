@@ -8,7 +8,7 @@ Move SimpleRituals off the shared `goodparts-prod` Firestore onto the shared Sup
 
 ## 2. Current State
 
-**Framework/stack.** Expo SDK 56.0.8, React Native 0.85.3, React 19.2.3, TypeScript 6.0.3 (`package.json`). State via Zustand 5 + XState 5. EAS builds. RevenueCat (entitlement `Simple Rituals Pro`, `src/revenuecat/config.ts:18`) and Sentry are optional, self-disabling when keys are absent.
+**Framework/stack.** Expo SDK 56.0.8, React Native 0.85.3, React 19.2.3, TypeScript 6.0.3 (`package.json`). State via Zustand 5 (XState removed, SIM-204). EAS builds. RevenueCat (entitlement `Simple Rituals Pro`, `src/revenuecat/config.ts:18`) and Sentry are optional, self-disabling when keys are absent.
 
 **Auth.** Firebase anonymous auth, AsyncStorage-persisted so the uid survives cold starts. `ensureAuthenticated()` resolves the existing uid or calls `signInAnonymously()` (`src/firebase/config.ts:48-78`). Defaults point at `goodparts-prod` and are overridable via `EXPO_PUBLIC_FB_*` (`src/firebase/config.ts:15-21`). Apple/Google upgrade via `linkWithCredential`, with `switched` fallback when the credential already owns an account (`src/firebase/accountLinking.ts:36-56`).
 

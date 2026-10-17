@@ -62,7 +62,7 @@ Expo SDK 57 + React Native 0.86 + TypeScript. State: Zustand (`src/store`). Back
 Firebase **Firestore** (project `goodparts-prod`), anonymous auth. IAP: RevenueCat.
 `src/`: `components/` (one component per file), `store/`, `data/`, `utils/`,
 `notifications/`, `auth/`, `account/`, `revenuecat/`, `firebase/`, `design-tokens/`,
-`machines/` (xstate, currently unused), `hooks/`, `config/`, `haptics/`, `observability/`,
+`hooks/`, `config/`, `haptics/`, `observability/`,
 `review/`, `updates/`.
 
 ## Project Structure
@@ -92,7 +92,6 @@ Firebase **Firestore** (project `goodparts-prod`), anonymous auth. IAP: RevenueC
 │   ├── design-tokens/         # colors, spacing, typography
 │   ├── firebase/              # Firestore/auth implementation behind the facade
 │   ├── hooks/
-│   ├── machines/              # xstate (currently unused)
 │   ├── notifications/         # on-device scheduler
 │   ├── revenuecat/            # lifetime-only IAP
 │   ├── store/                 # zustand store, selectors, write queue, timeouts

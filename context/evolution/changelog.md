@@ -1,5 +1,18 @@
 # Changelog
 
+## 2026-10-16 — Unused xstate machine and both xstate packages removed (SIM-204)
+
+- `src/machines/ritualMachine.ts` and its test are deleted. Nothing imported the machine; it kept
+  its own completed set, which would have been a second owner of `done` (Decision 004).
+- `xstate` and `@xstate/react` are uninstalled, and with them the two packages only they pulled in
+  (`use-isomorphic-layout-effect`, `use-sync-external-store`). The lockfile was regenerated with
+  npm 11.11.0; it only loses entries, and it carries no `libc` selectors before or after.
+- AGENTS.md no longer lists `machines/`; Decisions 001 and 004 record the removal.
+- Fingerprint unchanged, measured before and after: iOS `3c8fc938c45bd8b3210eb040cd0bf5b14ed83eee`
+  (93 sources), Android `9f4fa72c85ff83d7d27f87a4d4cc1751b5014e86` (96). Simple Rituals' fingerprint
+  hashes native modules' `package.json`, the `scripts` field and react-native, not the lockfile, and
+  neither package is native. So this can ship by OTA.
+
 ## 2026-10-16 — A locked part of the day says so to a screen reader (SIM-201)
 
 - The Today header's segment buttons were labelled only "afternoon segment"; the lock icon was the

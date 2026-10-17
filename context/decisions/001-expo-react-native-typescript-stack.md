@@ -20,8 +20,8 @@ six lines — it extends `expo/tsconfig.base` and adds exactly one option,
 State is Zustand (`zustand ^5.0.14`) with `reselect ^5.2.0` selectors; persistence is
 Firebase (`firebase ^12.14.0`) against the shared `goodparts-prod` Firestore project;
 purchases are RevenueCat (`react-native-purchases ^10.2.0`); tests are Vitest
-(`vitest ^4.1.8`). `xstate ^5.32.0` and `@xstate/react ^6.1.0` are installed but the
-machine under `src/machines/` is deliberately unwired (see Decision 004).
+(`vitest ^4.1.8`). `xstate` and `@xstate/react` were installed for an unwired machine
+under `src/machines/`; SIM-204 removed the machine and both packages (see Decision 004).
 
 `ios/` and `android/` are gitignored — `.gitignore` ends with a `# generated native
 folders` section listing `/ios` and `/android` — and are owned by Continuous Native
