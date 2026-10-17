@@ -10,6 +10,7 @@ A ritual you forget is a ritual you did not do, but an app that nags is deleted 
 - [ ] Exactly one daily reminder exists per enabled part of the day, timed to when that part of the day starts, repeating daily rather than firing once.
 - [ ] A reminder never arrives for a part of the day the person cannot open. Someone who has not bought the full day is nudged for the morning only, however their preferences are set — the app does not interrupt them to advertise a purchase.
 - [ ] Buying the full day starts the afternoon and evening reminders straight away, without the person having to turn the switch off and on again; a preference set before buying is honoured the moment it becomes available rather than forgotten.
+- [ ] Finishing first-run setup leaves every part of the day eligible for a reminder, not only the one its ritual belongs to, so buying the full day later actually adds the afternoon and evening nudges (SIM-241). Installs set up before that fix are repaired once.
 - [ ] Reminder text uses that part of the day's own label and description; reminders never play a sound or set a badge, and show as a banner and in the notification list when the app is in the foreground.
 - [ ] Turning off every part of the day leaves no reminders at all; changing which are enabled replaces the whole set rather than leaving a stale one behind.
 - [ ] First-run setup previews a sample nudge and the times it would arrive before asking for permission, and offers both "Allow gentle nudges" and a way to skip; declining still completes setup and saves the chosen ritual.

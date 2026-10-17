@@ -1,6 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { OnboardingView } from './OnboardingView';
+import { ensureNotificationPermission, rescheduleWindowReminders } from '../notifications/scheduler';
+import { setEnabledWindows } from '../notifications/prefs';
 
 const mocks = vi.hoisted(() => ({
   addRitual: vi.fn(),
@@ -32,12 +34,16 @@ vi.mock('../config/featureFlags', () => ({
 vi.mock('../notifications/scheduler', () => ({
   ensureNotificationPermission: vi.fn(),
   rescheduleWindowReminders: vi.fn(),
+  // Same contract as the real gate (unit-tested in scheduler.test.ts): morning is always open.
+  filterUnlockedWindows: (enabled: Record<string, boolean>, isPro: boolean) =>
+    (isPro ? { ...enabled } : { ...enabled, afternoon: false, evening: false }),
 }));
 
 vi.mock('../notifications/prefs', () => ({
   setNotificationsEnabled: vi.fn(),
   setEnabledWindows: vi.fn(),
   windowSetToRecord: vi.fn(),
+  ALL_WINDOWS_ON: { morning: true, afternoon: true, evening: true },
 }));
 
 vi.mock('../utils/onboardingStorage', () => ({
@@ -256,6 +262,56 @@ describe('OnboardingView', () => {
       resolveAdd(true);
       await waitFor(() => expect(mocks.markOnboardingComplete).toHaveBeenCalledOnce());
       expect(mocks.addRitual).toHaveBeenCalledOnce();
+    });
+  });
+
+  // SIM-241: onboarding used to save only the first ritual's window, so a full-day buyer got one
+  // reminder a day for good. The window on screen is a preview, not a choice of windows.
+  describe('reminder windows', () => {
+    const ALL_ON = { morning: true, afternoon: true, evening: true };
+    const ONLY_MORNING = { morning: true, afternoon: false, evening: false };
+
+    async function reachTheNotifyStep() {
+      render(<OnboardingView onComplete={vi.fn()} />);
+      advanceToChoice();
+      createCustomRitual('Window Ritual');
+      await screen.findByText(/Window Ritual is ready/);
+      fireEvent.click(screen.getByText('This feels right'));
+      await screen.findByText(/Would a gentle reminder help/);
+    }
+
+    it('saves every part of the day as on when reminders are skipped', async () => {
+      await reachTheNotifyStep();
+      fireEvent.click(screen.getByRole('button', { name: 'Skip reminders and open Today' }));
+
+      await waitFor(() => expect(mocks.markOnboardingComplete).toHaveBeenCalledOnce());
+      expect(setEnabledWindows).toHaveBeenCalledWith(ALL_ON);
+    });
+
+    it('saves every part of the day but schedules only the morning for a free user', async () => {
+      vi.mocked(ensureNotificationPermission).mockResolvedValue(true);
+      await reachTheNotifyStep();
+      expect(screen.queryByText('Afternoon, a pause')).not.toBeInTheDocument();
+
+      fireEvent.click(screen.getByRole('button', { name: 'Allow gentle nudges' }));
+
+      await waitFor(() => expect(mocks.markOnboardingComplete).toHaveBeenCalledOnce());
+      expect(setEnabledWindows).toHaveBeenCalledWith(ALL_ON);
+      expect(rescheduleWindowReminders).toHaveBeenCalledWith(ONLY_MORNING);
+    });
+
+    it('previews and schedules all three for someone who already has the full day', async () => {
+      mocks.isPro = true;
+      vi.mocked(ensureNotificationPermission).mockResolvedValue(true);
+      await reachTheNotifyStep();
+      // The preview is what will be scheduled (feature-gentle-reminders), so it lists all three.
+      expect(screen.getByText('Afternoon, a pause')).toBeInTheDocument();
+      expect(screen.getByText('Wind-down begins')).toBeInTheDocument();
+
+      fireEvent.click(screen.getByRole('button', { name: 'Allow gentle nudges' }));
+
+      await waitFor(() => expect(mocks.markOnboardingComplete).toHaveBeenCalledOnce());
+      expect(rescheduleWindowReminders).toHaveBeenCalledWith(ALL_ON);
     });
   });
 

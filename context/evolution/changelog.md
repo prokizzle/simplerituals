@@ -1,5 +1,26 @@
 # Changelog
 
+## 2026-10-16 — Full-day buyers get a reminder for each part of the day (SIM-241)
+
+- Bug: onboarding saved only its first ritual's window as on (`selectedWindows = new Set([preview.window])`),
+  and no released build let anyone turn a window on afterwards. So someone who bought the full day
+  kept getting one reminder a day, despite the gentle-reminders promise that buying "starts the
+  afternoon and evening reminders straight away".
+- Fix, JS only:
+  - Onboarding now saves every part of the day as on, and schedules only the windows the person
+    can open (decision 026). Before, a free user whose custom ritual sat in a locked window had that
+    window scheduled.
+  - The permission step previews exactly what is scheduled, with the ritual's own window first.
+  - `getEnabledWindows` repairs a window set that an older onboarding saved, once. Sets saved
+    without the new `simplerituals.enabledWindowsVersion` marker become all on; any set this version
+    saves keeps its marker and is left as it is.
+  - `useReminderSync` was already rescheduling on every entitlement change, so the unlock transition
+    now widens the schedule, on a purchase and on a restore alike.
+- Fingerprint unchanged against main (iOS `3c8fc938`, Android `9f4fa72c`), so it ships by OTA on that
+  runtime. Reaching 1.0.2 (`37a1a390` / `dcf36746`) needs a backport OTA.
+- Not here: the per-window switch in Settings. A new control is a feature, so it ships in a store
+  build, not by OTA (AGENTS.md "Never use OTA to ship features"); it follows separately.
+
 ## 2026-10-16 — NEXT RITUAL follows tier order; postpone stays in its tier; Today opens on the clock (SIM-238)
 
 - One order for Today: Must, Should, Could (then Won't), and list position inside a tier.
@@ -136,6 +157,7 @@
   parity test requires. Exception values, request query pairs, spans and breadcrumbs keep their
   original arrays whenever none of their children need filtering.
   
+
 ## 2026-10-04 — Measure the lifetime purchase funnel (SIM-242)
 
 - Each visible full-day paywall presentation records a RevenueCat custom impression. Sentry records

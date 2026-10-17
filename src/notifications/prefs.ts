@@ -4,7 +4,20 @@ import type { EnabledWindows } from './scheduler';
 
 const ENABLED_KEY = 'simplerituals.notificationsEnabled';
 const WINDOWS_KEY = 'simplerituals.enabledWindows';
-const ALL_ON: EnabledWindows = { morning: true, afternoon: true, evening: true };
+/**
+ * Marks a saved window set as one this version wrote or has already repaired (SIM-241).
+ *
+ * Every 1.0.x onboarding saved only its first ritual's window as on, and no released build let a
+ * person turn a single window off, so a set saved without this marker is that bug rather than a
+ * choice. getEnabledWindows replaces such a set with all on, once. A set saved with the marker
+ * (from onboarding now, or a per-window switch later) is the person's and is kept as it is.
+ */
+const WINDOWS_VERSION_KEY = 'simplerituals.enabledWindowsVersion';
+const WINDOWS_VERSION = '2';
+
+/** Every part of the day on. Locked windows are filtered out at schedule time, never here. */
+export const ALL_WINDOWS_ON: EnabledWindows = Object.freeze({ morning: true, afternoon: true, evening: true });
+const ALL_ON = ALL_WINDOWS_ON;
 
 export function windowSetToRecord(set: Set<TimeOfDay>): EnabledWindows {
   return {
@@ -34,6 +47,11 @@ export async function getEnabledWindows(): Promise<EnabledWindows> {
   try {
     const raw = await AsyncStorage.getItem(WINDOWS_KEY);
     if (!raw) return { ...ALL_ON };
+    if ((await AsyncStorage.getItem(WINDOWS_VERSION_KEY)) !== WINDOWS_VERSION) {
+      // Written by a 1.0.x onboarding: repair it once (see WINDOWS_VERSION_KEY).
+      await setEnabledWindows({ ...ALL_ON });
+      return { ...ALL_ON };
+    }
     return { ...ALL_ON, ...(JSON.parse(raw) as Partial<EnabledWindows>) };
   } catch {
     return { ...ALL_ON };
@@ -43,6 +61,7 @@ export async function getEnabledWindows(): Promise<EnabledWindows> {
 export async function setEnabledWindows(windows: EnabledWindows): Promise<void> {
   try {
     await AsyncStorage.setItem(WINDOWS_KEY, JSON.stringify(windows));
+    await AsyncStorage.setItem(WINDOWS_VERSION_KEY, WINDOWS_VERSION);
   } catch {
     // best-effort
   }

@@ -7,8 +7,8 @@ import {
 } from 'react-native';
 import { Touchable } from './Touchable';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { ensureNotificationPermission, rescheduleWindowReminders } from '../notifications/scheduler';
-import { setNotificationsEnabled, setEnabledWindows as persistEnabledWindows, windowSetToRecord } from '../notifications/prefs';
+import { ensureNotificationPermission, filterUnlockedWindows, rescheduleWindowReminders } from '../notifications/scheduler';
+import { ALL_WINDOWS_ON, setNotificationsEnabled, setEnabledWindows as persistEnabledWindows } from '../notifications/prefs';
 import { Colors } from '../design-tokens/colors';
 import { Typography } from '../design-tokens/typography';
 import { TimeOfDay } from '../data/rituals';
@@ -111,7 +111,7 @@ export function OnboardingView({ onComplete }: OnboardingViewProps) {
       if (!useRitualStore.getState().uid) {
         throw new Error('Not authenticated. Pack not saved');
       }
-      await persistEnabledWindows(windowSetToRecord(selectedWindows));
+      await persistEnabledWindows({ ...ALL_WINDOWS_ON });
       await markOnboardingComplete();
       onComplete();
     } catch {
@@ -137,16 +137,22 @@ export function OnboardingView({ onComplete }: OnboardingViewProps) {
   const selectedPack = availablePacks.find((pack) => pack.id === selectedPackId);
   const previewPack = selectedPack ?? PACKS[0];
   const preview = buildOnboardingPreview(customRitual, previewPack);
-  const selectedWindows = new Set<TimeOfDay>([preview.window]);
+  // SIM-241: every part of the day is saved as on, and only the ones the person can open are
+  // scheduled (decision 026). Saving just the previewed ritual's window, as 1.0.x did, left a
+  // full-day buyer with one reminder a day for good. The preview lists exactly what is scheduled,
+  // with the ritual's own window first so the sample nudge is for it.
+  const remindedWindows = filterUnlockedWindows({ ...ALL_WINDOWS_ON }, isPro, isRevenueCatConfigured);
+  const previewWindows = new Set<TimeOfDay>(
+    [preview.window, ...ONBOARDING_WINDOWS].filter((window) => remindedWindows[window]),
+  );
 
   const handleRequestNotifications = async () => {
     if (!submit.begin()) return;
     try {
-      const windows = windowSetToRecord(selectedWindows);
       const granted = await ensureNotificationPermission();
       if (granted) {
-        await persistEnabledWindows(windows);
-        await rescheduleWindowReminders(windows);
+        await persistEnabledWindows({ ...ALL_WINDOWS_ON });
+        await rescheduleWindowReminders(remindedWindows);
         await setNotificationsEnabled(true);
       } else {
         await setNotificationsEnabled(false);
@@ -196,7 +202,7 @@ export function OnboardingView({ onComplete }: OnboardingViewProps) {
       {step === 2 && <DoneScreen preview={preview} />}
       {step === 3 && (
         <NotifyScreen
-          enabledWindows={selectedWindows}
+          enabledWindows={previewWindows}
           firstRitualName={preview.rituals[0]?.n}
         />
       )}
