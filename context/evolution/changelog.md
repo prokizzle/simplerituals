@@ -1,5 +1,20 @@
 # Changelog
 
+## 2026-10-16 — Local storage failures are reported, not swallowed (SIM-207)
+
+- The six best-effort AsyncStorage catches in `notifications/prefs.ts` and
+  `utils/onboardingStorage.ts` now report through `reportStorageFailure` (`utils/storageFailures.ts`),
+  which calls `reportHandledError` with a stable code, for example `prefs.enabledWindows.read`. The
+  code goes out as a Sentry tag and fingerprint, so each failing preference groups on its own. No
+  stored value is sent.
+- Every fallback is unchanged: the nudges switch reads off, the window set reads all on (a corrupt
+  saved set too), onboarding reads not complete, and no write throws.
+- The other way round for the foreground completion reads (SIM-238): a server-only read that
+  rejects with `unavailable` is the device being offline, expected on any foreground without a
+  network, so the same-day refresh and the rollover reload no longer report it (`isOfflineRead`,
+  `utils/offlineRead.ts`). Every other code is still reported, and both still change nothing.
+- JS only; fingerprint unchanged.
+
 ## 2026-10-16 — Full-day buyers get a reminder for each part of the day (SIM-241)
 
 - Bug: onboarding saved only its first ritual's window as on (`selectedWindows = new Set([preview.window])`),

@@ -1,4 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { reportStorageFailure } from './storageFailures';
 
 const KEY = 'simplerituals.onboardingComplete';
 
@@ -6,7 +7,8 @@ const KEY = 'simplerituals.onboardingComplete';
 export async function isOnboardingComplete(): Promise<boolean> {
   try {
     return (await AsyncStorage.getItem(KEY)) === 'true';
-  } catch {
+  } catch (error) {
+    reportStorageFailure('onboarding.complete.read', error);
     return false;
   }
 }
@@ -14,7 +16,8 @@ export async function isOnboardingComplete(): Promise<boolean> {
 export async function markOnboardingComplete(): Promise<void> {
   try {
     await AsyncStorage.setItem(KEY, 'true');
-  } catch {
-    // best-effort; worst case onboarding shows once more
+  } catch (error) {
+    // Best effort; worst case onboarding shows once more.
+    reportStorageFailure('onboarding.complete.write', error);
   }
 }

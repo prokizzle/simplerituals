@@ -1,6 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import type { TimeOfDay } from '../data/rituals';
 import type { EnabledWindows } from './scheduler';
+import { reportStorageFailure } from '../utils/storageFailures';
 
 const ENABLED_KEY = 'simplerituals.notificationsEnabled';
 const WINDOWS_KEY = 'simplerituals.enabledWindows';
@@ -30,7 +31,8 @@ export function windowSetToRecord(set: Set<TimeOfDay>): EnabledWindows {
 export async function getNotificationsEnabled(): Promise<boolean> {
   try {
     return (await AsyncStorage.getItem(ENABLED_KEY)) === 'true';
-  } catch {
+  } catch (error) {
+    reportStorageFailure('prefs.notificationsEnabled.read', error);
     return false;
   }
 }
@@ -38,8 +40,9 @@ export async function getNotificationsEnabled(): Promise<boolean> {
 export async function setNotificationsEnabled(value: boolean): Promise<void> {
   try {
     await AsyncStorage.setItem(ENABLED_KEY, value ? 'true' : 'false');
-  } catch {
-    // best-effort
+  } catch (error) {
+    // Best effort: the switch only claims what the scheduler achieved (useNudgesToggle).
+    reportStorageFailure('prefs.notificationsEnabled.write', error);
   }
 }
 
@@ -53,7 +56,9 @@ export async function getEnabledWindows(): Promise<EnabledWindows> {
       return { ...ALL_ON };
     }
     return { ...ALL_ON, ...(JSON.parse(raw) as Partial<EnabledWindows>) };
-  } catch {
+  } catch (error) {
+    // An unreadable or corrupt set falls back to every window on.
+    reportStorageFailure('prefs.enabledWindows.read', error);
     return { ...ALL_ON };
   }
 }
@@ -62,7 +67,8 @@ export async function setEnabledWindows(windows: EnabledWindows): Promise<void> 
   try {
     await AsyncStorage.setItem(WINDOWS_KEY, JSON.stringify(windows));
     await AsyncStorage.setItem(WINDOWS_VERSION_KEY, WINDOWS_VERSION);
-  } catch {
-    // best-effort
+  } catch (error) {
+    // Best effort: an unsaved set reads back as the default next time.
+    reportStorageFailure('prefs.enabledWindows.write', error);
   }
 }

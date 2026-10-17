@@ -212,13 +212,15 @@ describe('same-day foreground refresh (SIM-238)', () => {
     h.fail = true;
     useRitualStore.getState().toggleRitual('x');
     await vi.waitFor(() => expect(useRitualStore.getState().completionSyncError).toBe('morning'));
-    loadCompletions.mockRejectedValueOnce({ code: 'unavailable' });
+    loadCompletions.mockRejectedValueOnce({ code: 'unavailable', message: 'Failed to get documents from server. (However, these documents may exist in the local cache.)' });
 
     await refreshOnForeground();
 
     const state = useRitualStore.getState();
     expect(state.todayCompleted.morning).toEqual(['y']);
     expect(state.completions).toEqual(history);
+    // Offline is expected, not an error worth a Sentry event; other read failures still report.
+    expect(reportHandledError).not.toHaveBeenCalledWith('Same-day completion refresh failed', expect.anything());
     h.fail = false;
     await refreshOnForeground();
     await vi.waitFor(() => expect(server().morning).toEqual(['y']));

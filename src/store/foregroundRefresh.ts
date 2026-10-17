@@ -1,6 +1,7 @@
 import { loadCompletions } from '../backend/reads';
 import { windowForClock } from '../data/rituals';
 import { applyCompletions, getTodayId } from '../utils/ritualUtils';
+import { isOfflineRead } from '../utils/offlineRead';
 import { reportHandledError } from '../utils/reportHandledError';
 import { completionClock, overlayChanges, pruneChanges, retryCompletionChanges } from './completionOps';
 import { useRitualStore } from './ritualStore';
@@ -45,7 +46,7 @@ async function refreshSameDay(): Promise<void> {
     // Server only: an offline read must fail here and change nothing, not stand in as today.
     remote = await loadCompletions(uid, { fromServer: true });
   } catch (error) {
-    reportHandledError('Same-day completion refresh failed', error);
+    if (!isOfflineRead(error)) reportHandledError('Same-day completion refresh failed', error);
     return;
   }
   adoptServerDay(uid, today, startedAt, readId, remote);
@@ -84,7 +85,7 @@ export async function refreshAfterRollover(): Promise<void> {
     const untouched = now.rituals === cleared.rituals && now.todayCompleted === cleared.todayCompleted
       && now.completionOps === cleared.completionOps && now.completionsDay === cleared.completionsDay;
     if (untouched) useRitualStore.setState({ completionsDay: staleDay });
-    reportHandledError('Completion reload after day rollover failed', e);
+    if (!isOfflineRead(e)) reportHandledError('Completion reload after day rollover failed', e);
     return;
   }
   adoptServerDay(cleared.uid, today, startedAt, readId, remote);

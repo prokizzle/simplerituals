@@ -88,6 +88,15 @@ describe('refreshAfterRollover', () => {
     expect(useRitualStore.getState().completionsDay).toBe(TODAY);
   });
 
+  it('does not report an offline reload, and still retries it on the next foreground', async () => {
+    resetStore({ completionsDay: '2026-09-21' });
+    loadCompletions.mockRejectedValueOnce({ code: 'unavailable', message: 'Failed to get documents from server. (However, these documents may exist in the local cache.)' });
+
+    await refreshAfterRollover();
+    expect(useRitualStore.getState().completionsDay).toBe('2026-09-21');
+    expect(reportHandledError).not.toHaveBeenCalled();
+  });
+
   it('reads the new day from the server, so an offline cache cannot pose as it (SIM-238 review B)', async () => {
     resetStore({ completionsDay: '2026-09-21' });
     await refreshAfterRollover();
