@@ -26,6 +26,7 @@ vi.mock('./store/ritualStore', () => ({
   useRitualStore: (selector: (state: unknown) => unknown) =>
     selector({ initialize: vi.fn(), isLoading: false }),
 }));
+vi.mock('./store/foregroundRefresh', () => ({ refreshOnForeground: vi.fn() }));
 vi.mock('./utils/onboardingStorage', () => ({
   isOnboardingComplete: () => Promise.resolve(true),
 }));

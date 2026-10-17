@@ -32,7 +32,8 @@ export function enqueueCompletionWrite(key: string, write: () => Promise<void>):
 }
 ```
 
-Completion writes key on `` `${uid}_${today}_${timeKey}` `` (`syncCompletion`); order
+Completion writes key on `` `${uid}_${dayId}_${window}` ``, with the day fixed at the tap
+(`recordCompletionChange`, SIM-238); order
 writes key on `` `${uid}_ritual-order_${timeSegment}` `` (`postponeRitual`). The queued
 order task re-reads current state at execution time — inside the callback it calls
 `get().rituals` again and recomputes `moveRitualToEnd` from that.

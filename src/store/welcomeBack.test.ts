@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Ritual } from '../data/rituals';
+import { findNext } from './ritualSelectors';
 import { isWelcomeBack, pickWelcomeFocus, WELCOME_BACK_GAP_DAYS } from './welcomeBack';
 
 const TODAY = '2026-10-08';
@@ -57,5 +58,14 @@ describe('pickWelcomeFocus', () => {
   it('returns nothing when the window has nothing open', () => {
     expect(pickWelcomeFocus([])).toBeUndefined();
     expect(pickWelcomeFocus([ritual('p', 'wont'), ritual('m', 'must', true)])).toBeUndefined();
+  });
+
+  it('agrees with the hero\'s next ritual (SIM-238)', () => {
+    const lists = [
+      [ritual('s', 'should'), ritual('m', 'must')],
+      [ritual('c', 'could'), ritual('s', 'should'), ritual('m', 'must', true)],
+      [ritual('w', 'wont'), ritual('c', 'could')],
+    ];
+    for (const list of lists) expect(pickWelcomeFocus(list)).toBe(findNext(list));
   });
 });

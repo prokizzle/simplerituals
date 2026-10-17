@@ -8,7 +8,8 @@ import { FeedScreen } from './src/components/FeedScreen';
 import { OnboardingView } from './src/components/OnboardingView';
 import { StartupErrorView } from './src/components/StartupErrorView';
 import { RevenueCatProvider } from './src/revenuecat/provider';
-import { refreshAfterRollover, useRitualStore } from './src/store/ritualStore';
+import { useRitualStore } from './src/store/ritualStore';
+import { refreshOnForeground } from './src/store/foregroundRefresh';
 import { isOnboardingComplete } from './src/utils/onboardingStorage';
 import { useAccountResetRecovery } from './src/account/useAccountResetRecovery';
 import { ReminderSync } from './src/notifications/ReminderSync';
@@ -93,11 +94,12 @@ function App() {
   // `done` overlay still in memory. Drop it on foreground, and reload today's
   // completions so the fresh day starts from the server's record. A failed
   // reload un-stamps the day so the next foreground tries again — see
-  // refreshAfterRollover.
+  // refreshAfterRollover. On the same day, re-read today's completions so one
+  // made on another device shows here (SIM-238) — see refreshOnForeground.
   useEffect(() => {
     const subscription = AppState.addEventListener('change', (nextState) => {
       if (nextState !== 'active') return;
-      void refreshAfterRollover();
+      void refreshOnForeground();
     });
     return () => subscription.remove();
   }, []);

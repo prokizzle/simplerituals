@@ -40,7 +40,10 @@ async function step<T>(stage: LinkStage, context: SwitchContext, run: () => Prom
 
 async function rebindRitualStore(uid: string): Promise<void> {
   const { useRitualStore } = await import('../store/ritualStore');
-  useRitualStore.setState({ uid, isAuthenticated: true, error: null });
+  const { completionStateFor } = await import('../store/ritualStore.helpers');
+  // A failed tap from the previous account would keep the retry banner up with nothing to retry.
+  const { completionOps } = useRitualStore.getState();
+  useRitualStore.setState({ uid, isAuthenticated: true, error: null, ...completionStateFor(completionOps, uid) });
   try {
     await useRitualStore.getState().loadCompletions();
     await useRitualStore.getState().loadRituals();

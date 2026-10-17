@@ -29,7 +29,10 @@ export function isWelcomeBack(completions: CompletionMap, todayId: string): bool
   return lastKept !== null && daysBetween(lastKept, todayId) >= WELCOME_BACK_GAP_DAYS;
 }
 
-/** The first open Must in the window, else the ritual the hero would show anyway. */
+/**
+ * The first open Must in the window, else the ritual the hero would show anyway. Next follows
+ * tier order (SIM-238), so that is exactly the hero's next ritual.
+ */
 export function pickWelcomeFocus(list: Ritual[]): Ritual | undefined {
-  return list.find((r) => !r.done && r.tier === 'must') ?? findNext(list);
+  return findNext(list);
 }

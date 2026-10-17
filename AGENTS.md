@@ -147,7 +147,8 @@ Follow patterns from `@context/knowledge/patterns/`.
   doc holds only the durable definition; `done` is NEVER persisted on it — it's
   overlaid from today's completion doc on load. `src/store/ritualStore.ts`:
   `initialize` loads completions FIRST, then `loadRituals` does the single overlay
-  (`applyCompletions`); `toggleRitual`/`syncCompletion` write the completion doc only.
+  (`applyCompletions`); `toggleRitual` writes the completion doc only, one tap at a time
+  (`recordCompletionChange` in `src/store/completionOps.ts`, SIM-238), never a whole set.
 - **Anonymous-only auth** with optional account linking (Apple/Google in
   `src/auth/`). Bind RevenueCat to the Firebase uid via `Purchases.logIn(uid)`.
   RC/Google/legal config come from `EXPO_PUBLIC_*` env + `app.json` `extra` — no

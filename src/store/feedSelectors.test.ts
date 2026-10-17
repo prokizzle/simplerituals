@@ -10,6 +10,7 @@ const baseState = {
   rituals: RITUALS_INITIAL,
   completions: {},
   todayCompleted: { morning: [], afternoon: [], evening: [] },
+  completionOps: [],
   timeSegment: 'morning' as const,
   activePackId: 'slow',
   completionSyncError: null,
@@ -28,7 +29,7 @@ const baseState = {
   loadRituals: async () => {},
   loadCompletions: async () => {},
   syncRitual: async () => true,
-  syncCompletion: async () => {},
+  retryCompletions: async () => {},
 } satisfies RitualState;
 
 describe('selectTodayFeedData', () => {
@@ -71,5 +72,19 @@ describe('selectTodayFeedData', () => {
     if (next && afterNext) {
       expect(afterNext.id).not.toBe(next.id);
     }
+  });
+
+  it('next, afterNext and the grouped list share one order (SIM-238)', () => {
+    const morning = [
+      { id: 's', n: 'S', sub: '', t: '', tier: 'should' as const, done: false },
+      { id: 'c', n: 'C', sub: '', t: '', tier: 'could' as const, done: false },
+      { id: 'm1', n: 'M1', sub: '', t: '', tier: 'must' as const, done: false },
+      { id: 'm2', n: 'M2', sub: '', t: '', tier: 'must' as const, done: false },
+    ];
+    const state = { ...baseState, rituals: { ...RITUALS_INITIAL, morning } };
+    const { next, afterNext, grouped } = selectTodayFeedData(state);
+    expect(next?.id).toBe('m1');
+    expect(afterNext?.id).toBe('m2');
+    expect(grouped.must?.map((x) => x.id)).toEqual(['m1', 'm2']);
   });
 });

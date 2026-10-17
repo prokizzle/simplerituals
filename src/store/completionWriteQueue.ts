@@ -23,6 +23,11 @@ export function enqueueCompletionWrite(
   });
 }
 
+/** True while a write for `key` is queued or in flight. */
+export function hasPendingWrite(key: string): boolean {
+  return queues.has(key);
+}
+
 /**
  * Wait for every in-flight write to settle.
  *

@@ -5,6 +5,7 @@ import {
   countTotal,
   findNext,
   findAfterNext,
+  orderForFeed,
 } from './ritualSelectors';
 import type { Ritual } from '../data/rituals';
 
@@ -100,5 +101,70 @@ describe('findAfterNext', () => {
 
   it('returns undefined when none undone', () => {
     expect(findAfterNext([r({ done: true })])).toBeUndefined();
+  });
+});
+
+// SIM-238: next follows tier order (Must, Should, Could); inside a tier, list position.
+describe('orderForFeed', () => {
+  it('sorts by tier and keeps list position inside a tier', () => {
+    const list = [
+      r({ id: 's1', tier: 'should' }),
+      r({ id: 'w', tier: 'wont' }),
+      r({ id: 'm1', tier: 'must' }),
+      r({ id: 'c', tier: 'could' }),
+      r({ id: 's2', tier: 'should' }),
+      r({ id: 'm2', tier: 'must' }),
+    ];
+    expect(orderForFeed(list).map((x) => x.id)).toEqual(['m1', 'm2', 's1', 's2', 'c', 'w']);
+  });
+
+  it('does not mutate the stored list', () => {
+    const list = [r({ id: 's', tier: 'should' }), r({ id: 'm', tier: 'must' })];
+    orderForFeed(list);
+    expect(list.map((x) => x.id)).toEqual(['s', 'm']);
+  });
+});
+
+describe('next follows tier order (SIM-238 reproduced cases)', () => {
+  it('a Must added after a Should is next', () => {
+    const list = [r({ id: 's', tier: 'should' }), r({ id: 'm-new', tier: 'must' })];
+    expect(findNext(list)?.id).toBe('m-new');
+    expect(findAfterNext(list)?.id).toBe('s');
+  });
+
+  it('a Could raised to Must overtakes an older Should', () => {
+    const list = [r({ id: 's', tier: 'should' }), r({ id: 'raised', tier: 'must' })];
+    expect(findNext(list)?.id).toBe('raised');
+  });
+
+  it('two postponed Musts still lead the stored order [Should, Could, Must, Must]', () => {
+    const list = [
+      r({ id: 's', tier: 'should' }),
+      r({ id: 'c', tier: 'could' }),
+      r({ id: 'm1', tier: 'must' }),
+      r({ id: 'm2', tier: 'must' }),
+    ];
+    expect(findNext(list)?.id).toBe('m1');
+    expect(findAfterNext(list)?.id).toBe('m2');
+  });
+
+  it("A Founder's Day afternoon starts with a Must, not \"Walk after lunch\"", () => {
+    const list = [
+      r({ id: 'walk', n: 'Walk after lunch', tier: 'should' }),
+      r({ id: 'ship', n: 'Ship one small thing', tier: 'must' }),
+      r({ id: 'close', n: 'Close the laptop', tier: 'must' }),
+    ];
+    expect(findNext(list)?.id).toBe('ship');
+    expect(findAfterNext(list)?.id).toBe('close');
+  });
+
+  it('then crosses into the next tier when a tier has one open ritual', () => {
+    const list = [
+      r({ id: 'c', tier: 'could' }),
+      r({ id: 'm', tier: 'must' }),
+      r({ id: 's', tier: 'should', done: true }),
+    ];
+    expect(findNext(list)?.id).toBe('m');
+    expect(findAfterNext(list)?.id).toBe('c');
   });
 });

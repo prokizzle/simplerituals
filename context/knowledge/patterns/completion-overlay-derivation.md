@@ -117,7 +117,7 @@ export async function writeCompletionFirebase(
 - `src/utils/ritualUtils.ts` — owns `RitualDTO`, both mappers, `applyCompletions` and
   `collectCompletedIds`; the whole vocabulary seam lives here.
 - `src/store/ritualStore.ts` — `initialize` orders completions before rituals; `loadRituals` is the
-  single overlay site; `syncCompletion` writes the completion doc only.
+  single overlay site; `recordCompletionChange` writes the completion doc only, one tap at a time.
 - `src/store/ritualLoadOperations.ts` — reads ritual documents and maps every one through
   `dtoToRitual`, so nothing can arrive pre-flagged.
 - `src/store/completionOperations.ts` — reads the completion documents that feed the overlay.

@@ -1,5 +1,6 @@
 import { Ritual, Tier, TimeOfDay } from '../data/rituals';
 import { getTodayDateId } from './dateUtils';
+import { orderForFeed } from '../store/ritualSelectors';
 
 // The ritual document is the durable definition only. Per-day completion lives
 // in the completion docs, so `done` is never persisted here.
@@ -71,13 +72,19 @@ export function flipRitualDone(list: Ritual[], id: string): Ritual[] {
   return list.map((r) => (r.id === id ? { ...r, done: !r.done } : r));
 }
 
-export function moveRitualToEnd(list: Ritual[], id: string): Ritual[] {
-  const idx = list.findIndex((r) => r.id === id);
-  if (idx === -1) return list;
-  const result = [...list];
-  const [item] = result.splice(idx, 1);
-  result.push(item);
-  return result;
+/**
+ * Postpone (SIM-238): the ritual goes to the end of its own tier, and the window comes back in
+ * tier order so the stored order matches what Today shows. Returns `list` itself when nothing
+ * would change for the person: no other open ritual shares the tier, so it would stay next.
+ */
+export function postponeWithinTier(list: Ritual[], id: string): Ritual[] {
+  const target = list.find((r) => r.id === id);
+  if (!target) return list;
+  const othersOpen = list.some((r) => r.id !== id && r.tier === target.tier && !r.done);
+  if (!othersOpen) return list;
+  const rest = orderForFeed(list.filter((r) => r.id !== id));
+  const insertAt = rest.findLastIndex((r) => r.tier === target.tier) + 1;
+  return [...rest.slice(0, insertAt), target, ...rest.slice(insertAt)];
 }
 
 export function collectCompletedIds(rituals: Ritual[]): string[] {

@@ -1,4 +1,4 @@
-import { collection, getDocs } from 'firebase/firestore';
+import { collection, getDocs, getDocsFromServer } from 'firebase/firestore';
 import { db } from '../firebase/config';
 import { getTodayDateId, type CompletionStatus } from '../utils/dateUtils';
 import type { TimeOfDay } from '../data/rituals';
@@ -16,8 +16,21 @@ export interface CompletionsResult {
   today: Record<TimeOfDay, string[]>;
 }
 
-export async function fetchCompletions(uid: string): Promise<CompletionsResult> {
-  const snapshot = await getDocs(collection(db, 'users', uid, 'completions'));
+export interface CompletionReadOptions {
+  /**
+   * Read the server or reject. Offline under React Native, getDocs resolves from Firestore's
+   * eager-GC memory cache, usually empty, instead of rejecting. A refresh that would replace
+   * what the app already shows must not take that for the server's answer (SIM-238 review B).
+   */
+  fromServer?: boolean;
+}
+
+export async function fetchCompletions(
+  uid: string,
+  options: CompletionReadOptions = {},
+): Promise<CompletionsResult> {
+  const ref = collection(db, 'users', uid, 'completions');
+  const snapshot = await (options.fromServer ? getDocsFromServer(ref) : getDocs(ref));
   const todayId = getTodayDateId();
   // A single day can have multiple docs (one per timeOfDay). Day counts as
   // 'kept' if ANY time-window had at least one ritual completed.

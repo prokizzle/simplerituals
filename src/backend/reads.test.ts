@@ -42,8 +42,15 @@ describe('loadCompletions facade', () => {
     vi.stubEnv('EXPO_PUBLIC_USE_SUPABASE', '');
     const { loadCompletions } = await import('./reads');
     await loadCompletions('u');
-    expect(fbCompletions).toHaveBeenCalledWith('u');
+    expect(fbCompletions).toHaveBeenCalledWith('u', undefined);
     expect(sbCompletions).not.toHaveBeenCalled();
+  });
+
+  it('passes a server-only read through to Firebase', async () => {
+    vi.stubEnv('EXPO_PUBLIC_USE_SUPABASE', '');
+    const { loadCompletions } = await import('./reads');
+    await loadCompletions('u', { fromServer: true });
+    expect(fbCompletions).toHaveBeenCalledWith('u', { fromServer: true });
   });
 
   it('uses Supabase when the flag is on', async () => {

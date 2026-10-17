@@ -28,9 +28,11 @@ each window's list through `{ ...r, done: ids.has(r.id) }`. It is called from
 loadRituals overlays today's done flags in one pass (no flash of all-unchecked
 rituals; no late overlay clobbering a toggle)."
 
-**Every per-day write goes through `syncCompletion`.** `toggleRitual` flips the flag
-locally then calls `get().syncCompletion(timeSegment)`, commented "`done` is per-day
-state; persist it only to the completion doc, never to the durable ritual document."
+**Every per-day write goes through `recordCompletionChange`** (SIM-238; it was
+`syncCompletion`, which wrote the window's whole set). `toggleRitual` flips the flag locally
+then records that one tap, commented "`done` is per-day state; persist it only to the
+completion doc, never to the durable ritual document." The write applies only that tap
+(`arrayUnion`/`arrayRemove`), so the server's set is never replaced from the device's.
 `writeRitual` / `writeRitualFirebase` serialise `ritualToDTO(...)`, which cannot carry
 `done`.
 

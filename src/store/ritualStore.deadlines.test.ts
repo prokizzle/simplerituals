@@ -2,9 +2,10 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Ritual } from '../data/rituals';
 
 const m = vi.hoisted(() => ({
-  writeCompletion: vi.fn(),
+  applyCompletionChange: vi.fn(),
   writeRitual: vi.fn(),
   writeRitualOrder: vi.fn(),
+  writeRitualPositions: vi.fn(async () => {}),
   deleteRitual: vi.fn(),
   switchPack: vi.fn(),
   refreshPendingMigrationSource: vi.fn(),
@@ -12,7 +13,8 @@ const m = vi.hoisted(() => ({
 }));
 
 vi.mock('../backend/writes', () => ({
-  writeCompletion: m.writeCompletion,
+  applyCompletionChange: m.applyCompletionChange,
+  writeRitualPositions: m.writeRitualPositions,
   writeRitual: m.writeRitual,
   writeRitualOrder: m.writeRitualOrder,
   deleteRitual: m.deleteRitual,
@@ -27,7 +29,8 @@ vi.mock('../utils/reportHandledError', () => ({
   reportHandledError: m.reportHandledError,
 }));
 
-import { syncCompletion, syncRitual, switchToPack } from './ritualStore.deadlines';
+import { recordCompletionChange } from './completionOps';
+import { syncRitual, switchToPack } from './ritualStore.deadlines';
 
 const RITUAL: Ritual = {
   id: 'ritual-1',
@@ -83,16 +86,17 @@ describe('source-side writes with a retained migration journal', () => {
       rituals: { morning: [{ ...RITUAL, done: true }], afternoon: [], evening: [] },
       completions: {},
       todayCompleted: { morning: [], afternoon: [], evening: [] },
+      completionOps: [],
       completionsDay: null,
       completionSyncError: null,
       rolloverIfNewDay: vi.fn(),
     });
 
-    await expect(syncCompletion('morning', get as never, set)).resolves.toBeUndefined();
+    await expect(recordCompletionChange('morning', RITUAL.id, 'add', get as never, set)).resolves.toBe(true);
 
-    expect(m.writeCompletion).toHaveBeenCalledOnce();
+    expect(m.applyCompletionChange).toHaveBeenCalledOnce();
     expect(m.refreshPendingMigrationSource).toHaveBeenCalledWith('anon-uid');
-    expect(m.writeCompletion.mock.invocationCallOrder[0])
+    expect(m.applyCompletionChange.mock.invocationCallOrder[0])
       .toBeLessThan(m.refreshPendingMigrationSource.mock.invocationCallOrder[0]);
   });
 

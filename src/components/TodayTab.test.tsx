@@ -12,6 +12,7 @@ const mocks = vi.hoisted(() => ({
   timeSegment: 'morning',
   addOpen: false,
   welcomeBack: false,
+  feedOverrides: {} as Record<string, unknown>,
   ritual: {
     id: 'r1',
     n: 'Morning stretch',
@@ -68,6 +69,7 @@ vi.mock('../hooks/useTodayFeed', () => ({
     setAddOpen: vi.fn(),
     handleBegin: vi.fn(),
     handleSkip: vi.fn(),
+    ...mocks.feedOverrides,
   }),
 }));
 
@@ -95,6 +97,7 @@ describe('TodayTab ritual CRUD', () => {
     mocks.timeSegment = 'morning';
     mocks.addOpen = false;
     mocks.welcomeBack = false;
+    mocks.feedOverrides = {};
     mocks.addRitual.mockResolvedValue(true);
     mocks.updateRitual.mockResolvedValue(true);
     mocks.deleteRitual.mockResolvedValue(true);
@@ -237,5 +240,45 @@ describe('TodayTab welcome back', () => {
     expect(screen.getByText('NEXT RITUAL')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Postpone ritual' })).toBeInTheDocument();
     expect(screen.getByText('/1')).toBeInTheDocument();
+  });
+});
+
+describe('TodayTab with nothing to do (SIM-238)', () => {
+  const parked = { id: 'p1', n: 'Late scrolling', sub: '', t: '', tier: 'wont' as const, done: false };
+
+  beforeEach(() => {
+    mocks.isPro = true;
+    mocks.timeSegment = 'morning';
+    mocks.addOpen = false;
+    mocks.welcomeBack = false;
+  });
+
+  it('shows the empty state, not the all-done hero, for an empty window', () => {
+    mocks.feedOverrides = {
+      list: [], grouped: {}, doneCount: 0, totalCount: 0, next: undefined, focus: undefined,
+    };
+    render(<TodayTab />);
+    expect(screen.getByText('Nothing here yet')).toBeInTheDocument();
+    expect(screen.queryByText("YOU'RE THROUGH")).not.toBeInTheDocument();
+  });
+
+  it("shows the empty state for a Won't-only window and keeps the parked rituals reachable", () => {
+    mocks.feedOverrides = {
+      list: [parked], grouped: { wont: [parked] }, doneCount: 0, totalCount: 0, next: undefined, focus: undefined,
+    };
+    render(<TodayTab />);
+    expect(screen.getByText('Nothing here yet')).toBeInTheDocument();
+    expect(screen.queryByText("YOU'RE THROUGH")).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'View details for Late scrolling' })).toBeInTheDocument();
+  });
+
+  it('still shows the all-done hero when every counted ritual is done', () => {
+    const done = { ...mocks.ritual, done: true };
+    mocks.feedOverrides = {
+      list: [done], grouped: { should: [done] }, doneCount: 1, totalCount: 1, next: undefined, focus: undefined,
+    };
+    render(<TodayTab />);
+    expect(screen.getByText("YOU'RE THROUGH")).toBeInTheDocument();
+    expect(screen.queryByText('Nothing here yet')).not.toBeInTheDocument();
   });
 });

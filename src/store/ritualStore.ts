@@ -1,12 +1,11 @@
 import { create } from 'zustand';
 import { ensureAuth } from '../backend/auth';
-import { Ritual, TimeOfDay } from '../data/rituals';
+import { Ritual, TimeOfDay, windowForClock } from '../data/rituals';
 import { loadRituals, loadCompletions } from '../backend/reads';
-import { collectCompletedIds, flipRitualDone, getTodayId, moveRitualToEnd, ritualToDTO, applyCompletions } from '../utils/ritualUtils';
+import { collectCompletedIds, flipRitualDone, getTodayId, postponeWithinTier, ritualToDTO, applyCompletions } from '../utils/ritualUtils';
 import { clearedDayState, prepareRitualUpdate, rollbackFailedAdd, rollbackFailedUpdate } from './ritualStore.helpers';
 import { reapplyLateRitualUpdate } from './ritualStore.lateWrites';
 import type { RitualState } from './ritualStore.types';
-import { reportHandledError } from '../utils/reportHandledError';
 import { isAllClear, playToggleHaptic } from '../haptics/ritualHaptics';
 import { maybeRequestReview } from '../review/reviewPrompt';
 import { keptStats } from '../utils/statsUtils';
@@ -14,14 +13,16 @@ import {
   deleteRitual as deleteRitualWrite,
   postponeRitual as postponeRitualWrite,
   switchToPack as switchToPackWrite,
-  syncCompletion as syncCompletionWrite,
   syncRitual as syncRitualWrite,
 } from './ritualStore.deadlines';
+import { renumberWindow } from './ritualStore.positions';
+import { completionClock, overlayChanges, recordCompletionChange, retryCompletionChanges } from './completionOps';
+import { completionStateFor, completionsWithToday } from './ritualStore.helpers';
 
 const EMPTY_RITUALS = (): Record<TimeOfDay, Ritual[]> => ({ morning: [], afternoon: [], evening: [] });
 
 export type { RitualState } from './ritualStore.types';
-export { getTodayId, ritualToDTO, flipRitualDone, moveRitualToEnd, collectCompletedIds };
+export { getTodayId, ritualToDTO, flipRitualDone, postponeWithinTier, collectCompletedIds };
 
 export const useRitualStore = create<RitualState>((set, get) => ({
   uid: null,
@@ -30,7 +31,8 @@ export const useRitualStore = create<RitualState>((set, get) => ({
   rituals: EMPTY_RITUALS(),
   completions: {},
   todayCompleted: { morning: [], afternoon: [], evening: [] },
-  timeSegment: 'morning',
+  completionOps: [],
+  timeSegment: windowForClock(new Date()),
   activePackId: 'slow',
   completionSyncError: null,
   isSwitching: false,
@@ -39,9 +41,11 @@ export const useRitualStore = create<RitualState>((set, get) => ({
 
   initialize: async () => {
     try {
-      set({ isLoading: true, error: null });
+      // Today opens on the window matching the clock (SIM-238); the person can still switch.
+      set({ isLoading: true, error: null, timeSegment: windowForClock(new Date()) });
       const uid = await ensureAuth();
-      set({ uid, isAuthenticated: true });
+      // After an account switch, a failed tap from the previous account cannot be retried here.
+      set({ uid, isAuthenticated: true, ...completionStateFor(get().completionOps, uid) });
       // Completions first so loadRituals overlays today's done flags in one pass
       // (no flash of all-unchecked rituals; no late overlay clobbering a toggle).
       await get().loadCompletions();
@@ -70,14 +74,16 @@ export const useRitualStore = create<RitualState>((set, get) => ({
     const { rituals, timeSegment } = get();
     const before = rituals[timeSegment];
     const updated = flipRitualDone(before, id);
+    const flipped = updated.find((ritual) => ritual.id === id);
+    if (!flipped) return;
     set({ rituals: { ...rituals, [timeSegment]: updated } });
     playToggleHaptic(before, updated);
     const cleared = !isAllClear(before) && isAllClear(updated);
     // `done` is per-day state; persist it only to the completion doc, never to
-    // the durable ritual document.
-    void get().syncCompletion(timeSegment).then(() => {
+    // the durable ritual document. The write carries this one tap, not the window's set.
+    void recordCompletionChange(timeSegment, id, flipped.done ? 'add' : 'remove', get, set).then((saved) => {
       // Only an all-clear that actually saved earns the rating ask (SIM-187).
-      if (!cleared || get().completionSyncError === timeSegment) return;
+      if (!cleared || !saved) return;
       void maybeRequestReview(keptStats(get().completions, getTodayId()).keptDays);
     });
   },
@@ -142,10 +148,11 @@ export const useRitualStore = create<RitualState>((set, get) => ({
       set((state) => rollbackFailedUpdate(state, update, activePackId));
       return false;
     }
+    if (sourceWindow !== destination && uid) void renumberWindow(sourceWindow, uid, get);
     if (updated.done && sourceWindow !== destination) {
       await Promise.all([
-        get().syncCompletion(sourceWindow),
-        get().syncCompletion(destination),
+        recordCompletionChange(sourceWindow, id, 'remove', get, set),
+        recordCompletionChange(destination, id, 'add', get, set),
       ]);
     }
     return true;
@@ -180,6 +187,7 @@ export const useRitualStore = create<RitualState>((set, get) => ({
   loadCompletions: async () => {
     const { uid } = get();
     if (!uid) return;
+    const startedAt = completionClock();
     let result: Awaited<ReturnType<typeof loadCompletions>>;
     try {
       result = await loadCompletions(uid);
@@ -193,38 +201,13 @@ export const useRitualStore = create<RitualState>((set, get) => ({
     if (get().uid !== uid) return;
     // Store only; loadRituals performs the single overlay onto rituals.
     // completionsDay stamps which day that overlay describes, so a later
-    // rolloverIfNewDay can tell when it has gone stale.
-    set({ completions: result.byDate, todayCompleted: result.today, completionsDay: getTodayId() });
+    // rolloverIfNewDay can tell when it has gone stale. Taps the read could not have seen stay shown.
+    const today = getTodayId();
+    const shown = overlayChanges(result.today, get().completionOps, uid, today, startedAt);
+    set({ completions: completionsWithToday(result.byDate, shown, today), todayCompleted: shown, completionsDay: today });
   },
 
-  syncCompletion: (timeKey) => syncCompletionWrite(timeKey, get, set),
+  retryCompletions: () => retryCompletionChanges(get, set),
 
   switchToPack: (pack) => switchToPackWrite(pack, get, set),
 }));
-
-/**
- * Foreground refresh for an app resumed on a later day.
- *
- * `rolloverIfNewDay` drops the stale per-day overlay AND stamps `completionsDay`
- * with today, which declares the cleared overlay authoritative. If the reload
- * that is supposed to replace it then fails, leaving that stamp in place means no
- * later foreground ever rolls over again — the app keeps an empty completion set
- * it never verified, and the next toggle writes it over the server's today
- * document. Putting the stale stamp back costs one extra clear on the next
- * foreground and buys an unlimited number of retries.
- */
-export async function refreshAfterRollover(): Promise<void> {
-  const staleDay = useRitualStore.getState().completionsDay;
-  if (!useRitualStore.getState().rolloverIfNewDay()) return;
-  try {
-    // loadCompletions only refreshes the completion maps; loadRituals owns the
-    // single overlay onto `rituals`. Both must run or the two halves disagree.
-    await useRitualStore.getState().loadCompletions();
-  } catch (e) {
-    useRitualStore.setState({ completionsDay: staleDay });
-    reportHandledError('Completion reload after day rollover failed', e);
-    return;
-  }
-  // loadRituals reports its own failures through `error`; it never rejects.
-  await useRitualStore.getState().loadRituals();
-}

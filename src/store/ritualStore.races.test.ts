@@ -1,8 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-const { loadCompletions, loadRituals, reportHandledError, switchToPackOp, writeRitual } = vi.hoisted(() => ({
+const { loadCompletions, loadRituals, applyCompletionChange, reportHandledError, switchToPackOp, writeRitual } = vi.hoisted(() => ({
   loadCompletions: vi.fn(),
   loadRituals: vi.fn(),
+  applyCompletionChange: vi.fn(),
   reportHandledError: vi.fn(),
   switchToPackOp: vi.fn(),
   writeRitual: vi.fn(),
@@ -11,8 +12,10 @@ vi.mock('../backend/auth', () => ({ ensureAuth: vi.fn() }));
 vi.mock('../backend/reads', () => ({ loadCompletions, loadRituals }));
 vi.mock('../backend/writes', () => ({
   writeCompletion: vi.fn(),
+  applyCompletionChange,
   writeRitual,
   writeRitualOrder: vi.fn(),
+  writeRitualPositions: vi.fn(async () => {}),
   deleteRitual: vi.fn(),
 }));
 vi.mock('../backend/switchPack', () => ({ switchToPack: switchToPackOp }));
@@ -20,7 +23,8 @@ vi.mock('../utils/reportHandledError', () => ({ reportHandledError }));
 
 import { PACKS } from '../data/packs';
 import type { Ritual, TimeOfDay } from '../data/rituals';
-import { refreshAfterRollover, useRitualStore } from './ritualStore';
+import { refreshAfterRollover } from './foregroundRefresh';
+import { useRitualStore } from './ritualStore';
 import { WRITE_TIMEOUT_MS } from './writeTimeout';
 
 const emptyRituals = (): Record<TimeOfDay, Ritual[]> => ({ morning: [], afternoon: [], evening: [] });
@@ -44,6 +48,7 @@ function resetStore(overrides: Partial<ReturnType<typeof useRitualStore.getState
     completions: {},
     todayCompleted: emptyToday(),
     completionsDay: null,
+    completionOps: [],
     activePackId: 'slow',
     error: null,
     ...overrides,
@@ -83,6 +88,12 @@ describe('refreshAfterRollover', () => {
     expect(useRitualStore.getState().completionsDay).toBe(TODAY);
   });
 
+  it('reads the new day from the server, so an offline cache cannot pose as it (SIM-238 review B)', async () => {
+    resetStore({ completionsDay: '2026-09-21' });
+    await refreshAfterRollover();
+    expect(loadCompletions).toHaveBeenCalledWith('u1', { fromServer: true });
+  });
+
   it('restores the stale day stamp when the reload fails, so the next foreground retries', async () => {
     resetStore({ completionsDay: '2026-09-21' });
     loadCompletions.mockRejectedValueOnce(new Error('Firestore offline'));
@@ -97,6 +108,47 @@ describe('refreshAfterRollover', () => {
     await refreshAfterRollover();
     expect(loadCompletions).toHaveBeenCalledTimes(2);
     expect(useRitualStore.getState().completionsDay).toBe(TODAY);
+  });
+
+  it('keeps a tick made during a failing reload, so the next toggle does not wipe it', async () => {
+    const stale = { ...withMorning('a', 'b'), morning: withMorning('a', 'b').morning.map((r) => ({ ...r, done: true })) };
+    resetStore({ completionsDay: '2026-09-21', timeSegment: 'morning', rituals: stale, todayCompleted: { ...emptyToday(), morning: ['a', 'b'] } });
+    let fail!: (error: Error) => void;
+    loadCompletions.mockReturnValueOnce(new Promise((_, reject) => { fail = reject; }));
+    // Offline: every completion transaction fails, so nothing is confirmed.
+    applyCompletionChange.mockRejectedValue(new Error('offline'));
+
+    const refreshing = refreshAfterRollover();
+    expect(useRitualStore.getState().rituals.morning.every((r) => !r.done)).toBe(true);
+    useRitualStore.getState().toggleRitual('a');
+    await vi.runAllTimersAsync();
+    fail(new Error('Firestore offline'));
+    await refreshing;
+
+    // The person acted on the new day, so today's stamp stands.
+    expect(useRitualStore.getState().completionsDay).toBe(TODAY);
+    applyCompletionChange.mockClear();
+    useRitualStore.getState().toggleRitual('b');
+    await vi.runAllTimersAsync();
+
+    const morning = useRitualStore.getState().rituals.morning;
+    expect(morning.filter((r) => r.done).map((r) => r.id)).toEqual(['a', 'b']);
+    // B is sent, and A, which failed offline, is sent again with it, both on today.
+    expect(applyCompletionChange).toHaveBeenCalledWith({ uid: 'u1', dayId: TODAY, window: 'morning', ritualId: 'b', kind: 'add' });
+    expect(applyCompletionChange).toHaveBeenCalledWith({ uid: 'u1', dayId: TODAY, window: 'morning', ritualId: 'a', kind: 'add' });
+  });
+
+  it('still restores the stale stamp when nothing changed during the failed reload', async () => {
+    resetStore({ completionsDay: '2026-09-21', rituals: withMorning('a') });
+    let fail!: (error: Error) => void;
+    loadCompletions.mockReturnValueOnce(new Promise((_, reject) => { fail = reject; }));
+
+    const refreshing = refreshAfterRollover();
+    useRitualStore.getState().setTimeSegment('evening');
+    fail(new Error('Firestore offline'));
+    await refreshing;
+
+    expect(useRitualStore.getState().completionsDay).toBe('2026-09-21');
   });
 });
 

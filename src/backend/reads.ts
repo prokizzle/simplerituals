@@ -1,6 +1,6 @@
 import { useSupabaseBackend } from './flags';
 import { fetchRituals } from '../store/ritualLoadOperations';
-import { fetchCompletions } from '../store/completionOperations';
+import { fetchCompletions, type CompletionReadOptions } from '../store/completionOperations';
 import { fetchRitualsSupabase, fetchCompletionsSupabase } from '../supabase/reads';
 
 // Read facade. Selects the Firebase (default) or Supabase implementation per
@@ -8,5 +8,6 @@ import { fetchRitualsSupabase, fetchCompletionsSupabase } from '../supabase/read
 export const loadRituals = (uid: string) =>
   useSupabaseBackend ? fetchRitualsSupabase(uid) : fetchRituals(uid);
 
-export const loadCompletions = (uid: string) =>
-  useSupabaseBackend ? fetchCompletionsSupabase(uid) : fetchCompletions(uid);
+// Supabase has no offline cache: its read always goes to the server, so `fromServer` holds there.
+export const loadCompletions = (uid: string, options?: CompletionReadOptions) =>
+  useSupabaseBackend ? fetchCompletionsSupabase(uid) : fetchCompletions(uid, options);

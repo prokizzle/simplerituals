@@ -1,14 +1,16 @@
 import { Pack } from '../data/packs';
 import { switchToPack as switchToPackOp } from '../backend/switchPack';
-import { writeCompletion, writeRitual, writeRitualOrder, deleteRitual as deleteRitualOp } from '../backend/writes';
+import { writeRitual, writeRitualOrder, deleteRitual as deleteRitualOp } from '../backend/writes';
 import { Ritual, TimeOfDay } from '../data/rituals';
-import { collectCompletedIds, getTodayId, moveRitualToEnd } from '../utils/ritualUtils';
-import { findRitualWindow, nextCompletionState, rollbackFailedDelete, rollbackFailedOrder } from './ritualStore.helpers';
+import { postponeWithinTier } from '../utils/ritualUtils';
+import { findRitualWindow, rollbackFailedDelete, rollbackFailedOrder } from './ritualStore.helpers';
 import type { RitualState } from './ritualStore.types';
 import { enqueueCompletionWrite as enqueueWrite } from './completionWriteQueue';
 import { WriteTimeoutError, withWriteTimeout } from './writeTimeout';
 import { reportHandledError } from '../utils/reportHandledError';
 import { refreshSourceJournal } from './journalRefresh';
+import { renumberWindow } from './ritualStore.positions';
+import { recordCompletionChange } from './completionOps';
 
 type GetState = () => RitualState;
 type SetState = (
@@ -30,7 +32,7 @@ export async function postponeRitual(id: string, get: GetState, set: SetState): 
     await withWriteTimeout(enqueueWrite(`${uid}_ritual-order_${timeSegment}`, async () => {
       const current = get().rituals;
       const before = current[timeSegment];
-      const reordered = moveRitualToEnd(before, id);
+      const reordered = postponeWithinTier(before, id);
       if (reordered === before) return;
       beforeOrder = before;
       applied = reordered;
@@ -93,7 +95,8 @@ export async function deleteRitual(id: string, get: GetState, set: SetState): Pr
         throw error;
       }
     }));
-    if (wasDone) await get().syncCompletion(window);
+    void renumberWindow(window, uid, get);
+    if (wasDone) await recordCompletionChange(window, id, 'remove', get, set);
     return true;
   } catch (error) {
     if (error instanceof WriteTimeoutError) {
@@ -122,48 +125,14 @@ export async function syncRitual(
       await refreshSourceJournal(uid, 'sync-ritual', { ritualId: ritual.id, timeSegment: targetWindow });
       onCommittedAfterTimeout?.();
     }));
+    // The saved index can collide with a neighbour left behind by an earlier gap (SIM-238).
+    void renumberWindow(targetWindow, uid, get);
     return true;
   } catch (error) {
     if (!(error instanceof WriteTimeoutError)) {
       reportHandledError('Sync ritual failed', error, { ritualId: ritual.id });
     }
     return false;
-  }
-}
-
-export async function syncCompletion(timeKey: TimeOfDay, get: GetState, set: SetState): Promise<void> {
-  if (!get().uid) return;
-  get().rolloverIfNewDay();
-  const { uid, rituals } = get();
-  if (!uid) return;
-  const completedIds = collectCompletedIds(rituals[timeKey]);
-  const todayId = getTodayId();
-  set(nextCompletionState(get(), timeKey, completedIds, todayId));
-  try {
-    await withWriteTimeout(enqueueWrite(`${uid}_${todayId}_${timeKey}`, () => (
-      writeCompletion(uid, todayId, timeKey, completedIds).then(async () => {
-        await refreshSourceJournal(uid, 'sync-completion', { timeKey, todayId });
-      })
-    )));
-    set((state) => ({
-      completionSyncError: state.completionSyncError === timeKey ? null : state.completionSyncError,
-    }));
-  } catch (error) {
-    if (error instanceof WriteTimeoutError) {
-      set({ completionSyncError: timeKey });
-      void error.settled.then(
-        () => set((state) => ({
-          completionSyncError: state.completionSyncError === timeKey ? null : state.completionSyncError,
-        })),
-        (late) => {
-          reportHandledError('Sync completion failed', late, { timeKey });
-          set({ completionSyncError: timeKey });
-        },
-      );
-      return;
-    }
-    reportHandledError('Sync completion failed', error, { timeKey });
-    set({ completionSyncError: timeKey });
   }
 }
 

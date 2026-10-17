@@ -11,13 +11,13 @@ import { Typography } from '../design-tokens/typography';
 
 export function CompletionSyncBanner() {
   const failedWindow = useRitualStore((state) => state.completionSyncError);
-  const syncCompletion = useRitualStore((state) => state.syncCompletion);
+  const retryCompletions = useRitualStore((state) => state.retryCompletions);
   if (!failedWindow) return null;
   return (
     <View style={styles.banner} accessibilityLiveRegion="polite">
       <Text style={styles.copy}>Couldn’t save that check-in.</Text>
       <Touchable
-        onPress={() => { void syncCompletion(failedWindow); }}
+        onPress={() => { void retryCompletions(); }}
         accessibilityRole="button"
         accessibilityLabel={`Retry saving your ${failedWindow} check-in`}
         accessibilityState={{}}

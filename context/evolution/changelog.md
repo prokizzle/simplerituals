@@ -1,5 +1,64 @@
 # Changelog
 
+## 2026-10-16 — NEXT RITUAL follows tier order; postpone stays in its tier; Today opens on the clock (SIM-238)
+
+- One order for Today: Must, Should, Could (then Won't), and list position inside a tier.
+  `orderForFeed` in `ritualSelectors.ts` drives `next`, `afterNext` and the grouped list, and
+  welcome-back's first open Must is now the same ritual. The test-only `findAfterNext` is the
+  production path and the inline copy in `feedSelectors.ts` is gone (SIM-205).
+- Postpone moves a ritual to the end of its own tier and saves the window in that order, positions
+  0..n-1 in one write. With no other open ritual in its tier it is a no-op with no server write.
+- Saved positions stay unique: after an add, edit, delete or move to another window, the window
+  it touched is renumbered 0..n-1 (`renumberWindow`). That write sets only `position`
+  (`writeRitualPositions`, a Firestore batch of `update`s), so a ritual deleted or renamed on
+  another device is never recreated or reverted. It is best effort and not awaited: it runs
+  after the change has landed, outside its deadline, on the postpone's queue key. Delete-then-add
+  no longer gives two rituals one position, so a reload reproduces the in-session order.
+  The renumber touches only rituals the server still has in that window: Supabase filters on
+  `time_of_day`, and Firestore checks `timeOfDay` in a transaction. So a sibling moved or deleted
+  on another device keeps the position it was given there.
+- Today opens on the window matching the clock (`windowForClock`, from `WINDOW_START`): the latest
+  window that has started, and morning before 06:00, because the day rolls over at midnight. A
+  locked window opens on its locked state.
+- A completion write carries one tap, never a set. Each window's record is a whole set, so writing
+  this device's set erased a ritual completed on another device; diffing against a stored copy of
+  the server's set still lost completions in several ways (a ritual this device had not loaded, a
+  write queued before midnight that ran after it, a pack switch). Now each tap is an op fixed when
+  it is made: its account, day, window, ritual and add or remove (`recordCompletionChange` in
+  `completionOps.ts`). Firestore applies an add as a blind `arrayUnion` merge and a remove as an
+  `arrayRemove` in a transaction, which deletes the doc only when the server says the id was its
+  last. Supabase applies the same change as a compare-and-swap on `updated_at`, reading again when
+  another write got there first. Nothing is ever written from a stored set.
+- A failed tap stays queued and is sent again on the next tap, the next foreground or Retry. A
+  newer tap on the same ritual replaces a failed one. A tap past its deadline whose write may still
+  land shows in the retry banner but is not re-sent until that write settles: a late commit
+  confirms it, a late failure makes it retryable. A Firestore transaction needs the server, so
+  an offline remove fails at once into the retry banner instead of waiting in the SDK's queue.
+  Binding the store to another account (sign-in to an existing account, or a switch recovery)
+  drops the previous account's taps and recomputes the banner, so it never offers a Retry that has
+  nothing to send.
+- A foreground, same-day or after a rollover, adopts the server's sets for today, including ids
+  for rituals this device has not loaded, and lays over them every tap the read could not have
+  seen: one still sending, one that failed, or one confirmed after the read started (a logical
+  clock tells which). So a ritual completed on another device stops being NEXT here, and no tick
+  is lost to a slow or stale read. A later day still rolls over, and now also opens on the window
+  matching the clock; a same-day resume keeps the window the person chose.
+- Both foreground reads read the server only (`fromServer`, Firestore's `getDocsFromServer`).
+  Offline under React Native, plain `getDocs` resolves from the eager-GC memory cache, usually
+  empty, instead of rejecting, which cleared the heatmap and streaks. An offline foreground now
+  fails and changes nothing. Supabase reads have no offline cache, so they already reject.
+- A failed rollover read puts yesterday's stamp back only if nothing changed during the read, so
+  the next foreground retries without clearing a tick made while the read was failing.
+- Two foreground reads can overlap, and the older one can resolve last; it is dropped instead of
+  replacing what the newer read applied. Recording a tap also sets that ritual's own `done` flag, so
+  a done ritual moved to another window during a refresh does not show as open there.
+- Builds from before this release still write whole sets; that is accepted, as before.
+- An empty or Won't-only window shows the empty state instead of "All your … musts. Done. 0 OF 0";
+  parked rituals stay listed below it so they can still be opened.
+- JS only. Fingerprint unchanged against main: iOS `3c8fc938c45bd8b3210eb040cd0bf5b14ed83eee`
+  (93 sources), Android `9f4fa72c85ff83d7d27f87a4d4cc1751b5014e86` (96), measured before and after.
+  Ships by OTA on that runtime.
+
 ## 2026-10-16 — Unused xstate machine and both xstate packages removed (SIM-204)
 
 - `src/machines/ritualMachine.ts` and its test are deleted. Nothing imported the machine; it kept
@@ -19,7 +78,12 @@
   only sign a window was locked. A locked segment is now labelled "afternoon segment, locked", and
   the icon is hidden from assistive tech as decoration. An unlocked segment's label is unchanged.
 - JS only (`TopBar.tsx`); ships by OTA.
+## 2026-10-16 — A locked part of the day says so to a screen reader (SIM-201)
 
+- The Today header's segment buttons were labelled only "afternoon segment"; the lock icon was the
+  only sign a window was locked. A locked segment is now labelled "afternoon segment, locked", and
+  the icon is hidden from assistive tech as decoration. An unlocked segment's label is unchanged.
+- JS only (`TopBar.tsx`); ships by OTA.
 ## 2026-10-13 — Simple Rituals 1.0.3: store build carrying GOO-1077 and GOO-1080
 
 - `expo.version` 1.0.3 for the store build that ships the Expo 57 patch refresh and react-native-purchases 10.12.2 (GOO-1077) and supabase-js 2.117.3 (GOO-1080). Simple Rituals needed no GOO-1076 lockfile fix, and GOO-1082 (the firebase uninstall) is GoodParts-only. Build numbers come from EAS (`appVersionSource: remote`, `autoIncrement`).

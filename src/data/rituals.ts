@@ -52,6 +52,19 @@ export function windowStartLabel(window: TimeOfDay): string {
   return `${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}`;
 }
 
+/**
+ * The window Today opens on (SIM-238): the latest one whose `WINDOW_START` has passed. Before
+ * morning starts it is still morning: the day rolls over at midnight, so last night's evening is
+ * already gone and morning is the first window of the new day.
+ */
+export function windowForClock(now: Date): TimeOfDay {
+  const minutes = now.getHours() * 60 + now.getMinutes();
+  const started = (['evening', 'afternoon', 'morning'] as TimeOfDay[]).find((window) => (
+    WINDOW_START[window].hour * 60 + WINDOW_START[window].minute <= minutes
+  ));
+  return started ?? 'morning';
+}
+
 export const TIMES: Record<TimeOfDay, TimeConfig> = {
   morning: {
     label: 'Morning',

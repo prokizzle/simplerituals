@@ -1,5 +1,6 @@
 import type { Ritual, TimeOfDay } from '../data/rituals';
-import type { RitualChanges, RitualState } from './ritualStore.types';
+import type { CompletionStatus } from '../utils/dateUtils';
+import type { QueuedChange, RitualChanges, RitualState } from './ritualStore.types';
 import { rollbackRitualUpdate } from './ritualStore.lateWrites';
 
 const WINDOWS: TimeOfDay[] = ['morning', 'afternoon', 'evening'];
@@ -63,6 +64,31 @@ export function nextCompletionState(
     completions[today] = 'kept';
   }
   return { todayCompleted, completions };
+}
+
+/** The day map from a read, with today 'kept' exactly when a window shows a completion. */
+export function completionsWithToday(
+  byDate: Record<string, CompletionStatus>,
+  shown: Record<TimeOfDay, string[]>,
+  today: string,
+): Record<string, CompletionStatus> {
+  const completions = { ...byDate };
+  delete completions[today];
+  if (WINDOWS.some((window) => shown[window].length > 0)) completions[today] = 'kept';
+  return completions;
+}
+
+/**
+ * The tap queue for the account the store is being bound to. Another account's taps cannot be sent
+ * from here, so they go, and the retry banner shows only this account's failures.
+ */
+export function completionStateFor(
+  ops: readonly QueuedChange[],
+  uid: string,
+): Pick<RitualState, 'completionOps' | 'completionSyncError'> {
+  const completionOps = ops.filter((op) => op.uid === uid);
+  const failed = completionOps.find((op) => op.status === 'failed' || op.status === 'late');
+  return { completionOps, completionSyncError: failed?.window ?? null };
 }
 
 export function prepareRitualUpdate(

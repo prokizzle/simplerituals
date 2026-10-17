@@ -5,7 +5,7 @@ import {
   dtoToRitual,
   inferTimeOfDay,
   flipRitualDone,
-  moveRitualToEnd,
+  postponeWithinTier,
   collectCompletedIds,
   applyCompletions,
 } from './ritualUtils';
@@ -147,27 +147,61 @@ describe('flipRitualDone', () => {
   });
 });
 
-describe('moveRitualToEnd', () => {
-  it('moves matching ritual to end', () => {
+describe('postponeWithinTier', () => {
+  const ids = (list: Ritual[]) => list.map((r) => r.id);
+
+  it('moves a ritual to the end of its own tier, not the end of the window', () => {
     const list = [
-      makeRitual({ id: 'r1' }),
-      makeRitual({ id: 'r2' }),
-      makeRitual({ id: 'r3' }),
+      makeRitual({ id: 'm1', tier: 'must' }),
+      makeRitual({ id: 'm2', tier: 'must' }),
+      makeRitual({ id: 's', tier: 'should' }),
+      makeRitual({ id: 'c', tier: 'could' }),
     ];
-    const result = moveRitualToEnd(list, 'r1');
-    expect(result.map((r) => r.id)).toEqual(['r2', 'r3', 'r1']);
+    expect(ids(postponeWithinTier(list, 'm1'))).toEqual(['m2', 'm1', 's', 'c']);
   });
 
-  it('returns same array reference when id not found', () => {
+  it('writes the window back in tier order, so stored order matches what Today shows', () => {
+    const list = [
+      makeRitual({ id: 's', tier: 'should' }),
+      makeRitual({ id: 'c', tier: 'could' }),
+      makeRitual({ id: 'm1', tier: 'must' }),
+      makeRitual({ id: 'm2', tier: 'must' }),
+    ];
+    expect(ids(postponeWithinTier(list, 'm1'))).toEqual(['m2', 'm1', 's', 'c']);
+  });
+
+  it('goes after done rituals of the same tier', () => {
+    const list = [
+      makeRitual({ id: 'm1', tier: 'must' }),
+      makeRitual({ id: 'm2', tier: 'must' }),
+      makeRitual({ id: 'm3', tier: 'must', done: true }),
+    ];
+    expect(ids(postponeWithinTier(list, 'm1'))).toEqual(['m2', 'm3', 'm1']);
+  });
+
+  it('is a no-op (same reference) when nothing else in the tier is open', () => {
+    const list = [
+      makeRitual({ id: 'm1', tier: 'must' }),
+      makeRitual({ id: 'm2', tier: 'must', done: true }),
+      makeRitual({ id: 's', tier: 'should' }),
+    ];
+    expect(postponeWithinTier(list, 'm1')).toBe(list);
+  });
+
+  it('is a no-op for the only open ritual in the window', () => {
+    const list = [makeRitual({ id: 'm1' }), makeRitual({ id: 'w', tier: 'wont' })];
+    expect(postponeWithinTier(list, 'm1')).toBe(list);
+  });
+
+  it('returns the same reference when the id is unknown', () => {
     const list = [makeRitual({ id: 'r1' })];
-    const result = moveRitualToEnd(list, 'unknown');
-    expect(result).toBe(list);
+    expect(postponeWithinTier(list, 'unknown')).toBe(list);
   });
 
-  it('does not mutate original list', () => {
-    const list = [makeRitual({ id: 'r1' }), makeRitual({ id: 'r2' })];
-    moveRitualToEnd(list, 'r1');
-    expect(list[0].id).toBe('r1');
+  it('does not mutate the original list', () => {
+    const list = [makeRitual({ id: 'a' }), makeRitual({ id: 'b' })];
+    postponeWithinTier(list, 'a');
+    expect(ids(list)).toEqual(['a', 'b']);
   });
 });
 

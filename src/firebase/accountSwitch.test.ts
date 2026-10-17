@@ -32,10 +32,11 @@ vi.mock('./accountMigrationFlow', () => ({
   resumePendingAccountMigration: m.resume,
 }));
 vi.mock('./dataReset', () => ({ deleteAllUserData: m.deleteData }));
+const store = vi.hoisted(() => ({ completionOps: [] as unknown[] }));
 vi.mock('../store/ritualStore', () => ({
   useRitualStore: {
     setState: m.setState,
-    getState: () => ({ loadCompletions: m.loadCompletions, loadRituals: m.loadRituals }),
+    getState: () => ({ loadCompletions: m.loadCompletions, loadRituals: m.loadRituals, completionOps: store.completionOps }),
   },
 }));
 
@@ -60,6 +61,7 @@ beforeEach(() => {
   vi.mocked(Sentry.captureException).mockClear();
   consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});
   primary = { currentUser: { uid: 'anon-uid' } };
+  store.completionOps = [];
   m.signInDetached.mockResolvedValue({ user: { uid: 'existing-uid' }, dispose: m.dispose });
   m.updateCurrentUser.mockImplementation(async (_auth: unknown, user: { uid: string }) => {
     primary.currentUser = { uid: user.uid };
@@ -100,6 +102,20 @@ describe('switchToExistingAccount', () => {
 
   // The production failure (2026-09-24): the destination sign-in was refused after
   // build 24 had already deleted the library. Now nothing has been touched yet.
+  it('clears the retry banner for a tap the anonymous account failed to save on rebind (SIM-238)', async () => {
+    m.finish.mockRejectedValueOnce(new Error('Could not verify migrated account data')).mockResolvedValueOnce(undefined);
+    store.completionOps = [{
+      uid: 'anon-uid', dayId: '2026-10-16', window: 'morning', ritualId: 'a', kind: 'add',
+      seq: 1, status: 'failed', settledAt: 2,
+    }];
+
+    await run();
+
+    expect(m.setState).toHaveBeenCalledWith(expect.objectContaining({
+      uid: 'existing-uid', completionSyncError: null, completionOps: [],
+    }));
+  });
+
   it('deletes nothing and restores nothing when the destination sign-in fails', async () => {
     m.signInDetached.mockRejectedValue({ code: 'auth/missing-or-invalid-nonce' });
     const error = await run().catch((e: unknown) => e);
@@ -173,7 +189,7 @@ describe('switchToExistingAccount', () => {
       { clearJournal: true },
     );
     expect(m.updateCurrentUser).not.toHaveBeenCalled();
-    expect(m.setState).toHaveBeenCalledWith({ uid: 'anon-uid', isAuthenticated: true, error: null });
+    expect(m.setState).toHaveBeenCalledWith(expect.objectContaining({ uid: 'anon-uid', isAuthenticated: true, error: null }));
     expect(m.loadCompletions).toHaveBeenCalledOnce();
     expect(m.loadRituals).toHaveBeenCalledOnce();
     expect(primary.currentUser?.uid).toBe('anon-uid');
@@ -220,7 +236,7 @@ describe('switchToExistingAccount', () => {
       expect.objectContaining({ sourceUid: 'anon-uid', snapshot: SNAPSHOT }),
       { clearJournal: true },
     );
-    expect(m.setState).toHaveBeenCalledWith({ uid: 'anon-uid', isAuthenticated: true, error: null });
+    expect(m.setState).toHaveBeenCalledWith(expect.objectContaining({ uid: 'anon-uid', isAuthenticated: true, error: null }));
     expect(m.loadCompletions).toHaveBeenCalledOnce();
     expect(m.loadRituals).toHaveBeenCalledOnce();
     expect(primary.currentUser?.uid).toBe('anon-uid');
@@ -268,7 +284,7 @@ describe('switchToExistingAccount', () => {
       facts: { ...FACTS, restoreFailed: true },
     });
     expect(consoleError).toHaveBeenCalledWith('Account switch journal refresh failed after restore', expect.any(Error));
-    expect(m.setState).toHaveBeenCalledWith({ uid: 'anon-uid', isAuthenticated: true, error: null });
+    expect(m.setState).toHaveBeenCalledWith(expect.objectContaining({ uid: 'anon-uid', isAuthenticated: true, error: null }));
     expect(m.loadCompletions).toHaveBeenCalledOnce();
     expect(m.loadRituals).toHaveBeenCalledOnce();
     expect(primary.currentUser?.uid).toBe('anon-uid');
@@ -293,7 +309,7 @@ describe('switchToExistingAccount', () => {
       expect.objectContaining({ sourceUid: 'anon-uid', destinationUid: 'existing-uid' }),
       { clearJournal: false },
     );
-    expect(m.setState).toHaveBeenCalledWith({ uid: 'existing-uid', isAuthenticated: true, error: null });
+    expect(m.setState).toHaveBeenCalledWith(expect.objectContaining({ uid: 'existing-uid', isAuthenticated: true, error: null }));
     expect(m.loadCompletions).toHaveBeenCalledOnce();
     expect(m.loadRituals).toHaveBeenCalledOnce();
     expect(primary.currentUser?.uid).toBe('existing-uid');
@@ -304,7 +320,7 @@ describe('switchToExistingAccount', () => {
     await expect(run()).resolves.toEqual({ status: 'switched', uid: 'existing-uid' });
     expect(m.restore).not.toHaveBeenCalled();
     expect(m.finish).toHaveBeenCalledTimes(2);
-    expect(m.setState).toHaveBeenCalledWith({ uid: 'existing-uid', isAuthenticated: true, error: null });
+    expect(m.setState).toHaveBeenCalledWith(expect.objectContaining({ uid: 'existing-uid', isAuthenticated: true, error: null }));
     expect(m.loadCompletions).toHaveBeenCalledOnce();
     expect(m.loadRituals).toHaveBeenCalledOnce();
   });

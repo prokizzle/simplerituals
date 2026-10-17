@@ -122,8 +122,9 @@ function firstRecordedDay(byDate: CompletionMap): string | null {
 
 ## Files Using This Pattern
 
-- `src/store/ritualStore.ts` — declares `rolloverIfNewDay`, calls it at the top of `syncCompletion`
-  (the write choke point) and in `toggleRitual`; `loadCompletions` sets the stamp.
+- `src/store/ritualStore.ts` — declares `rolloverIfNewDay` and calls it in `toggleRitual`;
+  `loadCompletions` sets the stamp. `src/store/completionOps.ts` calls it at the top of
+  `recordCompletionChange`, the write choke point (it was `syncCompletion` before SIM-238).
 - `src/store/ritualStore.helpers.ts` — `clearedDayState`, the pure cleared-period slice.
 - `src/store/ritualStore.types.ts` — declares `completionsDay` and the guard's boolean return.
 - `src/utils/dateUtils.ts` — `formatDateId`, `getTodayDateId`, `getDayStatus`; string comparison

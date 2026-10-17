@@ -1,10 +1,12 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
 const getDocsMock = vi.fn();
+const getDocsFromServerMock = vi.fn();
 
 vi.mock('firebase/firestore', () => ({
   collection: vi.fn((..._args: unknown[]) => ({})),
   getDocs: (...args: unknown[]) => getDocsMock(...args),
+  getDocsFromServer: (...args: unknown[]) => getDocsFromServerMock(...args),
 }));
 
 vi.mock('../firebase/config', () => ({ db: {} }));
@@ -74,5 +76,33 @@ describe('fetchCompletions', () => {
     );
     const result = await fetchCompletions('uid1');
     expect(result.today).toEqual({ morning: ['m1', 'm2'], afternoon: [], evening: ['e1'] });
+  });
+});
+
+// SIM-238 review B: offline, getDocs resolves from React Native's eager-GC memory cache, usually
+// empty, instead of rejecting. A foreground refresh must not take that for the server's answer.
+describe('fetchCompletions from the server', () => {
+  beforeEach(() => {
+    getDocsMock.mockReset();
+    getDocsFromServerMock.mockReset();
+  });
+
+  it('reads the server, never the cache, when asked to', async () => {
+    getDocsFromServerMock.mockResolvedValue(makeSnapshot([{ dateId: '2026-06-01', completedIds: ['a'] }]));
+    const result = await fetchCompletions('uid1', { fromServer: true });
+    expect(result.byDate).toEqual({ '2026-06-01': 'kept' });
+    expect(getDocsMock).not.toHaveBeenCalled();
+  });
+
+  it('rejects offline instead of answering from the cache', async () => {
+    getDocsFromServerMock.mockRejectedValue({ code: 'unavailable' });
+    await expect(fetchCompletions('uid1', { fromServer: true })).rejects.toEqual({ code: 'unavailable' });
+    expect(getDocsMock).not.toHaveBeenCalled();
+  });
+
+  it('keeps the cache-allowed read by default', async () => {
+    getDocsMock.mockResolvedValue(makeSnapshot([]));
+    await fetchCompletions('uid1');
+    expect(getDocsFromServerMock).not.toHaveBeenCalled();
   });
 });

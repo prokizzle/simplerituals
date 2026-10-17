@@ -42,6 +42,7 @@ function resetStore(): void {
     rituals: { morning: [], afternoon: [], evening: [] },
     completions: {},
     todayCompleted: { morning: [], afternoon: [], evening: [] },
+    completionOps: [],
   });
 }
 

@@ -64,7 +64,7 @@ vi.mock('firebase/auth', () => ({
 }));
 vi.mock('../revenuecat/config', () => ({ isRevenueCatConfigured: false }));
 vi.mock('../store/ritualStore', () => ({
-  useRitualStore: { setState: vi.fn(), getState: () => ({ loadCompletions: vi.fn(), loadRituals: vi.fn() }) },
+  useRitualStore: { setState: vi.fn(), getState: () => ({ loadCompletions: vi.fn(), loadRituals: vi.fn(), completionOps: [] }) },
 }));
 
 import { switchToExistingAccount } from './accountSwitch';

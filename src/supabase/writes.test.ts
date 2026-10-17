@@ -8,6 +8,8 @@ import {
   writeRitualSupabase,
   writeRitualOrderSupabase,
   deleteRitualSupabase,
+  writeRitualPositionsSupabase,
+  applyCompletionChangeSupabase,
 } from './writes';
 import type { Ritual } from '../data/rituals';
 
@@ -145,5 +147,154 @@ describe('writeRitualOrderSupabase', () => {
   it('throws when the bulk upsert errors', async () => {
     from.mockReturnValue(builder({ message: 'boom' }));
     await expect(writeRitualOrderSupabase([ritual], 'morning', 'u1')).rejects.toBeTruthy();
+  });
+});
+
+describe('writeRitualPositionsSupabase (SIM-238)', () => {
+  function updater(errorFor?: string) {
+    const calls: Array<{ position: number; filters: Array<[string, string]> }> = [];
+    from.mockImplementation(() => ({
+      update: (values: { position: number }) => {
+        const entry = { position: values.position, filters: [] as Array<[string, string]> };
+        calls.push(entry);
+        const chain = {
+          eq: (column: string, value: string) => {
+            entry.filters.push([column, value]);
+            return chain;
+          },
+          then: (resolve: (v: unknown) => void) => resolve({
+            error: entry.filters.some(([, v]) => v === errorFor) ? new Error('missing') : null,
+          }),
+        };
+        return chain;
+      },
+    }));
+    return calls;
+  }
+
+  it('updates only position for each ritual, scoped to the user and the window it was read in', async () => {
+    const calls = updater();
+    await writeRitualPositionsSupabase(['b', 'a'], 'morning', 'u1');
+    // A sibling another device moved to evening no longer matches time_of_day, so it keeps the
+    // position its new window gave it (#1064).
+    expect(calls).toEqual([
+      { position: 0, filters: [['user_id', 'u1'], ['id', 'b'], ['time_of_day', 'morning']] },
+      { position: 1, filters: [['user_id', 'u1'], ['id', 'a'], ['time_of_day', 'morning']] },
+    ]);
+  });
+
+  it('throws when any row update fails', async () => {
+    updater('a');
+    await expect(writeRitualPositionsSupabase(['b', 'a'], 'morning', 'u1')).rejects.toThrow('missing');
+  });
+});
+
+describe('applyCompletionChangeSupabase (SIM-238)', () => {
+  type Row = { completed_ids: string[]; updated_at: string };
+  // One window's row, with PostgREST's filter semantics: an update or delete only touches it while
+  // every eq() matches, and reports the rows it touched.
+  function table(initial: Row | null, options: { beforeSwap?: (row: Row | null) => Row | null; everySwap?: boolean; readError?: unknown } = {}) {
+    const state = { row: initial, swaps: 0 };
+    const matches = (filters: Record<string, string>) => (
+      state.row !== null && (!('updated_at' in filters) || filters.updated_at === state.row.updated_at)
+    );
+    from.mockImplementation(() => ({
+      select: () => {
+        const q = { eq: () => q, maybeSingle: async () => ({ data: state.row && { ...state.row }, error: options.readError ?? null }) };
+        return q;
+      },
+      insert: async (row: Row) => {
+        if (options.beforeSwap) state.row = options.beforeSwap(state.row);
+        if (state.row) return { error: { code: '23505' } };
+        state.row = { completed_ids: row.completed_ids, updated_at: row.updated_at };
+        return { error: null };
+      },
+      update: (values: Row) => mutation((hit) => { if (hit) state.row = values; }),
+      delete: () => mutation((hit) => { if (hit) state.row = null; }),
+    }));
+    function mutation(apply: (hit: boolean) => void) {
+      const filters: Record<string, string> = {};
+      const q = {
+        eq: (column: string, value: string) => { filters[column] = value; return q; },
+        select: async () => {
+          if (options.beforeSwap && (options.everySwap || state.swaps === 0)) state.row = options.beforeSwap(state.row);
+          state.swaps += 1;
+          const hit = matches(filters);
+          apply(hit);
+          return { data: hit ? [{ date_id: '2026-10-16' }] : [], error: null };
+        },
+      };
+      return q;
+    }
+    return state;
+  }
+  const change = (kind: 'add' | 'remove', ritualId = 'a') => ({ uid: 'u1', dayId: '2026-10-16', window: 'morning' as const, ritualId, kind });
+  const T0 = '2026-10-16T08:00:00.000Z';
+
+  it('adds one id to the ids already there', async () => {
+    const state = table({ completed_ids: ['x'], updated_at: T0 });
+    await applyCompletionChangeSupabase(change('add'));
+    expect(state.row?.completed_ids).toEqual(['x', 'a']);
+    expect(state.row && Date.parse(state.row.updated_at)).toBeGreaterThan(Date.parse(T0));
+  });
+
+  it('inserts the row for the first completion in a window', async () => {
+    const state = table(null);
+    await applyCompletionChangeSupabase(change('add'));
+    expect(state.row?.completed_ids).toEqual(['a']);
+  });
+
+  it('deletes the row when the removed id was its last, never leaving an empty set', async () => {
+    const state = table({ completed_ids: ['a'], updated_at: T0 });
+    await applyCompletionChangeSupabase(change('remove'));
+    expect(state.row).toBeNull();
+  });
+
+  it('writes nothing when the change is already there', async () => {
+    const state = table({ completed_ids: ['a'], updated_at: T0 });
+    await applyCompletionChangeSupabase(change('add'));
+    expect(state.swaps).toBe(0);
+  });
+
+  it('reads again when another device wrote between the read and the swap, so both ids survive', async () => {
+    const state = table({ completed_ids: ['x'], updated_at: T0 }, {
+      beforeSwap: () => ({ completed_ids: ['x', 'b'], updated_at: '2026-10-16T08:00:00.500Z' }),
+    });
+    await applyCompletionChangeSupabase(change('add'));
+    expect(state.row?.completed_ids).toEqual(['x', 'b', 'a']);
+  });
+
+  it('a remove that raced another device keeps that device\'s completion', async () => {
+    const state = table({ completed_ids: ['a'], updated_at: T0 }, {
+      beforeSwap: () => ({ completed_ids: ['a', 'b'], updated_at: '2026-10-16T08:00:00.500Z' }),
+    });
+    await applyCompletionChangeSupabase(change('remove'));
+    expect(state.row?.completed_ids).toEqual(['b']);
+  });
+
+  it('retries an insert that lost the race to create the row', async () => {
+    const state = table(null, { beforeSwap: (row) => row ?? { completed_ids: ['b'], updated_at: T0 } });
+    await applyCompletionChangeSupabase(change('add'));
+    expect(state.row?.completed_ids).toEqual(['b', 'a']);
+  });
+
+  it('throws when the read fails', async () => {
+    table(null, { readError: new Error('offline') });
+    await expect(applyCompletionChangeSupabase(change('add'))).rejects.toThrow('offline');
+  });
+
+  it('gives up after repeated conflicts, so the tap stays queued as failed', async () => {
+    let version = 0;
+    const bump = () => {
+      version += 10;
+      return new Date(Date.parse(T0) + version).toISOString();
+    };
+    const state = table({ completed_ids: ['x'], updated_at: T0 }, {
+      everySwap: true,
+      beforeSwap: (row) => row && { ...row, updated_at: bump() },
+    });
+    await expect(applyCompletionChangeSupabase(change('add'))).rejects.toThrow('kept conflicting');
+    expect(state.swaps).toBe(5);
+    expect(state.row?.completed_ids).toEqual(['x']);
   });
 });

@@ -88,7 +88,9 @@ describe('useTodayFeed welcome back', () => {
     const { result } = renderHook(() => useTodayFeed());
 
     expect(result.current.welcomeBack).toBe(false);
-    expect(result.current.focus?.id).toBe('s1');
+    // Next follows tier order (SIM-238), so the normal hero also leads with the Must.
+    expect(result.current.focus?.id).toBe(result.current.next?.id);
+    expect(result.current.focus?.id).toBe('m1');
   });
 
   it('is off for someone with no history', () => {

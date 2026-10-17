@@ -1,16 +1,21 @@
 import { useSupabaseBackend } from './flags';
 import {
   writeCompletionFirebase,
+  applyCompletionChangeFirebase,
   writeRitualFirebase,
   writeRitualOrderFirebase,
+  writeRitualPositionsFirebase,
   deleteRitualFirebase,
 } from '../firebase/writes';
 import {
   writeCompletionSupabase,
+  applyCompletionChangeSupabase,
   writeRitualSupabase,
   writeRitualOrderSupabase,
+  writeRitualPositionsSupabase,
   deleteRitualSupabase,
 } from '../supabase/writes';
+import type { CompletionChange } from '../data/completionOp';
 import type { Ritual, TimeOfDay } from '../data/rituals';
 
 // Write facade. Selects the Firebase (default) or Supabase implementation per
@@ -41,3 +46,11 @@ export const writeRitualOrder = (rituals: Ritual[], timeOfDay: TimeOfDay, uid: s
   useSupabaseBackend
     ? writeRitualOrderSupabase(rituals, timeOfDay, uid)
     : writeRitualOrderFirebase(rituals, timeOfDay, uid);
+
+/** Renumber a window's saved positions without rewriting any other field (SIM-238). */
+export const writeRitualPositions = (ids: string[], window: TimeOfDay, uid: string) =>
+  useSupabaseBackend ? writeRitualPositionsSupabase(ids, window, uid) : writeRitualPositionsFirebase(ids, window, uid);
+
+/** Apply one completion tap to the server's set for its day and window (SIM-238). */
+export const applyCompletionChange = (change: CompletionChange) =>
+  useSupabaseBackend ? applyCompletionChangeSupabase(change) : applyCompletionChangeFirebase(change);

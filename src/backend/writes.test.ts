@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
-const { fbCompletion, sbCompletion, fbRitual, sbRitual, fbOrder, sbOrder, fbDelete, sbDelete } =
+const { fbCompletion, sbCompletion, fbRitual, sbRitual, fbOrder, sbOrder, fbDelete, sbDelete, fbPositions, sbPositions, fbMerge, sbMerge } =
   vi.hoisted(() => ({
     fbCompletion: vi.fn(),
     sbCompletion: vi.fn(),
@@ -10,18 +10,26 @@ const { fbCompletion, sbCompletion, fbRitual, sbRitual, fbOrder, sbOrder, fbDele
     sbOrder: vi.fn(),
     fbDelete: vi.fn(),
     sbDelete: vi.fn(),
+    fbPositions: vi.fn(),
+    sbPositions: vi.fn(),
+    fbMerge: vi.fn(),
+    sbMerge: vi.fn(),
   }));
 vi.mock('../firebase/writes', () => ({
   writeCompletionFirebase: fbCompletion,
   writeRitualFirebase: fbRitual,
   writeRitualOrderFirebase: fbOrder,
   deleteRitualFirebase: fbDelete,
+  writeRitualPositionsFirebase: fbPositions,
+  applyCompletionChangeFirebase: fbMerge,
 }));
 vi.mock('../supabase/writes', () => ({
   writeCompletionSupabase: sbCompletion,
   writeRitualSupabase: sbRitual,
   writeRitualOrderSupabase: sbOrder,
   deleteRitualSupabase: sbDelete,
+  writeRitualPositionsSupabase: sbPositions,
+  applyCompletionChangeSupabase: sbMerge,
 }));
 
 beforeEach(() => {
@@ -35,6 +43,8 @@ beforeEach(() => {
   sbOrder.mockReset();
   fbDelete.mockReset();
   sbDelete.mockReset();
+  fbPositions.mockReset();
+  sbPositions.mockReset();
 });
 
 const ritual = { id: 'x1', n: 'A', sub: '', t: '', tier: 'must' as const, done: false };
@@ -122,5 +132,47 @@ describe('writeRitualOrder facade', () => {
     sbOrder.mockRejectedValue(new Error('boom'));
     const { writeRitualOrder } = await import('./writes');
     await expect(writeRitualOrder(ordered, 'morning', 'u')).rejects.toThrow('boom');
+  });
+});
+
+describe('writeRitualPositions facade (SIM-238)', () => {
+  it('uses Firebase when the flag is off', async () => {
+    vi.stubEnv('EXPO_PUBLIC_USE_SUPABASE', '');
+    const { writeRitualPositions } = await import('./writes');
+    await writeRitualPositions(['a', 'b'], 'morning', 'u');
+    expect(fbPositions).toHaveBeenCalledWith(['a', 'b'], 'morning', 'u');
+    expect(sbPositions).not.toHaveBeenCalled();
+  });
+
+  it('uses Supabase when the flag is on', async () => {
+    vi.stubEnv('EXPO_PUBLIC_USE_SUPABASE', 'true');
+    const { writeRitualPositions } = await import('./writes');
+    await writeRitualPositions(['a', 'b'], 'morning', 'u');
+    expect(sbPositions).toHaveBeenCalledWith(['a', 'b'], 'morning', 'u');
+    expect(fbPositions).not.toHaveBeenCalled();
+  });
+});
+
+describe('applyCompletionChange facade (SIM-238)', () => {
+  const change = { uid: 'u', dayId: 'd', window: 'morning' as const, ritualId: 'a', kind: 'add' as const };
+
+  it('uses Firebase when the flag is off', async () => {
+    vi.stubEnv('EXPO_PUBLIC_USE_SUPABASE', '');
+    fbMerge.mockReset().mockResolvedValue(undefined);
+    sbMerge.mockReset();
+    const { applyCompletionChange } = await import('./writes');
+    await applyCompletionChange(change);
+    expect(fbMerge).toHaveBeenCalledWith(change);
+    expect(sbMerge).not.toHaveBeenCalled();
+  });
+
+  it('uses Supabase when the flag is on', async () => {
+    vi.stubEnv('EXPO_PUBLIC_USE_SUPABASE', 'true');
+    fbMerge.mockReset();
+    sbMerge.mockReset().mockResolvedValue(undefined);
+    const { applyCompletionChange } = await import('./writes');
+    await applyCompletionChange(change);
+    expect(sbMerge).toHaveBeenCalledWith(change);
+    expect(fbMerge).not.toHaveBeenCalled();
   });
 });

@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import {
   TIMES,
+  windowForClock,
   TIERS,
   RITUALS_INITIAL,
   TIER_ORDER,
@@ -114,5 +115,24 @@ describe('TIERS', () => {
 describe('TIER_ORDER', () => {
   it('is must, should, could, wont', () => {
     expect(TIER_ORDER).toEqual(['must', 'should', 'could', 'wont']);
+  });
+});
+
+describe('windowForClock (SIM-238)', () => {
+  const at = (hour: number, minute = 0) => windowForClock(new Date(2026, 9, 16, hour, minute));
+
+  it('opens on the window whose start has most recently passed', () => {
+    expect(at(6)).toBe('morning');
+    expect(at(10, 30)).toBe('morning');
+    expect(at(11, 59)).toBe('morning');
+    expect(at(12)).toBe('afternoon');
+    expect(at(18, 59)).toBe('afternoon');
+    expect(at(19)).toBe('evening');
+    expect(at(23, 59)).toBe('evening');
+  });
+
+  it('opens on morning after midnight, when the day has rolled over', () => {
+    expect(at(0)).toBe('morning');
+    expect(at(5, 59)).toBe('morning');
   });
 });

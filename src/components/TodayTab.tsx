@@ -56,7 +56,8 @@ export function TodayTab({ onOpenSettings }: TodayTabProps) {
   const unlocked = isWindowUnlocked(timeSegment, isPro, isRevenueCatConfigured);
   const availableWindows = (['morning', 'afternoon', 'evening'] as TimeOfDay[])
     .filter((window) => isWindowUnlocked(window, isPro, isRevenueCatConfigured));
-  const hasAny = TIER_ORDER.some((t) => grouped[t]?.length);
+  // Nothing counted (empty, or only parked rituals) is the empty state, not "all done" (SIM-238).
+  const hasCounted = totalCount > 0;
   const openPaywall = (trigger: PaywallTrigger) => {
     setPaywallTrigger(trigger);
     setPaywallOpen(true);
@@ -96,42 +97,43 @@ export function TodayTab({ onOpenSettings }: TodayTabProps) {
           </>
         ) : (
           <>
-            <View style={styles.heroWrapper}>
-              {welcomeBack && focus ? (
-                <WelcomeBackHero time={time} ritual={focus} onBegin={handleBegin} />
-              ) : (
-                <NextRitualHero
-                  time={time}
-                  done={doneCount}
-                  total={totalCount}
-                  nextRitual={next}
-                  afterNext={afterNext}
-                  onBegin={handleBegin}
-                  onSkip={handleSkip}
-                />
-              )}
-            </View>
+            {hasCounted && (
+              <View style={styles.heroWrapper}>
+                {welcomeBack && focus ? (
+                  <WelcomeBackHero time={time} ritual={focus} onBegin={handleBegin} />
+                ) : (
+                  <NextRitualHero
+                    time={time}
+                    done={doneCount}
+                    total={totalCount}
+                    nextRitual={next}
+                    afterNext={afterNext}
+                    onBegin={handleBegin}
+                    onSkip={handleSkip}
+                  />
+                )}
+              </View>
+            )}
 
             <View style={styles.listSurface}>
               <View style={styles.listSurfaceHairline} />
-              {hasAny ? (
-                TIER_ORDER.map((tierKey) => {
-                  const items = grouped[tierKey];
-                  if (!items?.length) return null;
-                  return (
-                    <TierSection
-                      key={tierKey}
-                      tier={tierKey}
-                      items={items}
-                      onToggle={toggleRitual}
-                      onOpenDetail={setSelectedRitual}
-                      showCount={!welcomeBack}
-                    />
-                  );
-                })
-              ) : (
+              {!hasCounted && (
                 <EmptyRitualsState segmentLabel={TIMES[timeSegment].label} onAdd={openAdd} />
               )}
+              {TIER_ORDER.map((tierKey) => {
+                const items = grouped[tierKey];
+                if (!items?.length) return null;
+                return (
+                  <TierSection
+                    key={tierKey}
+                    tier={tierKey}
+                    items={items}
+                    onToggle={toggleRitual}
+                    onOpenDetail={setSelectedRitual}
+                    showCount={!welcomeBack}
+                  />
+                );
+              })}
               {/* Clears the floating tab bar; collapses when there's no bar. */}
               <View style={isTabBarEnabled ? styles.bottomClearance : styles.bottomClearanceFlat} />
             </View>

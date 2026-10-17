@@ -1,10 +1,9 @@
-import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, vi, type Mock } from 'vitest';
 import { Ritual, Tier, TimeOfDay } from '../data/rituals';
 import {
   getTodayId,
   ritualToDTO,
   flipRitualDone,
-  moveRitualToEnd,
   collectCompletedIds,
 } from './ritualStore';
 import { dtoToRitual, inferTimeOfDay } from '../utils/ritualUtils';
@@ -194,38 +193,6 @@ describe('flipRitualDone', () => {
 });
 
 // ================================================================
-// moveRitualToEnd
-// ================================================================
-describe('moveRitualToEnd', () => {
-  it('moves specified id to end', () => {
-    const list = [
-      makeRitual({ id: 'a' }),
-      makeRitual({ id: 'b' }),
-      makeRitual({ id: 'c' }),
-    ];
-    const result = moveRitualToEnd(list, 'a');
-    expect(result.map((r) => r.id)).toEqual(['b', 'c', 'a']);
-  });
-
-  it('returns same order when id not found', () => {
-    const list = [makeRitual({ id: 'a' }), makeRitual({ id: 'b' })];
-    const result = moveRitualToEnd(list, 'unknown');
-    expect(result.map((r) => r.id)).toEqual(['a', 'b']);
-  });
-
-  it('does not mutate original', () => {
-    const list = [makeRitual({ id: 'a' }), makeRitual({ id: 'b' })];
-    moveRitualToEnd(list, 'a');
-    expect(list[0].id).toBe('a');
-  });
-
-  it('returns new array', () => {
-    const list = [makeRitual({ id: 'a' }), makeRitual({ id: 'b' })];
-    expect(moveRitualToEnd(list, 'a')).not.toBe(list);
-  });
-});
-
-// ================================================================
 // collectCompletedIds
 // ================================================================
 describe('collectCompletedIds', () => {
@@ -261,7 +228,15 @@ vi.mock('firebase/firestore', () => ({
   getDocs: vi.fn(async () => ({ forEach: vi.fn(), empty: true, docs: [] })),
   setDoc: vi.fn(async () => {}),
   deleteDoc: vi.fn(async () => {}),
-  writeBatch: vi.fn(() => ({ set: vi.fn(), commit: batchCommit })),
+  writeBatch: vi.fn(() => ({ set: vi.fn(), update: vi.fn(), commit: batchCommit })),
+  // A completion add is a setDoc merge, so the failure injections below reach it (SIM-238).
+  arrayUnion: (...ids: string[]) => ({ union: ids }),
+  arrayRemove: (...ids: string[]) => ({ remove: ids }),
+  runTransaction: vi.fn(async (_db: unknown, fn: (tx: unknown) => Promise<unknown>) => fn({
+    get: async () => ({ exists: () => false, data: () => ({}) }),
+    update: vi.fn(),
+    delete: vi.fn(),
+  })),
 }));
 
 const maybeRequestReview = vi.hoisted(() => vi.fn(async () => {}));
@@ -275,7 +250,7 @@ vi.mock('../firebase/config', () => ({
 
 import { useRitualStore } from './ritualStore';
 import { WRITE_TIMEOUT_MS } from './writeTimeout';
-import { deleteDoc, setDoc } from 'firebase/firestore';
+import { deleteDoc, setDoc, writeBatch } from 'firebase/firestore';
 import * as Haptics from 'expo-haptics';
 
 describe('useRitualStore (integration)', () => {
@@ -296,6 +271,8 @@ describe('useRitualStore (integration)', () => {
       activePackId: 'slow',
       isSwitching: false,
       error: null,
+      todayCompleted: { morning: [], afternoon: [], evening: [] },
+      completionOps: [],
     });
     vi.clearAllMocks();
     batchCommit.mockResolvedValue(undefined);
@@ -361,9 +338,10 @@ describe('useRitualStore (integration)', () => {
       useRitualStore.setState({
         uid: 'test-uid',
         completionSyncError: null,
+        completionOps: [],
         rituals: {
           morning: [
-            { id: 'm1', n: 'A', sub: '', t: '08:00', tier: 'must', done: true },
+            { id: 'm1', n: 'A', sub: '', t: '08:00', tier: 'must', done: false },
           ],
           afternoon: [],
           evening: [],
@@ -371,11 +349,12 @@ describe('useRitualStore (integration)', () => {
       });
       vi.mocked(setDoc).mockRejectedValueOnce(new Error('offline'));
 
-      await useRitualStore.getState().syncCompletion('morning');
-      expect(useRitualStore.getState().completionSyncError).toBe('morning');
+      useRitualStore.getState().toggleRitual('m1');
+      await vi.waitFor(() => expect(useRitualStore.getState().completionSyncError).toBe('morning'));
 
-      await useRitualStore.getState().syncCompletion('morning');
+      await useRitualStore.getState().retryCompletions();
       expect(useRitualStore.getState().completionSyncError).toBeNull();
+      expect(useRitualStore.getState().completionOps.map((op) => op.status)).toEqual(['done']);
       consoleError.mockRestore();
     });
   });
@@ -433,22 +412,44 @@ describe('useRitualStore (integration)', () => {
   });
 
   describe('postponeRitual', () => {
-    it('moves ritual to end of list', async () => {
+    it('moves a ritual to the end of its own tier and writes contiguous positions (SIM-238)', async () => {
       useRitualStore.setState({
         uid: 'test-uid',
         rituals: {
           morning: [
-            { id: 'a', n: 'A', sub: '', t: '08:00', tier: 'must', done: false },
-            { id: 'b', n: 'B', sub: '', t: '09:00', tier: 'should', done: false },
-            { id: 'c', n: 'C', sub: '', t: '10:00', tier: 'could', done: false },
+            { id: 's', n: 'S', sub: '', t: '', tier: 'should', done: false },
+            { id: 'c', n: 'C', sub: '', t: '', tier: 'could', done: false },
+            { id: 'm1', n: 'M1', sub: '', t: '', tier: 'must', done: false },
+            { id: 'm2', n: 'M2', sub: '', t: '', tier: 'must', done: false },
           ],
           afternoon: [],
           evening: [],
         },
       });
+      expect(await useRitualStore.getState().postponeRitual('m1')).toBe(true);
+      expect(useRitualStore.getState().rituals.morning.map((r) => r.id))
+        .toEqual(['m2', 'm1', 's', 'c']);
+      const batch = vi.mocked(writeBatch).mock.results.at(-1)!.value as { set: Mock };
+      expect(batch.set.mock.calls.map(([, dto]) => [dto.id, dto.position]))
+        .toEqual([['m2', 0], ['m1', 1], ['s', 2], ['c', 3]]);
+    });
+
+    it('is a no-op with no server write when no other ritual in the tier is open (SIM-238)', async () => {
+      useRitualStore.setState({
+        uid: 'test-uid',
+        rituals: {
+          morning: [
+            { id: 'a', n: 'A', sub: '', t: '', tier: 'must', done: false },
+            { id: 'b', n: 'B', sub: '', t: '', tier: 'should', done: false },
+          ],
+          afternoon: [],
+          evening: [],
+        },
+      });
+      const before = useRitualStore.getState().rituals.morning;
       expect(await useRitualStore.getState().postponeRitual('a')).toBe(true);
-      const rituals = useRitualStore.getState().rituals;
-      expect(rituals.morning.map((r) => r.id)).toEqual(['b', 'c', 'a']);
+      expect(useRitualStore.getState().rituals.morning).toBe(before);
+      expect(batchCommit).not.toHaveBeenCalled();
     });
 
     it('no-ops when id not found', async () => {
@@ -976,9 +977,9 @@ describe('useRitualStore (integration)', () => {
       expect(useRitualStore.getState().rolloverIfNewDay()).toBe(false);
     });
 
-    // syncCompletion is the single write path for per-day state, and
-    // deleteRitual / updateRitual / the sync-error Retry banner all reach it
-    // without going through toggleRitual. The guard has to live here.
+    // recordCompletionChange is the single write path for per-day state, and
+    // deleteRitual and updateRitual reach it without going through toggleRitual.
+    // The guard has to live there.
     it('does not carry yesterday\'s completions into today via deleteRitual', async () => {
       vi.setSystemTime(new Date(2026, 0, 1, 23, 59));
       useRitualStore.setState({
@@ -1004,25 +1005,30 @@ describe('useRitualStore (integration)', () => {
       expect(useRitualStore.getState().rituals.morning[0].done).toBe(false);
     });
 
-    it('rolls over on a bare syncCompletion (the retry-banner path)', async () => {
+    it('a tap retried after midnight (the retry-banner path) is written to the day it was made', async () => {
       vi.setSystemTime(new Date(2026, 0, 1, 23, 59));
       useRitualStore.setState({
         uid: 'test-uid',
         completionsDay: getTodayId(),
-        completionSyncError: 'morning',
-        todayCompleted: { morning: ['a'], afternoon: [], evening: [] },
+        completionSyncError: null,
+        completionOps: [],
+        todayCompleted: { morning: [], afternoon: [], evening: [] },
         rituals: {
-          morning: [{ id: 'a', n: 'Yesterday', sub: '', t: '08:00', tier: 'must', done: true }],
+          morning: [{ id: 'a', n: 'Late', sub: '', t: '08:00', tier: 'must', done: false }],
           afternoon: [],
           evening: [],
         },
       });
+      vi.mocked(setDoc).mockRejectedValueOnce(new Error('offline'));
+      useRitualStore.getState().toggleRitual('a');
+      await vi.waitFor(() => expect(useRitualStore.getState().completionSyncError).toBe('morning'));
 
       vi.setSystemTime(new Date(2026, 0, 2, 0, 5));
-      await useRitualStore.getState().syncCompletion('morning');
+      vi.mocked(setDoc).mockClear();
+      await useRitualStore.getState().retryCompletions();
 
-      expect(useRitualStore.getState().todayCompleted.morning).toEqual([]);
-      expect(useRitualStore.getState().completions[getTodayId()]).toBeUndefined();
+      expect(vi.mocked(setDoc).mock.calls[0][1]).toMatchObject({ dateId: '2026-01-01', completedIds: { union: ['a'] } });
+      expect(useRitualStore.getState().completionSyncError).toBeNull();
     });
   });
 });
