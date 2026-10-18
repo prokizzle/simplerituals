@@ -1,5 +1,24 @@
 # Changelog
 
+## 2026-10-17 — iOS builds pinned to Xcode 26.6; build 30 crashed on launch on iOS 27 (SIM-241)
+
+- Build 30 (1.0.3, EAS eb06c57b) crashed at launch on iOS 27: `EXC_BREAKPOINT` in UIKit
+  `_UIApplicationEvaluateRuntimeIssueForNoSceneLifecycleAdoption`. The production profile built on
+  `ios.image: "latest"`, which moved between builds 29 and 30 to `macos-tahoe-26.6-xcode-27.1`. An
+  app linked against the iOS 27 SDK that has not adopted the UIScene lifecycle traps at launch on
+  iOS 27. Build 29 linked the iOS 26 SDK and runs.
+- Every build profile now names the full image `macos-tahoe-26.5-xcode-26.6`, the one build 29
+  used. Full names, not aliases: Expo moves the aliases.
+- `eas.json` is a fingerprint input (`file:eas.json`, reason `easBuild`), so this moves the iOS
+  runtime from `3c8fc938` to `9b005c23`. Only the internal TestFlight builds 29 and 30 sit on the
+  old runtime; shipped 1.0.2 was already on its own. The image is not hashed, which is why build 30
+  matched build 29's fingerprint.
+- Apple requires apps to be built with the iOS 27 SDK from April 2027, so the pin is temporary. The
+  way out is UIScene adoption: expo-build-properties `ios.enableSceneSupport` on SDK 57 (needs
+  expo ≥ 57.0.23), or SDK 58. Unpin only together with that change.
+- GoodParts, BecomingOne and Shanks Awareness get the same pin at their next store build
+  (GOO-1142, BOI-49, SAT-154); pinning them now would cut OTA to their shipped builds.
+
 ## 2026-10-16 — Local storage failures are reported, not swallowed (SIM-207)
 
 - The six best-effort AsyncStorage catches in `notifications/prefs.ts` and

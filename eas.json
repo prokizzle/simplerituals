@@ -11,7 +11,8 @@
         "SENTRY_DISABLE_AUTO_UPLOAD": "true"
       },
       "ios": {
-        "simulator": false
+        "simulator": false,
+        "image": "macos-tahoe-26.5-xcode-26.6"
       },
       "channel": "development"
     },
@@ -21,7 +22,8 @@
         "SENTRY_DISABLE_AUTO_UPLOAD": "true"
       },
       "ios": {
-        "simulator": false
+        "simulator": false,
+        "image": "macos-tahoe-26.5-xcode-26.6"
       },
       "channel": "preview"
     },
@@ -31,7 +33,7 @@
         "EXPO_PUBLIC_USE_SUPABASE": "false"
       },
       "ios": {
-        "image": "latest"
+        "image": "macos-tahoe-26.5-xcode-26.6"
       },
       "channel": "production"
     }
