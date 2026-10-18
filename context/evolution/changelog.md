@@ -1,5 +1,20 @@
 # Changelog
 
+## 2026-10-18 — The last reminder paths run under the reminder lock (SIM-252)
+
+- Onboarding's "enable reminders" step, permission prompt included, now runs under
+  `withReminderLock` (`notifications/onboardingReminders.ts`). A Pro person who reinstalls and
+  whose entitlement arrives while the prompt is open now gets every part of the day: the
+  entitlement sync waits, reads "nudges on" and widens the schedule. Before, it read "off",
+  skipped, and left only the morning reminder until the next sync.
+- Account deletion cancels reminders and clears local storage under the lock, so a switch's
+  recovery reschedule in flight can no longer re-add reminders for a deleted account.
+- The window switches read the saved set under the lock on mount, so re-entering the You tab
+  during a change shows the changed set.
+- `reminderLockGaps.test.ts` covers those three plus the double tap and the nudges-ON vs window-tap
+  race, each failing with its guard removed; `useDeleteData.test.ts` covers the deletion order.
+- `src/` only: the runtime stays 9b005c23.
+
 ## 2026-10-18 — Separate Sentry field policy from scrub traversal
 
 - Move content-key and sensitive-parameter policy to `sentryScrubPolicy.ts`, matching the

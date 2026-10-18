@@ -44,6 +44,8 @@ vi.mock('../../store/ritualStore', () => ({
 }));
 
 import { useDeleteData } from './useDeleteData';
+import { cancelAllReminders } from '../../notifications/scheduler';
+import { withReminderLock } from '../../notifications/reminderLock';
 import { DELETE_TIMEOUT_MS, WRITE_TIMEOUT_MS, WriteTimeoutError } from '../../store/writeTimeout';
 
 /** Press "Delete" in the confirmation alert the hook raises. */
@@ -141,6 +143,29 @@ describe('useDeleteData', () => {
     expect(notifyAccountReset).not.toHaveBeenCalled();
     await steps.clearLocalData();
     expect(notifyAccountReset).toHaveBeenCalledTimes(1);
+  });
+
+  // SIM-252: a window switch's recovery reschedule held the reminder lock while deletion
+  // cancelled outside it, so the reschedule could land last and leave a deleted account's reminders.
+  it('cancels reminders only after an in-flight reminder change, under the reminder lock', async () => {
+    mocks.provider = 'apple';
+    runAccountDeletion.mockResolvedValue(undefined);
+    const { result } = renderHook(useDeleteData);
+    act(() => { result.current.confirmDelete(); });
+    act(() => { confirmDestructive(); });
+    const steps = runAccountDeletion.mock.calls.at(-1)?.[0];
+    const order: string[] = [];
+    vi.mocked(cancelAllReminders).mockImplementation(async () => { order.push('cancel'); });
+    let release!: () => void;
+    const change = withReminderLock(() => new Promise<void>((resolve) => { release = resolve; }))
+      .then(() => { order.push('reschedule'); });
+
+    const clearing = steps.clearLocalData();
+    await Promise.resolve();
+    release();
+    await Promise.all([change, clearing]);
+
+    expect(order).toEqual(['reschedule', 'cancel']);
   });
 
   // Deletion is the one durable path that had no deadline. Firestore's RN build

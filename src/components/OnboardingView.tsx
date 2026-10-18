@@ -7,8 +7,9 @@ import {
 } from 'react-native';
 import { Touchable } from './Touchable';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { ensureNotificationPermission, filterUnlockedWindows, rescheduleWindowReminders } from '../notifications/scheduler';
-import { ALL_WINDOWS_ON, setNotificationsEnabled, setEnabledWindows as persistEnabledWindows } from '../notifications/prefs';
+import { filterUnlockedWindows } from '../notifications/scheduler';
+import { ALL_WINDOWS_ON, setEnabledWindows as persistEnabledWindows } from '../notifications/prefs';
+import { enableOnboardingReminders } from '../notifications/onboardingReminders';
 import { Colors } from '../design-tokens/colors';
 import { Typography } from '../design-tokens/typography';
 import { TimeOfDay } from '../data/rituals';
@@ -149,14 +150,7 @@ export function OnboardingView({ onComplete }: OnboardingViewProps) {
   const handleRequestNotifications = async () => {
     if (!submit.begin()) return;
     try {
-      const granted = await ensureNotificationPermission();
-      if (granted) {
-        await persistEnabledWindows({ ...ALL_WINDOWS_ON });
-        await rescheduleWindowReminders(remindedWindows);
-        await setNotificationsEnabled(true);
-      } else {
-        await setNotificationsEnabled(false);
-      }
+      await enableOnboardingReminders(remindedWindows);
     } catch {
       // Notifications are optional; the personal ritual still gets saved.
     } finally {

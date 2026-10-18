@@ -36,7 +36,9 @@ export function useWindowReminders(): WindowReminders {
 
   useEffect(() => {
     let active = true;
-    void getEnabledWindows().then((saved) => {
+    // Under the reminder lock (SIM-252): re-entering the tab while a switch change waits reads the
+    // set that change saves, not the one before it.
+    void withReminderLock(getEnabledWindows).then((saved) => {
       if (!active) return;
       setEnabled(saved);
       setLoaded(true);
