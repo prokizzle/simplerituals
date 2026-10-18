@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-10-18 — Separate Sentry field policy from scrub traversal
+
+- Move content-key and sensitive-parameter policy to `sentryScrubPolicy.ts`, matching the
+  GoodParts authority. The existing Sentry scrubber exports remain unchanged.
+- The parity test checks that this policy module stays byte-identical to GoodParts.
+
 ## 2026-10-17 — iOS builds pinned to Xcode 26.6; build 30 crashed on launch on iOS 27 (SIM-241)
 
 - Build 30 (1.0.3, EAS eb06c57b) crashed at launch on iOS 27: `EXC_BREAKPOINT` in UIKit

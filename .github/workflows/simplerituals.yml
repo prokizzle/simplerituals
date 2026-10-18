@@ -25,6 +25,7 @@ on:
       - ".gitignore"
       # The Sentry scrubber parity test reads the GoodParts copy.
       - "apps/goodparts/src/services/sentryScrub.ts"
+      - "apps/goodparts/src/services/sentryScrubPolicy.ts"
       # The Test Lab detector sync check reads its authority and both copies (GOO-1112).
       - "packages/test-lab-device/**"
       - "scripts/sync-test-lab-device.mjs"
@@ -44,6 +45,7 @@ on:
       - ".gitignore"
       # The Sentry scrubber parity test reads the GoodParts copy.
       - "apps/goodparts/src/services/sentryScrub.ts"
+      - "apps/goodparts/src/services/sentryScrubPolicy.ts"
       # The Test Lab detector sync check reads its authority and both copies (GOO-1112).
       - "packages/test-lab-device/**"
       - "scripts/sync-test-lab-device.mjs"

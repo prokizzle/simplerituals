@@ -713,6 +713,8 @@ describe('parity with the GoodParts scrubber (SIM-237)', () => {
   // No shared package in this monorepo, so Simple Rituals keeps its own copy of the GoodParts
   // scrubber. The denylists and the code must not drift: a key GoodParts filters, Simple Rituals
   // must too, and a fix to the patterns lands in all copies.
+  const APP_POLICY = path.join(__dirname, '../../../goodparts/src/services/sentryScrubPolicy.ts');
+  const SR_POLICY = path.join(__dirname, 'sentryScrubPolicy.ts');
   const APP_SCRUBBER = path.join(__dirname, '../../../goodparts/src/services/sentryScrub.ts');
   const SR_SCRUBBER = path.join(__dirname, 'sentryScrub.ts');
 
@@ -722,9 +724,15 @@ describe('parity with the GoodParts scrubber (SIM-237)', () => {
     return [...block.matchAll(/^\s*["']([a-z0-9]+)["'],$/gm)].map((match) => match[1] as string);
   }
 
+  it('keeps the extracted policy identical', () => {
+    expect(readFileSync(SR_POLICY, 'utf8')).toBe(
+      readFileSync(APP_POLICY, 'utf8'),
+    );
+  });
+
   it.each(['const CONTENT_KEYS', 'const CONTENT_KEY_SUFFIXES'])('keeps %s identical', (marker) => {
-    const app = listAfter(readFileSync(APP_SCRUBBER, 'utf8'), marker);
-    const ours = listAfter(readFileSync(SR_SCRUBBER, 'utf8'), marker);
+    const app = listAfter(readFileSync(APP_POLICY, 'utf8'), marker);
+    const ours = listAfter(readFileSync(SR_POLICY, 'utf8'), marker);
 
     expect(ours.length).toBeGreaterThan(0);
     expect(ours).toEqual(app);
