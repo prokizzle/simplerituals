@@ -1,8 +1,9 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { getTodayDateId } from '../utils/dateUtils';
 
-const { from } = vi.hoisted(() => ({ from: vi.fn() }));
+const { from, report } = vi.hoisted(() => ({ from: vi.fn(), report: vi.fn() }));
 vi.mock('./config', () => ({ supabase: { from } }));
+vi.mock('../utils/reportHandledError', () => ({ reportHandledError: (...a: unknown[]) => report(...a) }));
 // getTodayDateId is real (pure) — ../utils/dateUtils stays unmocked.
 
 import { fetchRitualsSupabase, fetchCompletionsSupabase } from './reads';
@@ -19,9 +20,30 @@ function builder(rows: unknown[], single?: unknown) {
   return b;
 }
 
-beforeEach(() => from.mockReset());
+beforeEach(() => {
+  from.mockReset();
+  report.mockReset();
+});
 
 describe('fetchRitualsSupabase', () => {
+  // SIM-206: the same boundary check as the Firestore read.
+  it('skips a malformed row, a missing field and an unknown window, and reports them once', async () => {
+    const row = { id: 'kept', user_id: 'u', title: 'A', subtitle: '', display_time: '', tier: 'must', time_of_day: 'morning', position: 0, list_id: 'default-morning' };
+    const { tier: _tier, ...noTier } = row;
+    from.mockImplementation((table: string) =>
+      table === 'rituals'
+        ? builder([row, null, { ...noTier, id: 'no-tier' }, { ...row, id: 'night', time_of_day: 'night' }])
+        : builder([], null));
+
+    const res = await fetchRitualsSupabase('u');
+
+    expect(res.rituals.morning.map((r) => r.id)).toEqual(['kept']);
+    expect(report).toHaveBeenCalledTimes(1);
+    expect(report).toHaveBeenCalledWith('Ritual read-back skipped malformed rows', expect.any(Error), {
+      backend: 'supabase', skipped: 3, failedChecks: 'document,tier,time_of_day',
+    });
+  });
+
   it('buckets by window, sorts by position, defaults pack slow', async () => {
     from.mockImplementation((table: string) =>
       table === 'rituals'

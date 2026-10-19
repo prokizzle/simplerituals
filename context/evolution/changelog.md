@@ -1,5 +1,21 @@
 # Changelog
 
+## 2026-10-18 — Ritual read-back is checked, not cast (SIM-206)
+
+- `backend/ritualShape.ts` checks each ritual document at the read boundary, for both backends
+  (Firestore `fetchRituals`, Supabase `fetchRitualsSupabase`). It covers every field the read
+  path uses: id, title, subtitle, display time, a known tier, a known part of the day, and a
+  numeric position or none. A document that fails is skipped. Before, it was cast and half-read;
+  a missing display time, or a null Supabase row, threw and failed the whole load.
+- Skipped documents produce one `reportHandledError` per load, with the backend, a count and the
+  failing field names under `failedChecks`. The key is not `fields`, which the Sentry scrubber
+  filters as content; a test sends the report through `beforeSendEvent`. It never includes ids
+  or ritual text.
+- Hand-rolled guard, no new dependency, so no ADR. Every writer has always written the full DTO
+  and the tier set has never changed, so no stored ritual is newly dropped. A missing `position`
+  is still accepted, as the read path has always ordered it first.
+- `src/` only: the runtime stays 9b005c23.
+
 ## 2026-10-18 — The last reminder paths run under the reminder lock (SIM-252)
 
 - Onboarding's "enable reminders" step, permission prompt included, now runs under
@@ -13,8 +29,6 @@
   during a change shows the changed set.
 - `reminderLockGaps.test.ts` covers those three plus the double tap and the nudges-ON vs window-tap
   race, each failing with its guard removed; `useDeleteData.test.ts` covers the deletion order.
-- `src/` only: the runtime stays 9b005c23.
-
 ## 2026-10-18 — Separate Sentry field policy from scrub traversal
 
 - Move content-key and sensitive-parameter policy to `sentryScrubPolicy.ts`, matching the

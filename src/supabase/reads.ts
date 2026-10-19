@@ -4,6 +4,7 @@ import type { RitualLoadResult } from '../store/ritualLoadOperations';
 import type { CompletionsResult } from '../store/completionOperations';
 import { getTodayDateId, type CompletionStatus } from '../utils/dateUtils';
 import { rowToRitual, rowToCompletion, type RitualRow, type CompletionRow } from './mappers';
+import { parseRitualRow, reportSkippedRituals } from '../backend/ritualShape';
 
 // Supabase ports of fetchRituals (src/store/ritualLoadOperations.ts) and
 // fetchCompletions (src/store/completionOperations.ts). They return the SAME
@@ -17,10 +18,14 @@ export async function fetchRitualsSupabase(uid: string): Promise<RitualLoadResul
   if (error) throw error;
 
   const buckets: Record<TimeOfDay, RitualRow[]> = { morning: [], afternoon: [], evening: [] };
+  // The same boundary check as the Firestore read (SIM-206).
+  const skipped: string[] = [];
   (data ?? []).forEach((row) => {
-    const r = row as RitualRow;
-    if (buckets[r.time_of_day]) buckets[r.time_of_day].push(r);
+    const parsed = parseRitualRow(row);
+    if (parsed.ok) buckets[parsed.value.time_of_day].push(parsed.value);
+    else skipped.push(parsed.field);
   });
+  reportSkippedRituals('supabase', skipped);
 
   const loaded: RitualLoadResult['rituals'] = { morning: [], afternoon: [], evening: [] };
   for (const key of WINDOWS) {
