@@ -8,6 +8,7 @@ import { Touchable } from './Touchable';
 import { useRitualStore } from '../store/ritualStore';
 import { Colors } from '../design-tokens/colors';
 import { Typography } from '../design-tokens/typography';
+import { Radius } from '../design-tokens/spacing';
 
 export function CompletionSyncBanner() {
   const failedWindow = useRitualStore((state) => state.completionSyncError);
@@ -34,7 +35,7 @@ const styles = StyleSheet.create({
     left: 18,
     right: 18,
     bottom: 28,
-    borderRadius: 12,
+    borderRadius: Radius.sm,
     padding: 14,
     backgroundColor: Colors.textPrimary,
     flexDirection: 'row',

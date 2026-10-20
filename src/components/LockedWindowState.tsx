@@ -7,7 +7,7 @@ import {
 import { Touchable } from './Touchable';
 import { Colors } from '../design-tokens/colors';
 import { Typography } from '../design-tokens/typography';
-import { Spacing } from '../design-tokens/spacing';
+import { Radius, Spacing } from '../design-tokens/spacing';
 import { Feather } from '@expo/vector-icons';
 
 interface LockedWindowStateProps {
@@ -56,7 +56,7 @@ const styles = StyleSheet.create({
     marginTop: 24,
     paddingHorizontal: 28,
     paddingVertical: 14,
-    borderRadius: 999,
+    borderRadius: Radius.pill,
     backgroundColor: Colors.accent,
   },
 });

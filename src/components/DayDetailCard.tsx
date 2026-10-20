@@ -3,6 +3,7 @@ import { View, Text, StyleSheet } from 'react-native';
 import { Colors } from '../design-tokens/colors';
 import { Typography } from '../design-tokens/typography';
 import { MONTHS, WEEKDAYS, type DayStatus } from '../utils/dateUtils';
+import { Radius } from '../design-tokens/spacing';
 
 interface DayDetailCardProps {
   selected: { y: number; m: number; d: number };
@@ -38,5 +39,5 @@ export function DayDetailCard({ selected, status }: DayDetailCardProps) {
 }
 
 const styles = StyleSheet.create({
-  detailCard: { marginTop: 22, padding: 18, borderRadius: 20, backgroundColor: '#fff', borderWidth: 0.5, borderColor: Colors.hairline },
+  detailCard: { marginTop: 22, padding: 18, borderRadius: Radius.lg, backgroundColor: '#fff', borderWidth: 0.5, borderColor: Colors.hairline },
 });

@@ -6,6 +6,7 @@ import { Typography } from '../design-tokens/typography';
 import { useRitualStore } from '../store/ritualStore';
 import { getTodayId } from '../utils/ritualUtils';
 import { buildHeatmap, keptStats, type HeatmapCell } from '../utils/statsUtils';
+import { Radius } from '../design-tokens/spacing';
 
 const HEAT_WEEKS = 5;
 
@@ -93,16 +94,16 @@ export function StatsView() {
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: Colors.cream },
   header: { paddingHorizontal: 24, paddingBottom: 16 },
-  card: { marginHorizontal: 18, padding: 20, borderRadius: 22, backgroundColor: '#fff', borderWidth: 0.5, borderColor: Colors.hairline, marginBottom: 16 },
+  card: { marginHorizontal: 18, padding: 20, borderRadius: Radius.lg, backgroundColor: '#fff', borderWidth: 0.5, borderColor: Colors.hairline, marginBottom: 16 },
   cardRow: { flexDirection: 'row', alignItems: 'center', gap: 18 },
   arcContainer: { alignItems: 'center' },
-  arcRing: { width: 90, height: 90, borderRadius: 45, borderWidth: 8, borderColor: 'rgba(30,30,30,0.08)', alignItems: 'center', justifyContent: 'center' },
+  arcRing: { width: 90, height: 90, borderRadius: Radius.pill, borderWidth: 8, borderColor: 'rgba(30,30,30,0.08)', alignItems: 'center', justifyContent: 'center' },
   arcNumber: { fontFamily: Typography.count.fontFamily, fontSize: 34, color: '#1A1A1A' },
   arcPercent: { fontFamily: Typography.caption.fontFamily, fontSize: 13, color: Colors.textMuted },
   sectionHeader: { paddingHorizontal: 22, paddingBottom: 10, paddingTop: 8 },
-  heatmapCard: { marginHorizontal: 18, padding: 18, borderRadius: 20, backgroundColor: '#fff', borderWidth: 0.5, borderColor: Colors.hairline },
+  heatmapCard: { marginHorizontal: 18, padding: 18, borderRadius: Radius.lg, backgroundColor: '#fff', borderWidth: 0.5, borderColor: Colors.hairline },
   heatRow: { flexDirection: 'row', gap: 6, marginBottom: 6 },
-  heatCell: { flex: 1, aspectRatio: 1, borderRadius: 7 },
+  heatCell: { flex: 1, aspectRatio: 1, borderRadius: Radius.xs },
   heatKept: { backgroundColor: Colors.accent, opacity: 0.85 },
   heatMissed: { borderWidth: 1.5, borderStyle: 'dashed', borderColor: 'rgba(30,30,30,0.18)' },
   heatToday: { borderWidth: 1.5, borderColor: Colors.accent, backgroundColor: Colors.accent + '10' },

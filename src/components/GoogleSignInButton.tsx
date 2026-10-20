@@ -7,6 +7,7 @@ import { Touchable } from './Touchable';
 import { Typography } from '../design-tokens/typography';
 import { useGoogleSignIn } from '../auth/useGoogleSignIn';
 import type { ProviderSignIn } from '../auth/useAccountSignIn';
+import { Radius } from '../design-tokens/spacing';
 
 interface GoogleSignInButtonProps {
   signIn: ProviderSignIn;
@@ -46,7 +47,7 @@ export function GoogleSignInButton({ signIn }: GoogleSignInButtonProps) {
 }
 
 const styles = StyleSheet.create({
-  btn: { height: 52, borderRadius: 12, alignItems: 'center', justifyContent: 'center', marginBottom: 12 },
+  btn: { height: 52, borderRadius: Radius.sm, alignItems: 'center', justifyContent: 'center', marginBottom: 12 },
   google: { backgroundColor: '#fff', borderWidth: 1, borderColor: 'rgba(30,30,30,0.18)' },
   googleText: { color: '#1A1A1A', fontFamily: Typography.bodyMedium.fontFamily, fontSize: 16, fontWeight: '600' },
 });

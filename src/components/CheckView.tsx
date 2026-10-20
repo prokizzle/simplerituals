@@ -5,6 +5,7 @@ import {
 } from 'react-native';
 import { Touchable } from './Touchable';
 import { Colors } from '../design-tokens/colors';
+import { Radius } from '../design-tokens/spacing';
 
 interface CheckViewProps {
   checked: boolean;
@@ -45,7 +46,7 @@ const styles = StyleSheet.create({
   check: {
     width: 26,
     height: 26,
-    borderRadius: 13,
+    borderRadius: Radius.pill,
     borderWidth: 1.75,
     alignItems: 'center',
     justifyContent: 'center',
@@ -53,7 +54,7 @@ const styles = StyleSheet.create({
   innerDot: {
     width: 10,
     height: 10,
-    borderRadius: 5,
+    borderRadius: Radius.pill,
     backgroundColor: Colors.white,
   },
 });

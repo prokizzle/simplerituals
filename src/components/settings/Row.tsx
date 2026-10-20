@@ -8,6 +8,7 @@ import { Touchable } from '../Touchable';
 import { Feather } from '@expo/vector-icons';
 import { Colors } from '../../design-tokens/colors';
 import { Typography } from '../../design-tokens/typography';
+import { Radius } from '../../design-tokens/spacing';
 
 interface RowProps {
   /** Feather glyph name. Typed so a wrong name is a compile error, not a blank row. */
@@ -80,11 +81,11 @@ export function Row({ icon, title, detail, toggle, badge, isLast, disabled, onTo
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 14 },
   rowBorder: { borderBottomWidth: 1, borderBottomColor: Colors.hairline },
-  rowIcon: { width: 30, height: 30, borderRadius: 8, backgroundColor: Colors.accent + '14', alignItems: 'center', justifyContent: 'center' },
-  rowBadge: { backgroundColor: Colors.accent + '14', paddingHorizontal: 8, paddingVertical: 3, borderRadius: 6 },
+  rowIcon: { width: 30, height: 30, borderRadius: Radius.xs, backgroundColor: Colors.accent + '14', alignItems: 'center', justifyContent: 'center' },
+  rowBadge: { backgroundColor: Colors.accent + '14', paddingHorizontal: 8, paddingVertical: 3, borderRadius: Radius.xs },
   rowBadgeText: { fontFamily: Typography.captionBold.fontFamily, fontSize: 10, fontWeight: '700', color: Colors.accent, letterSpacing: 1.5 },
-  toggle: { width: 44, height: 26, borderRadius: 13, backgroundColor: 'rgba(30,30,30,0.18)' },
+  toggle: { width: 44, height: 26, borderRadius: Radius.pill, backgroundColor: 'rgba(30,30,30,0.18)' },
   toggleOn: { backgroundColor: Colors.accent },
-  toggleKnob: { position: 'absolute', top: 2, left: 2, width: 22, height: 22, borderRadius: 11, backgroundColor: '#fff' },
+  toggleKnob: { position: 'absolute', top: 2, left: 2, width: 22, height: 22, borderRadius: Radius.pill, backgroundColor: '#fff' },
   toggleKnobOn: { left: 20 },
 });

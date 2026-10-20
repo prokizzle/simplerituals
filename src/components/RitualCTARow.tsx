@@ -7,6 +7,8 @@ import {
 import { Touchable } from './Touchable';
 import { Colors } from '../design-tokens/colors';
 import { Typography } from '../design-tokens/typography';
+import { Radius } from '../design-tokens/spacing';
+import { Glow } from '../design-tokens/elevation';
 
 interface RitualCTARowProps {
   onBegin: () => void;
@@ -43,13 +45,13 @@ export function RitualCTARow({ onBegin, onSkip }: RitualCTARowProps) {
 const styles = StyleSheet.create({
   ctaRow: { flexDirection: 'row', gap: 10, alignItems: 'center', marginTop: 18 },
   beginBtn: {
-    flex: 1, height: 48, borderRadius: 999,
+    ...Glow.button,
+    flex: 1, height: 48, borderRadius: Radius.pill,
     flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8,
     backgroundColor: Colors.accent,
-    shadowColor: Colors.accent, shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.28, shadowRadius: 8, elevation: 6,
   },
   skipBtn: {
-    width: 48, height: 48, borderRadius: 24,
+    width: 48, height: 48, borderRadius: Radius.pill,
     borderWidth: 1, borderColor: 'rgba(30,30,30,0.12)',
     backgroundColor: 'rgba(255,255,255,0.5)',
     alignItems: 'center', justifyContent: 'center',

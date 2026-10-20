@@ -11,6 +11,8 @@ import { Typography } from '../design-tokens/typography';
 import { TabId, buildTabs } from './tabs';
 import { isPacksEnabled, isStatsEnabled } from '../config/featureFlags';
 import { Feather } from '@expo/vector-icons';
+import { Radius } from '../design-tokens/spacing';
+import { Elevation } from '../design-tokens/elevation';
 
 // Tabs visible in this build, gated by feature flags. Today/You always present.
 const TABS = buildTabs({ packs: isPacksEnabled, stats: isStatsEnabled });
@@ -64,15 +66,11 @@ const styles = StyleSheet.create({
     zIndex: 40,
   },
   container: {
+    ...Elevation.floating,
     flexDirection: 'row',
-    borderRadius: 999,
+    borderRadius: Radius.pill,
     padding: 6,
     backgroundColor: 'rgba(255,253,250,0.72)',
-    shadowColor: 'rgba(30,30,30,0.08)',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 1,
-    shadowRadius: 12,
-    elevation: 8,
     borderWidth: 0.5,
     borderColor: Colors.tabBarBorder,
   },
@@ -82,7 +80,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 2,
     paddingVertical: 10,
-    borderRadius: 999,
+    borderRadius: Radius.pill,
   },
   tabActive: {
     backgroundColor: Colors.accent,

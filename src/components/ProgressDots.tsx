@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, StyleSheet } from 'react-native';
 import { Colors } from '../design-tokens/colors';
+import { Radius } from '../design-tokens/spacing';
 
 interface ProgressDotsProps {
   total: number;
@@ -37,5 +38,5 @@ export function ProgressDots({ total, done }: ProgressDotsProps) {
 
 const styles = StyleSheet.create({
   dotRow: { flexDirection: 'row', gap: 4, marginBottom: 26 },
-  dot: { flex: 1, height: 3, borderRadius: 2 },
+  dot: { flex: 1, height: 3, borderRadius: Radius.pill },
 });

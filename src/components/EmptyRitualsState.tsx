@@ -7,6 +7,7 @@ import {
 import { Touchable } from './Touchable';
 import { Colors } from '../design-tokens/colors';
 import { Typography } from '../design-tokens/typography';
+import { Radius } from '../design-tokens/spacing';
 
 interface EmptyRitualsStateProps {
   segmentLabel: string;
@@ -39,7 +40,7 @@ const styles = StyleSheet.create({
   cta: {
     paddingHorizontal: 22,
     height: 48,
-    borderRadius: 999,
+    borderRadius: Radius.pill,
     backgroundColor: Colors.accent,
     alignItems: 'center',
     justifyContent: 'center',

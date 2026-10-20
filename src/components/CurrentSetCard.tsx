@@ -8,6 +8,7 @@ import { Touchable } from './Touchable';
 import { Colors } from '../design-tokens/colors';
 import { Typography } from '../design-tokens/typography';
 import type { Pack } from '../data/packs';
+import { Radius } from '../design-tokens/spacing';
 
 interface CurrentSetCardProps {
   pack: Pack;
@@ -39,12 +40,12 @@ export function CurrentSetCard({ pack, onPreview, accent }: CurrentSetCardProps)
 
 const styles = StyleSheet.create({
   currentCard: {
-    marginHorizontal: 18, marginBottom: 14, padding: 16, borderRadius: 18,
+    marginHorizontal: 18, marginBottom: 14, padding: 16, borderRadius: Radius.md,
     backgroundColor: '#fff', borderWidth: 1.5,
     position: 'relative', overflow: 'hidden',
   },
   currentBody: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  currentBadge: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 999 },
-  currentBadgeDot: { width: 5, height: 5, borderRadius: 3 },
+  currentBadge: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 8, paddingVertical: 3, borderRadius: Radius.pill },
+  currentBadgeDot: { width: 5, height: 5, borderRadius: Radius.pill },
   currentBadgeText: { fontFamily: 'DM Sans', fontSize: 9, fontWeight: '700', letterSpacing: 1.5, textTransform: 'uppercase' },
 });

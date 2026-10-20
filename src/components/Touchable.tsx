@@ -11,6 +11,7 @@ import {
 } from 'react-native';
 import { Colors } from '../design-tokens/colors';
 import { useReducedMotion } from '../hooks/useReducedMotion';
+import { FocusRing } from '../design-tokens/elevation';
 
 const LIGHT_PRESS_TINT = `${Colors.accent}14`;
 const DARK_PRESS_TINT = '#FFFFFF24';
@@ -138,11 +139,7 @@ const styles = StyleSheet.create({
     opacity: 0.45,
   },
   focusShadow: {
-    shadowColor: Colors.accent,
-    shadowOpacity: 0.18,
-    shadowRadius: 10,
-    shadowOffset: { width: 0, height: 0 },
-    elevation: 2,
+    ...FocusRing,
   },
   pressTint: {
     position: 'absolute',

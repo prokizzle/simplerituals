@@ -2,6 +2,8 @@ import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { Colors } from '../../design-tokens/colors';
 import { Typography } from '../../design-tokens/typography';
+import { Radius } from '../../design-tokens/spacing';
+import { Elevation } from '../../design-tokens/elevation';
 
 interface SectionGroupProps {
   header: string;
@@ -19,5 +21,5 @@ export function SectionGroup({ header, children }: SectionGroupProps) {
 
 const styles = StyleSheet.create({
   sectionGroup: { paddingHorizontal: 22, marginBottom: 22 },
-  groupCard: { backgroundColor: '#fff', borderRadius: 20, borderWidth: 0.5, borderColor: Colors.hairline, paddingHorizontal: 18, shadowColor: 'rgba(30,30,30,0.03)', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 1, shadowRadius: 6 },
+  groupCard: { ...Elevation.card, backgroundColor: '#fff', borderRadius: Radius.lg, borderWidth: 0.5, borderColor: Colors.hairline, paddingHorizontal: 18 },
 });

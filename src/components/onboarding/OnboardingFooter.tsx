@@ -7,6 +7,8 @@ import {
 import { Touchable } from '../Touchable';
 import { Colors } from '../../design-tokens/colors';
 import { Typography } from '../../design-tokens/typography';
+import { Radius } from '../../design-tokens/spacing';
+import { Elevation, Glow } from '../../design-tokens/elevation';
 
 interface OnboardingFooterProps {
   step: number;
@@ -89,12 +91,12 @@ export function OnboardingFooter({
 
 const styles = StyleSheet.create({
   footer: { position: 'absolute', bottom: 0, left: 0, right: 0, paddingHorizontal: 28, paddingBottom: 38, paddingTop: 14, backgroundColor: 'rgba(239,234,226,0.96)' },
-  cta: { width: '100%', height: 54, borderRadius: 999, backgroundColor: Colors.accent, alignItems: 'center', justifyContent: 'center', shadowColor: Colors.accent, shadowOffset: { width: 0, height: 6 }, shadowOpacity: 0.2, shadowRadius: 16 },
-  ctaDisabled: { opacity: 0.45, shadowOpacity: 0 },
+  cta: { ...Glow.cta, width: '100%', height: 54, borderRadius: Radius.pill, backgroundColor: Colors.accent, alignItems: 'center', justifyContent: 'center' },
+  ctaDisabled: { ...Elevation.none, opacity: 0.45 },
   ctaText: { fontFamily: Typography.bodyMedium.fontFamily, fontSize: 15, fontWeight: '700', color: '#fff', letterSpacing: 0.5 },
   secondaryButton: { alignSelf: 'center', minHeight: 44, marginTop: 6, paddingHorizontal: 12, justifyContent: 'center' },
   secondaryText: { fontFamily: Typography.caption.fontFamily, fontSize: 13, color: Colors.textTertiary, fontWeight: '600' },
   dots: { flexDirection: 'row', justifyContent: 'center', gap: 6, marginTop: 14 },
-  dot: { height: 6, borderRadius: 3, backgroundColor: 'rgba(30,30,30,0.18)' },
+  dot: { height: 6, borderRadius: Radius.pill, backgroundColor: 'rgba(30,30,30,0.18)' },
   dotActive: { backgroundColor: Colors.accent },
 });

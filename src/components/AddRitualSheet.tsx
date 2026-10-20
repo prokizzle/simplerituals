@@ -18,6 +18,7 @@ import {
 import { useRitualEditorActions } from '../hooks/useRitualEditorActions';
 import { Feather } from '@expo/vector-icons';
 import { getModalAnimationType, useReducedMotion } from '../hooks/useReducedMotion';
+import { Radius } from '../design-tokens/spacing';
 
 export type { RitualEditorValue } from './RitualEditorFields';
 
@@ -144,7 +145,7 @@ export function AddRitualSheet({
 
 const styles = StyleSheet.create({
   safeArea: { flex: 1, backgroundColor: Colors.surface },
-  handle: { width: 36, height: 5, borderRadius: 3, backgroundColor: 'rgba(30,30,30,0.15)', alignSelf: 'center', marginTop: 10 },
+  handle: { width: 36, height: 5, borderRadius: Radius.pill, backgroundColor: 'rgba(30,30,30,0.15)', alignSelf: 'center', marginTop: 10 },
   body: { flex: 1 },
   bodyContent: { paddingHorizontal: 24, paddingBottom: 40 },
   headerRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12, paddingHorizontal: 24, position: 'relative' },
@@ -153,7 +154,7 @@ const styles = StyleSheet.create({
   cancelText: { fontFamily: Typography.body.fontFamily, fontSize: 15, color: Colors.textTertiary },
   titleWrap: { position: 'absolute', left: 0, right: 0, alignItems: 'center' },
   eyebrow: { ...Typography.sectionEyebrow, color: Colors.textSecondary, textAlign: 'center' },
-  saveButton: { minWidth: 64, minHeight: 44, paddingHorizontal: 16, borderRadius: 999, backgroundColor: Colors.accent, alignItems: 'center', justifyContent: 'center' },
+  saveButton: { minWidth: 64, minHeight: 44, paddingHorizontal: 16, borderRadius: Radius.pill, backgroundColor: Colors.accent, alignItems: 'center', justifyContent: 'center' },
   saveButtonDisabled: { opacity: 0.4 },
   saveText: { fontFamily: Typography.captionBold.fontFamily, fontSize: 13, fontWeight: '600', color: '#fff' },
   disabledAction: { opacity: 0.45 },

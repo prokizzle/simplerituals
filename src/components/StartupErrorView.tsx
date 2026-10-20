@@ -7,6 +7,7 @@ import {
 import { Touchable } from './Touchable';
 import { Colors } from '../design-tokens/colors';
 import { Typography } from '../design-tokens/typography';
+import { Radius } from '../design-tokens/spacing';
 
 export function StartupErrorView({ onRetry }: { onRetry: () => void }) {
   return (
@@ -36,6 +37,6 @@ const styles = StyleSheet.create({
     padding: 28,
   },
   copy: { ...Typography.body, color: Colors.textSecondary, textAlign: 'center', marginTop: 10 },
-  button: { marginTop: 24, backgroundColor: Colors.accent, paddingHorizontal: 22, paddingVertical: 12, borderRadius: 999 },
+  button: { marginTop: 24, backgroundColor: Colors.accent, paddingHorizontal: 22, paddingVertical: 12, borderRadius: Radius.pill },
   buttonText: { ...Typography.bodyMedium, color: Colors.white, fontWeight: '700' },
 });

@@ -30,6 +30,20 @@ describe('Radius', () => {
   it('pill radius is very large', () => {
     expect(Radius.pill).toBe(999);
   });
+
+  // SIM-197: the one radius set components use. Each step is a distinct size, smallest first.
+  it('is a ladder of five corner sizes plus the pill', () => {
+    const ladder = [Radius.xs, Radius.sm, Radius.md, Radius.lg, Radius.xl, Radius.pill];
+    expect(ladder).toEqual([8, 12, 16, 20, 28, 999]);
+    expect([...ladder].sort((a, b) => a - b)).toEqual(ladder);
+  });
+
+  it('names no size outside the ladder', () => {
+    const ladder = new Set<number>([Radius.xs, Radius.sm, Radius.md, Radius.lg, Radius.xl, Radius.pill]);
+    for (const [key, value] of Object.entries(Radius)) {
+      expect(ladder.has(value), `${key} = ${value} is off the ladder`).toBe(true);
+    }
+  });
 });
 
 describe('HitTarget', () => {

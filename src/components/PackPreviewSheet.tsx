@@ -2,7 +2,7 @@ import React, { useEffect, useRef } from 'react';
 import { View, Text, ScrollView, Animated, StyleSheet, Dimensions } from 'react-native';
 import { Touchable } from './Touchable';
 import { Colors } from '../design-tokens/colors';
-import { HitTarget } from '../design-tokens/spacing';
+import { HitTarget, Radius } from '../design-tokens/spacing';
 import { Typography } from '../design-tokens/typography';
 import { Pack, PACK_RITUALS } from '../data/packs';
 import { TIMES, TIERS, Tier } from '../data/rituals';
@@ -183,33 +183,33 @@ const styles = StyleSheet.create({
   scrim: { position: 'absolute', inset: 0, backgroundColor: 'rgba(20,20,20,0.32)' },
   sheet: {
     position: 'absolute', left: 0, right: 0, bottom: 0, height: '90%',
-    backgroundColor: '#faf7f2', borderTopLeftRadius: 28, borderTopRightRadius: 28,
+    backgroundColor: '#faf7f2', borderTopLeftRadius: Radius.xl, borderTopRightRadius: Radius.xl,
     overflow: 'hidden',
   },
   header: { height: 160, position: 'relative', overflow: 'hidden' },
   headerSky: { position: 'absolute', top: 0, left: 0, right: 0, bottom: '40%' },
   headerSkyBot: { position: 'absolute', left: 0, right: 0, bottom: 0, height: '50%' },
-  headerSun: { position: 'absolute', top: '45%', left: '20%', width: 40, height: 40, borderRadius: 20, opacity: 0.55 },
-  grabber: { position: 'absolute', top: 10, alignSelf: 'center', left: '50%', marginLeft: -18, width: 36, height: 5, borderRadius: 3, backgroundColor: 'rgba(30,30,30,0.22)' },
-  currentBadge: { position: 'absolute', top: 18, left: 16, flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 9, paddingVertical: 4, borderRadius: 999 },
-  currentBadgeDot: { width: 5, height: 5, borderRadius: 3, backgroundColor: '#fff' },
+  headerSun: { position: 'absolute', top: '45%', left: '20%', width: 40, height: 40, borderRadius: Radius.pill, opacity: 0.55 },
+  grabber: { position: 'absolute', top: 10, alignSelf: 'center', left: '50%', marginLeft: -18, width: 36, height: 5, borderRadius: Radius.pill, backgroundColor: 'rgba(30,30,30,0.22)' },
+  currentBadge: { position: 'absolute', top: 18, left: 16, flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 9, paddingVertical: 4, borderRadius: Radius.pill },
+  currentBadgeDot: { width: 5, height: 5, borderRadius: Radius.pill, backgroundColor: '#fff' },
   currentBadgeText: { fontFamily: 'DM Sans', fontSize: 9, fontWeight: '700', color: '#fff', letterSpacing: 2, textTransform: 'uppercase' },
   closeBtn: { position: 'absolute', top: 16, right: 16, width: HitTarget.min, height: HitTarget.min, borderRadius: HitTarget.min / 2, backgroundColor: 'rgba(255,255,255,0.7)', alignItems: 'center', justifyContent: 'center' },
   closeBtnText: { fontSize: 14, color: Colors.textSecondary, fontWeight: '700' },
   body: { flex: 1 },
   meta: { padding: 18 },
-  plusBadge: { position: 'absolute', top: 0, right: 0, paddingHorizontal: 6, paddingVertical: 2, borderRadius: 6, backgroundColor: Colors.accent + '14' },
+  plusBadge: { position: 'absolute', top: 0, right: 0, paddingHorizontal: 6, paddingVertical: 2, borderRadius: Radius.xs, backgroundColor: Colors.accent + '14' },
   plusBadgeText: { fontFamily: 'DM Sans', fontSize: 9, fontWeight: '700', letterSpacing: 2, textTransform: 'uppercase', color: Colors.accent },
   metaDetails: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 14, flexWrap: 'wrap' },
   authorRow: { flexDirection: 'row', alignItems: 'center', gap: 7 },
-  authorAvatar: { width: 24, height: 24, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
+  authorAvatar: { width: 24, height: 24, borderRadius: Radius.pill, alignItems: 'center', justifyContent: 'center' },
   metaSep: { width: 1, height: 14, backgroundColor: 'rgba(30,30,30,0.12)' },
   tierTally: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   listSection: { paddingHorizontal: 18 },
-  listCard: { backgroundColor: '#fff', borderRadius: 18, borderWidth: 0.5, borderColor: 'rgba(30,30,30,0.06)', paddingHorizontal: 18, paddingVertical: 4 },
+  listCard: { backgroundColor: '#fff', borderRadius: Radius.md, borderWidth: 0.5, borderColor: 'rgba(30,30,30,0.06)', paddingHorizontal: 18, paddingVertical: 4 },
   listRow: { flexDirection: 'row', alignItems: 'center', gap: 13, paddingVertical: 13 },
   listRowBorder: { borderBottomWidth: 1, borderBottomColor: 'rgba(30,30,30,0.06)' },
-  listCheck: { width: 24, height: 24, borderRadius: 12, borderWidth: 1.75, borderColor: 'rgba(30,30,30,0.18)' },
+  listCheck: { width: 24, height: 24, borderRadius: Radius.pill, borderWidth: 1.75, borderColor: 'rgba(30,30,30,0.18)' },
   listMark: { fontSize: 15, width: 14, textAlign: 'center' },
   editNote: { fontSize: 12, color: Colors.textMuted, fontStyle: 'italic', textAlign: 'center', marginTop: 14, lineHeight: 18 },
 });

@@ -6,11 +6,12 @@ import {
 } from 'react-native';
 import { Touchable } from './Touchable';
 import { Colors } from '../design-tokens/colors';
-import { HitTarget } from '../design-tokens/spacing';
+import { HitTarget, Radius } from '../design-tokens/spacing';
 import { Typography } from '../design-tokens/typography';
 import { TimeOfDay } from '../data/rituals';
 import { isWindowUnlocked } from '../config/windowAccess';
 import { Feather } from '@expo/vector-icons';
+import { Elevation, Glow } from '../design-tokens/elevation';
 
 interface TopBarProps {
   timeSegment: TimeOfDay;
@@ -132,13 +133,9 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
   addBtn: {
+    ...Glow.button,
     backgroundColor: Colors.accent,
     borderWidth: 0,
-    shadowColor: Colors.accent,
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.4,
-    shadowRadius: 6,
-    elevation: 4,
   },
   addIcon: {
     fontSize: 20,
@@ -150,7 +147,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: 2,
     padding: 3,
-    borderRadius: 999,
+    borderRadius: Radius.pill,
     backgroundColor: 'rgba(30,30,30,0.05)',
     borderWidth: 0.5,
     borderColor: 'rgba(30,30,30,0.04)',
@@ -159,16 +156,12 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 6,
     minHeight: HitTarget.min,
-    borderRadius: 999,
+    borderRadius: Radius.pill,
     justifyContent: 'center',
   },
   segmentActive: {
+    ...Elevation.raised,
     backgroundColor: Colors.white,
-    shadowColor: 'rgba(30,30,30,0.08)',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 1,
-    shadowRadius: 2,
-    elevation: 1,
   },
   segmentInner: { flexDirection: 'row', alignItems: 'center', gap: 4 },
 });

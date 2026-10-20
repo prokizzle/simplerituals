@@ -9,7 +9,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Touchable } from './Touchable';
 import { Colors } from '../design-tokens/colors';
-import { HitTarget } from '../design-tokens/spacing';
+import { HitTarget, Radius } from '../design-tokens/spacing';
 import { Typography } from '../design-tokens/typography';
 import { isGoogleConfigured } from '../auth/googleConfig';
 import { useAccountSignIn } from '../auth/useAccountSignIn';
@@ -95,7 +95,7 @@ const styles = StyleSheet.create({
   body: { flex: 1, paddingHorizontal: 28, paddingTop: 12 },
   sub: { color: Colors.textMuted, marginTop: 8, marginBottom: 28 },
   spinner: { marginBottom: 16 },
-  btn: { height: 52, borderRadius: 12, alignItems: 'center', justifyContent: 'center', marginBottom: 12 },
+  btn: { height: 52, borderRadius: Radius.sm, alignItems: 'center', justifyContent: 'center', marginBottom: 12 },
   apple: { backgroundColor: '#000' },
   appleText: { color: '#fff', fontFamily: Typography.bodyMedium.fontFamily, fontSize: 16, fontWeight: '600' },
   note: { color: Colors.textMuted, marginTop: 8 },

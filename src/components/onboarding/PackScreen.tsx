@@ -10,6 +10,7 @@ import { Colors } from '../../design-tokens/colors';
 import { Typography } from '../../design-tokens/typography';
 import { PACK_OPTIONS } from './types';
 import type { PackScreenProps } from './types';
+import { Radius } from '../../design-tokens/spacing';
 
 export function PackScreen({
   selectedId,
@@ -80,7 +81,7 @@ const styles = StyleSheet.create({
   heroText: { fontFamily: Typography.largeTitle.fontFamily, fontSize: 36, lineHeight: 41, color: Colors.textPrimary, letterSpacing: -0.4 },
   subheadline: { ...Typography.subheadline, marginTop: 12, color: Colors.textTertiary },
   choices: { marginTop: 28 },
-  customChoice: { minHeight: 132, padding: 20, borderRadius: 16, backgroundColor: Colors.accentSoft, justifyContent: 'space-between', flexDirection: 'row', alignItems: 'flex-end' },
+  customChoice: { minHeight: 132, padding: 20, borderRadius: Radius.md, backgroundColor: Colors.accentSoft, justifyContent: 'space-between', flexDirection: 'row', alignItems: 'flex-end' },
   customChoiceSelected: { backgroundColor: '#DCE9D8' },
   customCopy: { flex: 1, paddingRight: 18 },
   customLabel: { ...Typography.captionBold, color: Colors.accentText, letterSpacing: 1.5 },
@@ -88,12 +89,12 @@ const styles = StyleSheet.create({
   customDetail: { ...Typography.caption, color: 'rgba(31,51,32,0.72)', marginTop: 5 },
   customAction: { ...Typography.captionBold, color: Colors.accentText, minHeight: 44, textAlignVertical: 'center' },
   orLabel: { ...Typography.captionBold, color: Colors.textSecondary, letterSpacing: 1.2, marginTop: 26, marginBottom: 10 },
-  packList: { backgroundColor: Colors.surface, borderRadius: 16, paddingHorizontal: 16 },
+  packList: { backgroundColor: Colors.surface, borderRadius: Radius.md, paddingHorizontal: 16 },
   packRow: { minHeight: 78, flexDirection: 'row', alignItems: 'center', gap: 16 },
   packDivider: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: Colors.hairlineSolid },
   packTitle: { ...Typography.bodyMedium, fontSize: 16 },
   packDetail: { ...Typography.caption, color: Colors.textSecondary, marginTop: 3 },
-  radio: { width: 22, height: 22, borderRadius: 11, borderWidth: 1.5, borderColor: 'rgba(30,30,30,0.18)', alignItems: 'center', justifyContent: 'center' },
+  radio: { width: 22, height: 22, borderRadius: Radius.pill, borderWidth: 1.5, borderColor: 'rgba(30,30,30,0.18)', alignItems: 'center', justifyContent: 'center' },
   radioSelected: { borderColor: Colors.accent },
-  radioDot: { width: 10, height: 10, borderRadius: 5, backgroundColor: Colors.accent },
+  radioDot: { width: 10, height: 10, borderRadius: Radius.pill, backgroundColor: Colors.accent },
 });

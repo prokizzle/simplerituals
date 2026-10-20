@@ -9,6 +9,7 @@ import { Touchable } from './Touchable';
 import { Colors } from '../design-tokens/colors';
 import { Typography } from '../design-tokens/typography';
 import { TimeOfDay, TIMES, TIERS, Tier } from '../data/rituals';
+import { Radius } from '../design-tokens/spacing';
 
 export interface RitualEditorValue {
   name: string;
@@ -111,15 +112,15 @@ const styles = StyleSheet.create({
   nameInput: { fontFamily: Typography.count.fontFamily, fontSize: 30, color: '#1A1A1A', paddingVertical: 20, borderBottomWidth: 1, borderBottomColor: 'rgba(30,30,30,0.1)', marginBottom: 24 },
   eyebrow: { ...Typography.sectionEyebrow, color: Colors.textSecondary, marginBottom: 10, marginTop: 8 },
   windowGrid: { flexDirection: 'row', gap: 8, marginBottom: 20 },
-  windowButton: { flex: 1, minHeight: 44, paddingHorizontal: 10, borderRadius: 12, borderWidth: 1.5, borderColor: 'rgba(30,30,30,0.1)', backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center' },
+  windowButton: { flex: 1, minHeight: 44, paddingHorizontal: 10, borderRadius: Radius.sm, borderWidth: 1.5, borderColor: 'rgba(30,30,30,0.1)', backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center' },
   windowLabel: { fontFamily: Typography.captionBold.fontFamily, fontSize: 12, fontWeight: '700', color: Colors.charcoal },
   tierGrid: { flexDirection: 'row', gap: 8, marginBottom: 24 },
-  tierButton: { flex: 1, minHeight: 60, padding: 10, borderRadius: 14, borderWidth: 1.5, borderColor: 'rgba(30,30,30,0.1)', backgroundColor: '#fff', justifyContent: 'center', gap: 4 },
+  tierButton: { flex: 1, minHeight: 60, padding: 10, borderRadius: Radius.sm, borderWidth: 1.5, borderColor: 'rgba(30,30,30,0.1)', backgroundColor: '#fff', justifyContent: 'center', gap: 4 },
   selectedButton: { borderColor: Colors.accent, backgroundColor: Colors.accent + '14' },
   tierMark: { fontFamily: Typography.title3Serif.fontFamily, fontSize: 18, lineHeight: 20, color: Colors.textSecondary },
   tierLabel: { fontFamily: Typography.captionBold.fontFamily, fontSize: 11, fontWeight: '700', color: '#1A1A1A' },
   selectedText: { color: Colors.accent },
-  timeInput: { minHeight: 52, borderRadius: 14, borderWidth: 1, borderColor: Colors.hairline, backgroundColor: '#fff', paddingHorizontal: 16, fontFamily: Typography.bodyMedium.fontFamily, fontSize: 16, color: Colors.charcoal },
+  timeInput: { minHeight: 52, borderRadius: Radius.sm, borderWidth: 1, borderColor: Colors.hairline, backgroundColor: '#fff', paddingHorizontal: 16, fontFamily: Typography.bodyMedium.fontFamily, fontSize: 16, color: Colors.charcoal },
   invalidInput: { borderColor: '#A33A32' },
   errorText: { ...Typography.caption, color: '#A33A32', marginTop: 6 },
 });

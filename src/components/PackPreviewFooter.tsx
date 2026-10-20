@@ -2,6 +2,7 @@ import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { Colors } from '../design-tokens/colors';
 import { Touchable } from './Touchable';
+import { Radius } from '../design-tokens/spacing';
 
 interface PackPreviewFooterProps {
   accent: string;
@@ -52,7 +53,7 @@ const styles = StyleSheet.create({
   },
   currentCta: {
     height: 52,
-    borderRadius: 999,
+    borderRadius: Radius.pill,
     borderWidth: 1.5,
     alignItems: 'center',
     justifyContent: 'center',
@@ -65,7 +66,7 @@ const styles = StyleSheet.create({
   },
   switchCta: {
     height: 52,
-    borderRadius: 999,
+    borderRadius: Radius.pill,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',

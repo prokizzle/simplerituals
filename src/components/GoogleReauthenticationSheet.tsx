@@ -11,6 +11,7 @@ import { useGoogleIdToken } from '../auth/useGoogleSignIn';
 import { Colors } from '../design-tokens/colors';
 import { Typography } from '../design-tokens/typography';
 import { getModalAnimationType, useReducedMotion } from '../hooks/useReducedMotion';
+import { Radius } from '../design-tokens/spacing';
 
 interface GoogleReauthenticationSheetProps {
   onToken: (idToken: string) => void;
@@ -68,7 +69,7 @@ const styles = StyleSheet.create({
   copy: { color: Colors.textMuted, marginTop: 8, marginBottom: 28 },
   google: {
     height: 52,
-    borderRadius: 12,
+    borderRadius: Radius.sm,
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: '#fff',

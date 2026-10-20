@@ -28,6 +28,8 @@ import { useSettingsActions } from './settings/useSettingsActions';
 import { useDeleteData } from './settings/useDeleteData';
 import { APP_VERSION } from '../config/links';
 import { getModalAnimationType, useReducedMotion } from '../hooks/useReducedMotion';
+import { Radius } from '../design-tokens/spacing';
+import { Elevation, Glow } from '../design-tokens/elevation';
 
 interface SettingsViewProps {
   // Provided in single-page mode (no tab bar) to return to Today.
@@ -157,17 +159,18 @@ export function SettingsView({ onBack }: SettingsViewProps) {
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: Colors.cream },
   profileCard: {
-    marginHorizontal: 18, marginBottom: 18, padding: 18, borderRadius: 22,
+    ...Elevation.card,
+    marginHorizontal: 18, marginBottom: 18, padding: 18, borderRadius: Radius.lg,
     backgroundColor: '#fff', flexDirection: 'row', alignItems: 'center', gap: 14,
-    borderWidth: 0.5, borderColor: Colors.hairline, shadowColor: 'rgba(30,30,30,0.04)', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 1, shadowRadius: 12,
+    borderWidth: 0.5, borderColor: Colors.hairline,
   },
   profileAvatar: {
-    width: 52, height: 52, borderRadius: 26, backgroundColor: `#1f3320`, alignItems: 'center', justifyContent: 'center',
-    shadowColor: Colors.accent, shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.2, shadowRadius: 8,
+    ...Glow.button,
+    width: 52, height: 52, borderRadius: Radius.pill, backgroundColor: `#1f3320`, alignItems: 'center', justifyContent: 'center',
   },
   profileInitial: { fontFamily: Typography.count.fontFamily, fontSize: 22, color: '#fff' },
   accountCard: {
-    marginHorizontal: 18, marginBottom: 18, padding: 18, borderRadius: 22,
+    marginHorizontal: 18, marginBottom: 18, padding: 18, borderRadius: Radius.lg,
     backgroundColor: '#fff', flexDirection: 'row', alignItems: 'center', gap: 14,
     borderWidth: 0.5, borderColor: Colors.hairline,
   },

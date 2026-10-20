@@ -1,5 +1,23 @@
 # Changelog
 
+## 2026-10-18 — Radius and elevation ladders; no inline radius or shadow literals (SIM-197)
+
+- `Radius` is now one ladder: `xs 8, sm 12, md 16, lg 20, xl 28` plus `pill`, which draws any
+  capsule or circle (React Native caps a radius at half the shorter side). There were 18 literal
+  radii before. A screen uses at most three corner sizes.
+- New `design-tokens/elevation.ts`:
+  - `Elevation.raised/card/floating` is a three-level neutral ladder, plus `none`.
+  - `Glow.button/cta` are the accent glows under primary actions.
+  - `FocusRing` is the accent focus halo.
+  Every token sets all five shadow properties, so iOS and Android stay in step.
+- Every component in `src/components` takes its radii and shadows from the tokens.
+  `tokenUsage.test.ts` fails on any inline literal. A circle derived from a token
+  (`HitTarget.min / 2`) is not a literal.
+- Visual changes are at most 2 px, plus a few shadows that now sit on a ladder level. They are
+  listed in the PR with before/after/diff simulator shots. Today, the ritual sheet, Settings and
+  the paywall are pixel-identical apart from those values.
+- `src/` only: the runtime stays 9b005c23.
+
 ## 2026-10-18 — Ritual read-back is checked, not cast (SIM-206)
 
 - `backend/ritualShape.ts` checks each ritual document at the read boundary, for both backends
@@ -15,7 +33,6 @@
   and the tier set has never changed, so no stored ritual is newly dropped. A missing `position`
   is still accepted, as the read path has always ordered it first.
 - `src/` only: the runtime stays 9b005c23.
-
 ## 2026-10-18 — The last reminder paths run under the reminder lock (SIM-252)
 
 - Onboarding's "enable reminders" step, permission prompt included, now runs under

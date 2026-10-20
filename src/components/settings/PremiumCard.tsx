@@ -6,6 +6,8 @@ import {
 } from 'react-native';
 import { Touchable } from '../Touchable';
 import { Typography } from '../../design-tokens/typography';
+import { Radius } from '../../design-tokens/spacing';
+import { Elevation } from '../../design-tokens/elevation';
 
 interface PremiumCardProps {
   onUnlock: () => void;
@@ -36,9 +38,9 @@ export function PremiumCard({ onUnlock }: PremiumCardProps) {
 
 const styles = StyleSheet.create({
   premiumCard: {
-    marginHorizontal: 18, marginBottom: 18, padding: 20, borderRadius: 22,
+    ...Elevation.floating,
+    marginHorizontal: 18, marginBottom: 18, padding: 20, borderRadius: Radius.lg,
     backgroundColor: '#1f3320', overflow: 'hidden',
-    shadowColor: 'rgba(30,30,30,0.18)', shadowOffset: { width: 0, height: 6 }, shadowOpacity: 1, shadowRadius: 16,
   },
-  premiumBtn: { marginTop: 16, paddingHorizontal: 18, paddingVertical: 10, borderRadius: 999, backgroundColor: '#fff', alignSelf: 'flex-start' },
+  premiumBtn: { marginTop: 16, paddingHorizontal: 18, paddingVertical: 10, borderRadius: Radius.pill, backgroundColor: '#fff', alignSelf: 'flex-start' },
 });

@@ -10,6 +10,7 @@ import { Colors } from '../../design-tokens/colors';
 import { Typography } from '../../design-tokens/typography';
 import { hasAnySignInProvider } from '../../auth/signInProviders';
 import type { ScreenProps } from './types';
+import { Radius } from '../../design-tokens/spacing';
 
 export function WelcomeScreen({ onNext, onSignIn }: ScreenProps) {
   return (
@@ -47,9 +48,9 @@ const styles = StyleSheet.create({
   screen: { padding: 32, paddingBottom: 160 },
   heroText: { fontFamily: Typography.largeTitle.fontFamily, fontSize: 38, lineHeight: 42, color: '#1A1A1A', letterSpacing: -0.4 },
   sunArc: { alignItems: 'center', justifyContent: 'center', height: 130, position: 'relative' },
-  sunHalo: { position: 'absolute', width: 120, height: 60, top: 30, borderRadius: 60, opacity: 0.12 },
-  sunOuter: { position: 'absolute', width: 36, height: 36, borderRadius: 18, top: 42, opacity: 0.4 },
-  sunInner: { position: 'absolute', width: 18, height: 18, borderRadius: 9, top: 51, opacity: 0.85 },
+  sunHalo: { position: 'absolute', width: 120, height: 60, top: 30, borderRadius: Radius.pill, opacity: 0.12 },
+  sunOuter: { position: 'absolute', width: 36, height: 36, borderRadius: Radius.pill, top: 42, opacity: 0.4 },
+  sunInner: { position: 'absolute', width: 18, height: 18, borderRadius: Radius.pill, top: 51, opacity: 0.85 },
   signInBtn: { alignSelf: 'center', marginBottom: 16 },
   signInText: { fontFamily: Typography.caption.fontFamily, fontSize: 13, color: Colors.textMuted },
 });

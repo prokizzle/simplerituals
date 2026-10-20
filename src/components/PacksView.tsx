@@ -20,6 +20,7 @@ import { useRevenueCat } from '../revenuecat/provider';
 import { PaywallView } from './PaywallView';
 import { PackPreviewSheet } from './PackPreviewSheet';
 import { getModalAnimationType, useReducedMotion } from '../hooks/useReducedMotion';
+import { Radius } from '../design-tokens/spacing';
 
 export function PacksView() {
   const { isPro } = useRevenueCat();
@@ -187,28 +188,28 @@ const styles = StyleSheet.create({
 
   // Editor's Pick
   featuredCard: {
-    marginHorizontal: 18, marginBottom: 14, borderRadius: 22, overflow: 'hidden',
+    marginHorizontal: 18, marginBottom: 14, borderRadius: Radius.lg, overflow: 'hidden',
     backgroundColor: '#fff', borderWidth: 0.5, borderColor: Colors.hairline,
   },
   featuredHero: { height: 130, position: 'relative', overflow: 'hidden' },
   featuredSky: { position: 'absolute', top: 0, left: 0, right: 0, bottom: '40%' },
   featuredSkyBot: { position: 'absolute', left: 0, right: 0, bottom: 0, height: '50%' },
-  featuredSun: { position: 'absolute', top: '40%', left: '15%', width: 36, height: 36, borderRadius: 18, opacity: 0.7 },
-  featuredEyebrow: { position: 'absolute', top: 14, left: 14, paddingHorizontal: 10, paddingVertical: 5, borderRadius: 999, backgroundColor: 'rgba(255,255,255,0.6)' },
+  featuredSun: { position: 'absolute', top: '40%', left: '15%', width: 36, height: 36, borderRadius: Radius.pill, opacity: 0.7 },
+  featuredEyebrow: { position: 'absolute', top: 14, left: 14, paddingHorizontal: 10, paddingVertical: 5, borderRadius: Radius.pill, backgroundColor: 'rgba(255,255,255,0.6)' },
   featuredEyebrowText: { fontFamily: 'DM Sans', fontSize: 9, fontWeight: '700', letterSpacing: 2, textTransform: 'uppercase', color: Colors.textMuted },
   featuredBody: { padding: 18 },
-  plusBadge: { alignSelf: 'flex-start', marginTop: 8, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 6, backgroundColor: Colors.accent + '22' },
+  plusBadge: { alignSelf: 'flex-start', marginTop: 8, paddingHorizontal: 8, paddingVertical: 3, borderRadius: Radius.xs, backgroundColor: Colors.accent + '22' },
   plusBadgeText: { fontFamily: 'DM Sans', fontSize: 9, fontWeight: '700', letterSpacing: 1.5, textTransform: 'uppercase', color: Colors.accent },
   featuredActions: { flexDirection: 'row', gap: 10, marginTop: 14 },
-  switchBtn: { flex: 1, height: 44, borderRadius: 999, backgroundColor: Colors.accent, alignItems: 'center', justifyContent: 'center' },
+  switchBtn: { flex: 1, height: 44, borderRadius: Radius.pill, backgroundColor: Colors.accent, alignItems: 'center', justifyContent: 'center' },
   switchBtnText: { fontFamily: 'DM Sans', fontSize: 13.5, fontWeight: '700', color: '#fff', letterSpacing: 0.3 },
-  previewBtn: { height: 44, paddingHorizontal: 16, borderRadius: 999, borderWidth: 1.5, borderColor: Colors.accent + '33', alignItems: 'center', justifyContent: 'center' },
+  previewBtn: { height: 44, paddingHorizontal: 16, borderRadius: Radius.pill, borderWidth: 1.5, borderColor: Colors.accent + '33', alignItems: 'center', justifyContent: 'center' },
   previewBtnText: { fontFamily: 'DM Sans', fontSize: 13.5, fontWeight: '600', color: Colors.accent, letterSpacing: 0.3 },
   switchNote: { marginTop: 12, fontSize: 11.5, fontStyle: 'italic', color: Colors.textMuted, textAlign: 'center' },
 
   // Filters
   filterRail: { paddingHorizontal: 18, paddingBottom: 10, gap: 8 },
-  filterChip: { paddingHorizontal: 14, paddingVertical: 7, borderRadius: 999, backgroundColor: 'rgba(255,255,255,0.6)', borderWidth: 0.5, borderColor: 'rgba(30,30,30,0.08)' },
+  filterChip: { paddingHorizontal: 14, paddingVertical: 7, borderRadius: Radius.pill, backgroundColor: 'rgba(255,255,255,0.6)', borderWidth: 0.5, borderColor: 'rgba(30,30,30,0.08)' },
   filterChipActive: { backgroundColor: '#1a1a1a', borderColor: '#1a1a1a' },
   filterChipText: { fontFamily: 'DM Sans', fontSize: 12, fontWeight: '600', color: Colors.textTertiary },
   filterChipTextActive: { color: '#fff' },

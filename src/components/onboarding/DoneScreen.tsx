@@ -4,6 +4,7 @@ import { Colors } from '../../design-tokens/colors';
 import { Typography } from '../../design-tokens/typography';
 import { TIERS, TIMES } from '../../data/rituals';
 import type { DoneScreenProps } from './types';
+import { Radius } from '../../design-tokens/spacing';
 
 const DEFAULT_PREVIEW: NonNullable<DoneScreenProps['preview']> = {
   sourceName: 'Slow Morning',
@@ -78,15 +79,15 @@ const styles = StyleSheet.create({
   eyebrow: { ...Typography.sectionEyebrow, color: Colors.textSecondary },
   heroText: { fontFamily: Typography.largeTitle.fontFamily, fontSize: 36, lineHeight: 41, color: Colors.textPrimary, letterSpacing: -0.4 },
   subheadline: { ...Typography.subheadline, marginTop: 12, color: Colors.textTertiary },
-  preview: { marginTop: 28, padding: 18, borderRadius: 16, backgroundColor: '#fff' },
+  preview: { marginTop: 28, padding: 18, borderRadius: Radius.md, backgroundColor: '#fff' },
   previewHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 8 },
   count: { ...Typography.title2, color: Colors.accent },
   denominator: { opacity: 0.45, fontSize: 11 },
   progressRow: { flexDirection: 'row', gap: 3, marginBottom: 14 },
-  progressSegment: { flex: 1, height: 3, borderRadius: 2, backgroundColor: 'rgba(30,30,30,0.08)' },
+  progressSegment: { flex: 1, height: 3, borderRadius: Radius.pill, backgroundColor: 'rgba(30,30,30,0.08)' },
   ritualRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 11 },
   ritualDivider: { borderBottomWidth: 1, borderBottomColor: Colors.hairline },
-  check: { width: 22, height: 22, borderRadius: 11, borderWidth: 1.75, borderColor: 'rgba(30,30,30,0.25)' },
+  check: { width: 22, height: 22, borderRadius: Radius.pill, borderWidth: 1.75, borderColor: 'rgba(30,30,30,0.25)' },
   mark: { fontSize: 14, color: Colors.accent, width: 12, fontFamily: Typography.title3Serif.fontFamily },
   ritualCopy: { flex: 1 },
   ritualName: { ...Typography.bodyMedium, fontSize: 14, color: '#1A1A1A' },

@@ -8,6 +8,7 @@ import { Touchable } from './Touchable';
 import { Colors } from '../design-tokens/colors';
 import { Typography } from '../design-tokens/typography';
 import { getDayStatus, type CompletionStatus } from '../utils/dateUtils';
+import { Radius } from '../design-tokens/spacing';
 
 interface CalendarGridProps {
   year: number;
@@ -74,10 +75,10 @@ const styles = StyleSheet.create({
   weekdayRow: { flexDirection: 'row', gap: 4, marginBottom: 4 },
   weekday: { flex: 1, textAlign: 'center', fontFamily: Typography.captionBold.fontFamily, fontSize: 10, fontWeight: '700', color: Colors.textMuted },
   calGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 4 },
-  calCell: { width: '13.5%', aspectRatio: 1, borderRadius: 10, alignItems: 'center', justifyContent: 'center', gap: 3 },
+  calCell: { width: '13.5%', aspectRatio: 1, borderRadius: Radius.sm, alignItems: 'center', justifyContent: 'center', gap: 3 },
   calCellToday: { borderWidth: 1.5, borderColor: Colors.accent },
   calDay: { fontFamily: Typography.body.fontFamily, fontSize: 12.5, fontWeight: '600', color: '#1A1A1A' },
-  calDot: { width: 6, height: 6, borderRadius: 3 },
+  calDot: { width: 6, height: 6, borderRadius: Radius.pill },
   legend: { flexDirection: 'row', gap: 14, marginTop: 14 },
   legendItem: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   legendText: { fontFamily: Typography.caption.fontFamily, fontSize: 10.5, fontWeight: '600', color: Colors.textMuted },
