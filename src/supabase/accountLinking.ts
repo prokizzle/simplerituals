@@ -7,6 +7,9 @@ import {
   snapshot,
 } from './accountMerge';
 import { reportHandledError } from '../utils/reportHandledError';
+import { bindAppSignIn } from './appSessionBind';
+import type { BindEvidence } from './sessionBind';
+import { trackSignIn } from './signInActivity';
 
 // Supabase account linking (Task 5.1 spike decision). linkIdentity with the
 // NATIVE id-token overload upgrades the anon user IN PLACE — preserving the
@@ -56,9 +59,13 @@ function googleCreds(idToken: string): IdTokenCredentials {
  * the existing account, fetch its data, merge newest-wins, and upsert as the now-
  * existing user. Non-collision errors propagate.
  */
-async function linkWithIdToken(creds: IdTokenCredentials): Promise<LinkOutcome> {
+async function linkWithIdToken(creds: IdTokenCredentials, evidence: BindEvidence): Promise<LinkOutcome> {
   const { data, error } = await supabase.auth.linkIdentity(creds);
-  if (!error && data.user) return { status: 'linked', uid: data.user.id };
+  if (!error && data.user) {
+    // Bind the linked session to simplerituals (SIM-236). Never throws, never fails the link.
+    await bindAppSignIn(data.session, evidence, 'linkIdentity');
+    return { status: 'linked', uid: data.user.id };
+  }
   if (error?.code !== 'identity_already_exists') {
     throw asSupabaseLinkError(error ?? new Error('Account linking failed'), 'Account linking failed');
   }
@@ -114,13 +121,21 @@ async function linkWithIdToken(creds: IdTokenCredentials): Promise<LinkOutcome> 
       mergeError,
     );
   }
+  // Bind the session the switch minted (SIM-236), once the merge has had its turn: the journal is
+  // already durable, and the bind can take up to its timeout. Never throws.
+  await bindAppSignIn(switchedData.session, evidence, 'signInWithIdToken');
   return { status: 'switched', uid: newUid };
 }
 
+// Each link counts as an active sign-in until it settles, so the launch bind stands aside
+// (signInActivity.ts): the link mints and binds its own session.
 export function linkApple(identityToken: string, rawNonce: string): Promise<LinkOutcome> {
-  return linkWithIdToken(appleCreds(identityToken, rawNonce));
+  return trackSignIn(() => linkWithIdToken(
+    appleCreds(identityToken, rawNonce),
+    { provider: 'apple', idToken: identityToken, nonce: rawNonce },
+  ));
 }
 
 export function linkGoogle(idToken: string): Promise<LinkOutcome> {
-  return linkWithIdToken(googleCreds(idToken));
+  return trackSignIn(() => linkWithIdToken(googleCreds(idToken), { provider: 'google', idToken }));
 }

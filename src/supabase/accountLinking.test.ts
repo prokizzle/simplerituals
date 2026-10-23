@@ -3,7 +3,8 @@ import { describe, it, expect, beforeEach, vi } from 'vitest';
 // Style B (vi.hoisted). Mock the supabase auth+data client and the Phase 4 write
 // facade so no real client initializes under jsdom and we can assert the
 // linked / switched branches and the snapshot-BEFORE-switch ordering.
-const { linkIdentity, signInWithIdToken, getUser, from, writeRitual, writeCompletion, storage } = vi.hoisted(() => ({
+const { linkIdentity, signInWithIdToken, getUser, from, writeRitual, writeCompletion, storage, bindAppSignIn } = vi.hoisted(() => ({
+  bindAppSignIn: vi.fn(),
   linkIdentity: vi.fn(),
   signInWithIdToken: vi.fn(),
   getUser: vi.fn(),
@@ -20,8 +21,11 @@ vi.mock('./config', () => ({
 }));
 vi.mock('../backend/writes', () => ({ writeRitual, writeCompletion }));
 vi.mock('@react-native-async-storage/async-storage', () => ({ default: storage }));
+// The session bind (SIM-236) is its own suite's; here only who it is called with, and when.
+vi.mock('./appSessionBind', () => ({ bindAppSignIn }));
 
 import { linkApple, linkGoogle } from './accountLinking';
+import { isSignInActive } from './signInActivity';
 
 // Thenable select-builder: supabase.from(table).select('*').eq('user_id', uid)
 // resolves to { data, error }. Keyed by table so the snapshot reads can return
@@ -58,6 +62,7 @@ const completionRow = (date_id: string, time_of_day: string, completed_ids: stri
 });
 
 beforeEach(() => {
+  bindAppSignIn.mockReset().mockResolvedValue('done');
   linkIdentity.mockReset();
   signInWithIdToken.mockReset();
   getUser.mockReset();
@@ -363,5 +368,68 @@ describe('error propagation', () => {
     expect(outcome).toEqual({ status: 'switched', uid: 'existing-uid' });
     expect(writeRitual).not.toHaveBeenCalled();
     expect(writeCompletion).not.toHaveBeenCalled();
+  });
+});
+
+describe('session bind after a link or a switch (SIM-236)', () => {
+  const linkedSession = { access_token: 'linked-access' };
+  const switchedSession = { access_token: 'switched-access' };
+
+  it('binds the linked session with the Apple id_token and its raw nonce, while the sign-in counts as active', async () => {
+    let activeDuringBind = false;
+    bindAppSignIn.mockImplementation(async () => {
+      activeDuringBind = isSignInActive();
+      return 'done';
+    });
+    linkIdentity.mockResolvedValue({ data: { user: { id: 'anon-uid' }, session: linkedSession }, error: null });
+    await expect(linkApple('apple-tok', 'raw-nonce')).resolves.toEqual({ status: 'linked', uid: 'anon-uid' });
+    expect(bindAppSignIn).toHaveBeenCalledWith(
+      linkedSession,
+      { provider: 'apple', idToken: 'apple-tok', nonce: 'raw-nonce' },
+      'linkIdentity',
+    );
+    expect(activeDuringBind).toBe(true);
+    expect(isSignInActive()).toBe(false);
+  });
+
+  it('binds the session the switch minted, after the merge, with the same evidence', async () => {
+    const order: string[] = [];
+    linkIdentity.mockResolvedValue({ data: { user: null }, error: { code: 'identity_already_exists' } });
+    getUser.mockResolvedValue({ data: { user: { id: 'anon-uid' } }, error: null });
+    from.mockImplementation(tableData({}));
+    signInWithIdToken.mockResolvedValue({ data: { user: { id: 'existing-uid' }, session: switchedSession }, error: null });
+    storage.removeItem.mockImplementation(async () => {
+      order.push('merge-cleared');
+    });
+    bindAppSignIn.mockImplementation(async () => {
+      order.push('bind');
+      return 'done';
+    });
+    await expect(linkApple('apple-tok', 'raw-nonce')).resolves.toEqual({ status: 'switched', uid: 'existing-uid' });
+    expect(bindAppSignIn).toHaveBeenCalledWith(
+      switchedSession,
+      { provider: 'apple', idToken: 'apple-tok', nonce: 'raw-nonce' },
+      'signInWithIdToken',
+    );
+    expect(order).toEqual(['merge-cleared', 'bind']);
+  });
+
+  it('hands a Google link its own evidence (the binder skips it: Apple-only)', async () => {
+    linkIdentity.mockResolvedValue({ data: { user: { id: 'anon-uid' }, session: linkedSession }, error: null });
+    await linkGoogle('g-tok');
+    expect(bindAppSignIn).toHaveBeenCalledWith(linkedSession, { provider: 'google', idToken: 'g-tok' }, 'linkIdentity');
+  });
+
+  it('never fails a link on the bind outcome', async () => {
+    bindAppSignIn.mockResolvedValue('refused');
+    linkIdentity.mockResolvedValue({ data: { user: { id: 'anon-uid' }, session: linkedSession }, error: null });
+    await expect(linkApple('apple-tok', 'raw-nonce')).resolves.toEqual({ status: 'linked', uid: 'anon-uid' });
+  });
+
+  it('binds nothing when the link itself fails, and clears the sign-in activity', async () => {
+    linkIdentity.mockResolvedValue({ data: { user: null }, error: { code: 'provider_disabled', message: 'nope' } });
+    await expect(linkApple('apple-tok', 'raw-nonce')).rejects.toBeTruthy();
+    expect(bindAppSignIn).not.toHaveBeenCalled();
+    expect(isSignInActive()).toBe(false);
   });
 });

@@ -1,5 +1,24 @@
 # Changelog
 
+## 2026-10-23 — The Supabase session binds to app=simplerituals (SIM-236)
+
+- New `src/supabase/sessionBind.ts`, with `sessionBindAnswer.ts`, `sessionBindTypes.ts`,
+  `launchBind.ts`, `jwtClaims.ts` and `signInActivity.ts`: a port of BecomingOne's BOI-24 bind,
+  for `app=simplerituals` and Apple only (GOO-822). A Google link's session is left unbound, with
+  a breadcrumb.
+- `ensureAuth` awaits `ensureAppSessionBound()` on the Supabase path, after
+  `ensureSupabaseAuth` and before the merge replay. It binds the anonymous session just minted, or
+  one an earlier launch left unbound, once per session (an AsyncStorage marker
+  `simplerituals:bound:<session_id>`). The bind never throws and is capped at 10 s.
+- `linkApple` and `linkGoogle` count as an active sign-in while they run. After `linkIdentity`,
+  or after the `signInWithIdToken` switch and its merge, the minted session is bound with the
+  Apple id_token and raw nonce, then refreshed so the access token carries `app=simplerituals`.
+- Reports go through `observability/sessionBindReporter.ts`, so every Sentry call stays in the
+  scrubbed service folder; tags are a fixed vocabulary, never a token or a nonce.
+- Dormant in release builds: `useSupabaseBackend` is false in production, and
+  `appSessionBind.ts` then creates nothing and answers `not-bound` without touching supabase-js.
+  JS only, so OTA-safe; no package or lockfile change.
+
 ## 2026-10-18 — Radius and elevation ladders; no inline radius or shadow literals (SIM-197)
 
 - `Radius` is now one ladder: `xs 8, sm 12, md 16, lg 20, xl 28` plus `pill`, which draws any

@@ -3,7 +3,8 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 // Auth facade selects Firebase (default) vs Supabase anon sign-in by the flag.
 // Mock BOTH impls so neither real client is touched; resetModules + stubEnv so
 // the module-level flag is re-read per case.
-const { ensureFirebase, ensureSupabase, resumeMigration, resumeMerge } = vi.hoisted(() => ({
+const { ensureFirebase, ensureSupabase, resumeMigration, resumeMerge, ensureBound } = vi.hoisted(() => ({
+  ensureBound: vi.fn(),
   ensureFirebase: vi.fn(),
   ensureSupabase: vi.fn(),
   resumeMigration: vi.fn(),
@@ -15,6 +16,7 @@ vi.mock('../firebase/accountMigrationFlow', () => ({
 }));
 vi.mock('../supabase/auth', () => ({ ensureSupabaseAuth: ensureSupabase }));
 vi.mock('../supabase/accountMerge', () => ({ resumePendingAccountMerge: resumeMerge }));
+vi.mock('../supabase/appSessionBind', () => ({ ensureAppSessionBound: ensureBound }));
 
 beforeEach(() => {
   vi.resetModules();
@@ -23,6 +25,7 @@ beforeEach(() => {
   ensureSupabase.mockReset();
   resumeMigration.mockReset().mockResolvedValue(undefined);
   resumeMerge.mockReset().mockResolvedValue(undefined);
+  ensureBound.mockReset().mockResolvedValue('done');
 });
 
 describe('ensureAuth facade', () => {
@@ -35,6 +38,8 @@ describe('ensureAuth facade', () => {
     expect(resumeMigration).toHaveBeenCalledWith('fb-uid');
     expect(resumeMerge).not.toHaveBeenCalled();
     expect(ensureSupabase).not.toHaveBeenCalled();
+    // Release builds run here: the session bind (SIM-236) stays dormant.
+    expect(ensureBound).not.toHaveBeenCalled();
   });
 
   it('uses Supabase ensureSupabaseAuth when the flag is on', async () => {
@@ -48,6 +53,30 @@ describe('ensureAuth facade', () => {
     // Symmetric with Firebase: an unfinished account switch is replayed before
     // the store loads, so the library never renders without the merged rituals.
     expect(resumeMerge).toHaveBeenCalledWith('sb-uid');
+  });
+
+  it('awaits the session bind (SIM-236) after the Supabase sign-in, before the merge replay', async () => {
+    vi.stubEnv('EXPO_PUBLIC_USE_SUPABASE', 'true');
+    const order: string[] = [];
+    ensureSupabase.mockImplementation(async () => {
+      order.push('auth');
+      return 'sb-uid';
+    });
+    let settle: (value: string) => void = () => undefined;
+    ensureBound.mockImplementation(() => new Promise<string>((resolve) => {
+      order.push('bind');
+      settle = resolve;
+    }));
+    resumeMerge.mockImplementation(async () => {
+      order.push('merge');
+    });
+    const { ensureAuth } = await import('./auth');
+    const pending = ensureAuth();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(order).toEqual(['auth', 'bind']);
+    settle('done');
+    await expect(pending).resolves.toBe('sb-uid');
+    expect(order).toEqual(['auth', 'bind', 'merge']);
   });
 
   // A switched session whose anon data has not been merged is not one the store
