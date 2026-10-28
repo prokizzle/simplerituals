@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { inventory } from './check-licenses.mjs';
-import { buildNotices } from './generate-notices.mjs';
+import { buildNotices, shipsToUsers } from './generate-notices.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (file) => JSON.parse(readFileSync(path.join(root, file), 'utf8'));
@@ -22,12 +22,30 @@ export function nativeEntries(data) {
   }));
 }
 
+/**
+ * Fails on a shipped lock entry that is optional-only: `optional` without `dev`, and no os/cpu.
+ * The EAS builder does not install those, while a local npm and Docker do, so buildNotices
+ * would drop the package on EAS only. The notices hash then differs, the runtime version with
+ * it, and the build stops at "Configure expo-updates" (@pkgjs/parseargs, GOO-466). Tooling
+ * goes under notBundled with a reason; a package that ships needs a dependency fix instead.
+ */
+export function assertNoOptionalOnly(packages, notBundled, label) {
+  const split = packages
+    .filter((p) => p.path.startsWith('node_modules/') && p.optional && shipsToUsers(p))
+    .map((p) => `${p.name}@${p.version}`)
+    .filter((key) => !notBundled.has(key));
+  if (split.length) {
+    throw new Error(`${label}: optional-only lock entries EAS does not install, so the notices (and the runtime version) differ there: ${[...new Set(split)].join(', ')}. List tooling under notBundled in scripts/mobile-license-sources.json; fix the dependency for a package that ships.`);
+  }
+}
+
 export function collectMobileNotices(appRoot) {
   const label = path.relative(root, path.join(appRoot, 'package-lock.json'));
   const [surface] = inventory([{ label, text: readFileSync(path.join(appRoot, 'package-lock.json'), 'utf8') }]).lockfiles;
   const supplemental = read('scripts/mobile-license-sources.json');
   const licences = { ...read('scripts/licence-text-sweep.json').texts, ...Object.fromEntries(Object.entries(supplemental.packages).map(([key, value]) => [key, { ...value, text: supplemental.texts[value.text] }])) };
   const excluded = new Set(Object.keys(supplemental.notBundled));
+  assertNoOptionalOnly(surface.packages, excluded, label);
   // Nested lockfile records in linked first-party packages describe their standalone dev
   // installs. Metro resolves their runtime imports from this app's node_modules instead.
   const packages = surface.packages.filter((p) => p.path.startsWith('node_modules/') && !excluded.has(`${p.name}@${p.version}`));

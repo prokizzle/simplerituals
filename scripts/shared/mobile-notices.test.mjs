@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { nativeEntries, assertBundleCoverage } from './mobile-notices.mjs';
+import { nativeEntries, assertBundleCoverage, assertNoOptionalOnly } from './mobile-notices.mjs';
 
 test('native entries preserve full grant, Apache NOTICE and separately attributed vendored code', () => {
   const data = { texts: { a: 'Copyright Alice\nMIT grant', b: 'Copyright Bob\nBSD grant' }, packages: [
@@ -36,4 +36,34 @@ test('supplemental captures have readable text and font attribution', async () =
     assert.ok(Object.keys(font.files).length);
   }
   for (const license of Object.values(data.androidLicenses)) assert.ok(license.content.length > 100, license.name);
+});
+
+test('an optional-only lock entry fails until notBundled lists it (the EAS runtime split, GOO-466)', () => {
+  const entry = (name, flags = {}) => ({ name, version: '1.0.0', path: `node_modules/${name}`, dev: false, optional: false, os: null, cpu: null, ...flags });
+  const packages = [
+    entry('ships'),
+    entry('@pkgjs/parseargs', { optional: true }),
+    entry('dev-tool', { dev: true, optional: true }),
+    entry('fsevents', { optional: true, os: ['darwin'] }),
+    entry('nested', { optional: true, path: '../becomingone/node_modules/nested' }),
+  ];
+  assert.throws(() => assertNoOptionalOnly(packages, new Set(), 'fixture'), (error) => {
+    assert.match(error.message, /@pkgjs\/parseargs@1\.0\.0/);
+    assert.doesNotMatch(error.message, /(dev-tool|fsevents|nested|ships)@/);
+    return true;
+  });
+  assertNoOptionalOnly(packages, new Set(['@pkgjs/parseargs@1.0.0']), 'fixture');
+});
+
+// Runs before installs in CI: only the tracked lockfiles and the committed sources are read.
+test('every mobile app lockfile is free of unlisted optional-only entries', async () => {
+  const { readFileSync } = await import('node:fs');
+  const { inventory } = await import('./check-licenses.mjs');
+  const { notBundled } = JSON.parse(readFileSync(new URL('./mobile-license-sources.json', import.meta.url)));
+  for (const app of ['goodparts', 'becomingone', 'shanks-awareness']) {
+    const label = `apps/${app}/package-lock.json`;
+    const text = readFileSync(new URL(`../${label}`, import.meta.url), 'utf8');
+    const [surface] = inventory([{ label, text }]).lockfiles;
+    assertNoOptionalOnly(surface.packages, new Set(Object.keys(notBundled)), label);
+  }
 });
