@@ -1,5 +1,18 @@
 # Changelog
 
+## 2026-10-30 — The settings switch has a 48x48 hit area and a 3:1 off state (goodparts-12n)
+
+- The hand-drawn 44x26 switch in `settings/Row.tsx` keeps its look (ADR 017; Nick kept the custom
+  switch over the platform Switch on 2026-10-28). Its `hitSlop` (`SWITCH_HIT_SLOP`) grows the
+  touch target to 48x48, which clears 44pt on iOS and 48dp on Android. The row's padding leaves
+  room for it.
+- The off track is the new token `Colors.switchTrackOff` (`#7D7A77`): 4.27:1 on the white settings
+  card, up from 1.44:1 for `rgba(30,30,30,0.18)`. The white thumb (`Colors.switchThumb`) is
+  4.27:1 on it and 5.0:1 on the accent.
+- `Row.test.tsx` pins the hit area, the off and on track colours, and the hit area on a disabled
+  switch. `colors.test.ts` checks the ratios. Run against the old Row, 3 of the new tests fail.
+- JS only, so it ships as an OTA update.
+
 ## 2026-10-30 — The check ring, tier denominator and calendar numbers clear WCAG contrast (goodparts-2j8)
 
 - New token `Colors.checkRing` (`#7D7A77`): the unchecked ring is 3.99:1 on surface and 3.56:1 on

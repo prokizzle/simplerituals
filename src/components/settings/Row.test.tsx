@@ -1,6 +1,26 @@
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
-import { Row } from './Row';
+import { StyleSheet } from 'react-native';
+import { Colors } from '../../design-tokens/colors';
+import { Touchable } from '../Touchable';
+import { Row, SWITCH_HIT_SLOP, SWITCH_SIZE } from './Row';
+
+// Records the props each Touchable receives, so the switch's hit area and track colour can be
+// read; it still renders the real Touchable.
+vi.mock('../Touchable', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../Touchable')>();
+  return { Touchable: vi.fn(actual.Touchable) };
+});
+
+const IOS_MIN_TARGET = 44;
+const ANDROID_MIN_TARGET = 48;
+
+function switchProps() {
+  const calls = vi.mocked(Touchable).mock.calls.map(([props]) => props);
+  const props = calls.findLast((call) => call.accessibilityRole === 'switch');
+  if (!props) throw new Error('no switch rendered');
+  return props;
+}
 
 describe('Row', () => {
   it('renders its title', () => {
@@ -52,6 +72,35 @@ describe('Row', () => {
     render(<Row icon="bell" title="Nudges" toggle={false} onToggle={onToggle} />);
     fireEvent.click(screen.getByRole('switch', { name: 'Nudges' }));
     expect(onToggle).toHaveBeenCalledOnce();
+  });
+
+  it('gives the switch a hit area of at least 44pt and 48dp', () => {
+    render(<Row icon="bell" title="Nudges" toggle={false} onToggle={() => {}} />);
+    const { hitSlop } = switchProps();
+    expect(hitSlop).toEqual(SWITCH_HIT_SLOP);
+    const height = SWITCH_SIZE.height + SWITCH_HIT_SLOP.top + SWITCH_HIT_SLOP.bottom;
+    const width = SWITCH_SIZE.width + SWITCH_HIT_SLOP.left + SWITCH_HIT_SLOP.right;
+    for (const minimum of [IOS_MIN_TARGET, ANDROID_MIN_TARGET]) {
+      expect(height).toBeGreaterThanOrEqual(minimum);
+      expect(width).toBeGreaterThanOrEqual(minimum);
+    }
+  });
+
+  it('draws the off track from the off-state token and the on track from the accent', () => {
+    const { unmount } = render(<Row icon="bell" title="Nudges" toggle={false} onToggle={() => {}} />);
+    expect(StyleSheet.flatten(switchProps().style)).toMatchObject({
+      ...SWITCH_SIZE,
+      backgroundColor: Colors.switchTrackOff,
+    });
+    unmount();
+
+    render(<Row icon="bell" title="Nudges" toggle onToggle={() => {}} />);
+    expect(StyleSheet.flatten(switchProps().style)).toMatchObject({ backgroundColor: Colors.accent });
+  });
+
+  it('keeps the hit area on a disabled switch', () => {
+    render(<Row icon="bell" title="Nudges" toggle={false} disabled onToggle={() => {}} />);
+    expect(switchProps()).toMatchObject({ disabled: true, hitSlop: SWITCH_HIT_SLOP });
   });
 
   it('calls onPress when a non-toggle row is pressed', () => {

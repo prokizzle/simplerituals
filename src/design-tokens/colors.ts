@@ -27,6 +27,10 @@ export const Colors = {
   // The unchecked check ring. A control's boundary needs 3:1 (WCAG 1.4.11); this clears it on
   // surface, background and white.
   checkRing: '#7D7A77',
+  // The settings switch's off track, the same boundary as checkRing: 4.27:1 on the white
+  // settings card, and the white thumb is 4.27:1 on it.
+  switchTrackOff: '#7D7A77',
+  switchThumb: '#FFFFFF',
   success: '#4A7A4E',
   // A destructive control the person taps on purpose, not a passive status tone.
   // Was a hardcoded literal in the ritual editor's delete button before it

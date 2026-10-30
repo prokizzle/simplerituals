@@ -215,6 +215,19 @@ describe('Colors', () => {
     }
   });
 
+  it('the settings switch off track clears 3:1 on the settings card, and its thumb clears 3:1 on it', () => {
+    // Settings rows sit on white cards (SettingsView) over the cream page.
+    for (const background of [Colors.white, Colors.cream]) {
+      expect(contrastRatio(Colors.switchTrackOff, background)).toBeGreaterThanOrEqual(3);
+    }
+    expect(contrastRatio(Colors.switchThumb, Colors.switchTrackOff)).toBeGreaterThanOrEqual(3);
+    expect(contrastRatio(Colors.switchThumb, Colors.accent)).toBeGreaterThanOrEqual(3);
+  });
+
+  it('the old off track would fail that floor', () => {
+    expect(contrastRatio('rgba(30,30,30,0.18)', Colors.white)).toBeLessThan(3);
+  });
+
   it('keeps component and typography text colors on shared tokens', () => {
     expect(findInlineTextColorLiterals()).toEqual([]);
   });

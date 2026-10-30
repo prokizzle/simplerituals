@@ -10,6 +10,11 @@ import { Colors } from '../../design-tokens/colors';
 import { Typography } from '../../design-tokens/typography';
 import { Radius } from '../../design-tokens/spacing';
 
+// The drawn switch is 44x26 (ADR 017 keeps it over the platform Switch). Its hit area grows to
+// 48x48, which clears both 44pt (iOS) and 48dp (Android); the row's 14pt padding leaves room for it.
+export const SWITCH_SIZE = { width: 44, height: 26 } as const;
+export const SWITCH_HIT_SLOP = { top: 11, bottom: 11, left: 2, right: 2 } as const;
+
 interface RowProps {
   /** Feather glyph name. Typed so a wrong name is a compile error, not a blank row. */
   icon: React.ComponentProps<typeof Feather>['name'];
@@ -43,6 +48,7 @@ export function Row({ icon, title, detail, toggle, badge, isLast, disabled, onTo
           style={[styles.toggle, toggle && styles.toggleOn]}
           onPress={onToggle}
           disabled={disabled}
+          hitSlop={SWITCH_HIT_SLOP}
           accessibilityRole="switch"
           accessibilityLabel={title}
           accessibilityState={{ checked: toggle }}
@@ -84,8 +90,8 @@ const styles = StyleSheet.create({
   rowIcon: { width: 30, height: 30, borderRadius: Radius.xs, backgroundColor: Colors.accent + '14', alignItems: 'center', justifyContent: 'center' },
   rowBadge: { backgroundColor: Colors.accent + '14', paddingHorizontal: 8, paddingVertical: 3, borderRadius: Radius.xs },
   rowBadgeText: { fontFamily: Typography.captionBold.fontFamily, fontSize: 10, fontWeight: '700', color: Colors.accent, letterSpacing: 1.5 },
-  toggle: { width: 44, height: 26, borderRadius: Radius.pill, backgroundColor: 'rgba(30,30,30,0.18)' },
+  toggle: { ...SWITCH_SIZE, borderRadius: Radius.pill, backgroundColor: Colors.switchTrackOff },
   toggleOn: { backgroundColor: Colors.accent },
-  toggleKnob: { position: 'absolute', top: 2, left: 2, width: 22, height: 22, borderRadius: Radius.pill, backgroundColor: '#fff' },
+  toggleKnob: { position: 'absolute', top: 2, left: 2, width: 22, height: 22, borderRadius: Radius.pill, backgroundColor: Colors.switchThumb },
   toggleKnobOn: { left: 20 },
 });
