@@ -1,5 +1,20 @@
 # Changelog
 
+## 2026-10-30 — The check ring, tier denominator and calendar numbers clear WCAG contrast (goodparts-2j8)
+
+- New token `Colors.checkRing` (`#7D7A77`): the unchecked ring is 3.99:1 on surface and 3.56:1 on
+  background, up from 1.58:1 for `rgba(30,30,30,0.22)`. A control's boundary needs 3:1.
+- The Won't tier's check is no longer dimmed to 0.55. At that opacity no usable ring reaches 3:1
+  (the old one was 1.27:1). The tier's header ("Won't", "Intentionally parked", ×) still marks
+  the section.
+- The tier denominator is `textMuted` (5.43:1 on surface) instead of `accent + '59'` (1.58:1),
+  in `TierSection` and in `Typography.denominator`.
+- Selected and today calendar numbers are `accentText` (5.84:1 on the selected tint) instead of
+  `accent` (4.22:1).
+- `colors.test.ts` catches accent-alpha text colours (`accent + '59'`, `rgba(74,122,78,…)`) and
+  checks each new value's ratio. Run against the old components, 4 of its tests fail.
+- JS only, so it ships as an OTA update.
+
 ## 2026-10-23 — The Supabase session binds to app=simplerituals (SIM-236)
 
 - New `src/supabase/sessionBind.ts`, with `sessionBindAnswer.ts`, `sessionBindTypes.ts`,

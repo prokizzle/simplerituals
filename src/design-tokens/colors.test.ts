@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import ts from 'typescript';
 import { describe, expect, it } from 'vitest';
 import { Colors } from './colors';
+import { Typography } from './typography';
 
 const SRC_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const COMPONENTS_DIR = path.join(SRC_DIR, 'components');
@@ -12,7 +13,15 @@ const NORMAL_TEXT_MIN_RATIO = 4.5;
 const TEXT_BACKGROUNDS = [Colors.white, Colors.surface, Colors.background] as const;
 const NEUTRAL_RGBA_LITERAL =
   /^rgba\(\s*30\s*,\s*30\s*,\s*30\s*,\s*(?:0(?:\.\d+)?|1(?:\.0+)?)\s*\)$/;
+// The accent with alpha, spelled as rgba: rgba(74,122,78,0.35) was the tier denominator.
+const ACCENT_RGB = [1, 3, 5].map((start) => Number.parseInt(Colors.accent.slice(start, start + 2), 16));
+const ACCENT_RGBA_LITERAL = new RegExp(`^rgba\\(\\s*${ACCENT_RGB.join('\\s*,\\s*')}\\s*,`);
+// A hex colour with a two-digit alpha appended at run time, as in `accent + '59'`.
+const HEX_ALPHA_SUFFIX = /^[0-9a-fA-F]{2}$/;
 const TEXT_COLOR_PROPERTIES = new Set(['color', 'textDecorationColor', 'placeholderTextColor']);
+const NON_TEXT_MIN_RATIO = 3;
+const CHECK_VIEW_FILE = path.join(COMPONENTS_DIR, 'CheckView.tsx');
+const CALENDAR_GRID_FILE = path.join(COMPONENTS_DIR, 'CalendarGrid.tsx');
 
 function walkFiles(directory: string): string[] {
   return readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
@@ -77,12 +86,23 @@ function propertyNameText(name: ts.PropertyName): string | null {
   return null;
 }
 
+function isStringLike(node: ts.Node): node is ts.StringLiteral | ts.NoSubstitutionTemplateLiteral {
+  return ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node);
+}
+
 function isNeutralRgbaLiteral(
   node: ts.Node,
 ): node is ts.StringLiteral | ts.NoSubstitutionTemplateLiteral {
+  return isStringLike(node) && NEUTRAL_RGBA_LITERAL.test(node.text);
+}
+
+function isAlphaTextColor(node: ts.Node): boolean {
+  if (isStringLike(node)) return ACCENT_RGBA_LITERAL.test(node.text);
   return (
-    (ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node))
-    && NEUTRAL_RGBA_LITERAL.test(node.text)
+    ts.isBinaryExpression(node)
+    && node.operatorToken.kind === ts.SyntaxKind.PlusToken
+    && isStringLike(node.right)
+    && HEX_ALPHA_SUFFIX.test(node.right.text)
   );
 }
 
@@ -98,7 +118,7 @@ function findInlineTextColorLiteralsInSource(filePath: string, source: string): 
   const matches = new Set<string>();
 
   const recordLiteral = (node: ts.Node): void => {
-    if (!isNeutralRgbaLiteral(node)) return;
+    if (!isNeutralRgbaLiteral(node) && !isAlphaTextColor(node)) return;
     const { line } = sourceFile.getLineAndCharacterOfPosition(node.getStart(sourceFile));
     matches.add(
       `${path.relative(SRC_DIR, filePath)}:${line + 1}: ${lines[line]?.trim() ?? ''}`,
@@ -209,6 +229,57 @@ describe('Colors', () => {
     `const styles = {\n  color:\n    active\n      ? Colors.white\n      : 'rgba(30, 30, 30, 0.4)',\n};`,
   ])('catches inline neutral text rgba spellings: %s', (source) => {
     expect(findInlineTextColorLiteralsInSource('/workspace/apps/simplerituals/src/components/Test.tsx', source)).toHaveLength(1);
+  });
+
+  it.each([
+    `const styles = { color: accent + '59' };`,
+    `const el = <Text style={[Typography.denominator, { color: accent + '59' }]} />;`,
+    `const styles = { color: Colors.accent + '59' };`,
+    `const styles = { color: 'rgba(74,122,78,0.35)' };`,
+  ])('catches accent-alpha text colour strings: %s', (source) => {
+    expect(findInlineTextColorLiteralsInSource('/workspace/apps/simplerituals/src/components/Test.tsx', source)).toHaveLength(1);
+  });
+
+  it('ignores an accent-alpha background', () => {
+    expect(
+      findInlineTextColorLiteralsInSource(
+        '/workspace/apps/simplerituals/src/components/Test.tsx',
+        `const styles = { backgroundColor: Colors.accent + '16', color: Colors.accentText };`,
+      ),
+    ).toEqual([]);
+  });
+
+  it('the check ring clears the non-text floor on every surface a row sits on', () => {
+    for (const background of TEXT_BACKGROUNDS) {
+      expect(contrastRatio(Colors.checkRing, background)).toBeGreaterThanOrEqual(NON_TEXT_MIN_RATIO);
+    }
+  });
+
+  it('the old check ring would fail that floor', () => {
+    expect(contrastRatio('rgba(30,30,30,0.22)', Colors.surface)).toBeLessThan(NON_TEXT_MIN_RATIO);
+  });
+
+  it('CheckView draws its unchecked ring from the token', () => {
+    const source = readFileSync(CHECK_VIEW_FILE, 'utf8');
+    expect(source).toContain('Colors.checkRing');
+    expect(source).not.toMatch(/rgba\(/);
+  });
+
+  it('the tier denominator uses a text colour that clears 4.5:1', () => {
+    for (const background of TEXT_BACKGROUNDS) {
+      expect(contrastRatio(Typography.denominator.color, background)).toBeGreaterThanOrEqual(
+        NORMAL_TEXT_MIN_RATIO,
+      );
+    }
+  });
+
+  it('selected and today calendar numbers use accentText, which clears 4.5:1 on the selected tint', () => {
+    const source = readFileSync(CALENDAR_GRID_FILE, 'utf8');
+    expect(source).toContain('(isSel || isTodayCell) && { color: Colors.accentText }');
+    const tint = parseColor(`rgba(74,122,78,${(0x16 / 255).toFixed(4)})`, Colors.surface);
+    const tintHex = `#${tint.map((channel) => channel.toString(16).padStart(2, '0')).join('')}`;
+    expect(contrastRatio(Colors.accentText, tintHex)).toBeGreaterThanOrEqual(NORMAL_TEXT_MIN_RATIO);
+    expect(contrastRatio(Colors.accent, tintHex)).toBeLessThan(NORMAL_TEXT_MIN_RATIO);
   });
 
   it('ignores non-text rgba chrome on the same line', () => {

@@ -24,6 +24,9 @@ export const Colors = {
   textTertiary: '#52514F',
   accent: '#4A7A4E',
   accentText: '#376340',
+  // The unchecked check ring. A control's boundary needs 3:1 (WCAG 1.4.11); this clears it on
+  // surface, background and white.
+  checkRing: '#7D7A77',
   success: '#4A7A4E',
   // A destructive control the person taps on purpose, not a passive status tone.
   // Was a hardcoded literal in the ritual editor's delete button before it

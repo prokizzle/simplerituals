@@ -49,7 +49,7 @@ export function CalendarGrid({ year, month, cells, selected, onSelect, completio
               <Text style={[
                 styles.calDay,
                 st === 'future' && { color: Colors.textMuted },
-                (isSel || isTodayCell) && { color: Colors.accent },
+                (isSel || isTodayCell) && { color: Colors.accentText },
               ]}>{d}</Text>
               <View style={{ height: 6, justifyContent: 'center' }}>
                 {st === 'kept' && <View style={[styles.calDot, { backgroundColor: Colors.accent }]} />}

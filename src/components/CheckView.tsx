@@ -27,7 +27,7 @@ export function CheckView({ checked, accent = Colors.accent, onToggle, label }: 
       style={[
         styles.check,
         {
-          borderColor: checked ? accent : 'rgba(30,30,30,0.22)',
+          borderColor: checked ? accent : Colors.checkRing,
           backgroundColor: checked ? accent : Colors.transparent,
         },
       ]}

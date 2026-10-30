@@ -43,7 +43,7 @@ export function TierSection({
         {showCount ? (
           <View style={styles.countRow}>
             <Text style={[Typography.title2, { color: accent }]}>{done}</Text>
-            <Text style={[Typography.denominator, { color: accent + '59' }]}>/{items.length}</Text>
+            <Text style={Typography.denominator}>/{items.length}</Text>
           </View>
         ) : null}
       </View>

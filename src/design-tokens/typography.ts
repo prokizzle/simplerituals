@@ -60,7 +60,7 @@ export const Typography = StyleSheet.create({
     fontFamily: serif,
     fontSize: 14,
     lineHeight: 18,
-    color: 'rgba(74,122,78,0.35)',
+    color: Colors.textMuted,
     fontVariant: ['tabular-nums'] as any,
   },
   heroNumber: {

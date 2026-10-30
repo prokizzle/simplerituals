@@ -25,19 +25,18 @@ export function RitualRow({
   onToggle,
   onOpenDetail,
 }: RitualRowProps) {
-  const isWont = ritual.tier === 'wont';
   const isDone = ritual.done;
 
   return (
     <View style={[styles.row, isLast && styles.lastRow]}>
-      <View style={isWont ? styles.wontCheckWrap : undefined}>
-        <CheckView
-          checked={isDone}
-          accent={accent}
-          onToggle={onToggle}
-          label={ritual.n}
-        />
-      </View>
+      {/* No dimming for Won't: at any lower opacity the ring falls under 3:1. The tier's header
+          already marks the section as parked. */}
+      <CheckView
+        checked={isDone}
+        accent={accent}
+        onToggle={onToggle}
+        label={ritual.n}
+      />
       <Touchable
         style={styles.content}
         onPress={onOpenDetail}
@@ -75,9 +74,6 @@ const styles = StyleSheet.create({
   },
   lastRow: {
     borderBottomWidth: 0,
-  },
-  wontCheckWrap: {
-    opacity: 0.55,
   },
   content: {
     flex: 1,
