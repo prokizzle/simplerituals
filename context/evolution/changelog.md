@@ -1,5 +1,20 @@
 # Changelog
 
+## 2026-10-31 — Reminder switches tell the truth: window rows while nudges are off, nudges before it loads (goodparts-hx1)
+
+- The per-window reminder switches read the saved window set and ignored the master switch, so
+  three green switches showed while nothing was scheduled. `WindowReminderRows` now takes
+  `nudgesOn` from `SettingsView`; while nudges are off the switches still show the saved choice but
+  are disabled, and a caption under them reads "These apply once Gentle nudges is on."
+- "Gentle nudges" started `false` and took a tap before its saved value had loaded. `useNudgesToggle`
+  exposes `loaded`, ignores a tap before it, and the row is disabled until then, the way the window
+  switches already were. The `interacted` ref is gone: no tap can precede the read any more.
+- Tests: the hook's not-loaded state and ignored tap; the rows disabled and captioned while nudges
+  are off, enabled and uncaptioned while on; SettingsView disabling the master switch until loaded
+  and handing the rows the master value. ADR 013 records the outcome; the gentle-nudges feature
+  intent carries both criteria.
+- JS only: iOS `9b005c23…` (93 sources) and Android `98c676c7…` (96) fingerprints unchanged. OTA-safe.
+
 ## 2026-10-31 — VoiceOver hears the status messages and each onboarding step (goodparts-a7s)
 
 - `CompletionSyncBanner` and `StartupErrorView` speak when they appear, through

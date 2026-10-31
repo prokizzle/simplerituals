@@ -43,7 +43,7 @@ beforeEach(() => {
 describe('useNudgesToggle', () => {
   it('schedules only unlocked windows when switched on', async () => {
     const { result } = renderHook(() => useNudgesToggle());
-    await waitFor(() => expect(result.current.nudges).toBe(false));
+    await waitFor(() => expect(result.current.loaded).toBe(true));
 
     await act(async () => { await result.current.toggleNudges(); });
 
@@ -58,7 +58,7 @@ describe('useNudgesToggle', () => {
   it('schedules every saved window once the full day is unlocked', async () => {
     h.isPro = true;
     const { result } = renderHook(() => useNudgesToggle());
-    await waitFor(() => expect(result.current.nudges).toBe(false));
+    await waitFor(() => expect(result.current.loaded).toBe(true));
 
     await act(async () => { await result.current.toggleNudges(); });
 
@@ -70,7 +70,7 @@ describe('useNudgesToggle', () => {
   it('does not claim reminders are on when scheduling fails', async () => {
     h.reschedule.mockRejectedValue(new Error('nope'));
     const { result } = renderHook(() => useNudgesToggle());
-    await waitFor(() => expect(result.current.nudges).toBe(false));
+    await waitFor(() => expect(result.current.loaded).toBe(true));
 
     await act(async () => { await result.current.toggleNudges(); });
 
@@ -78,10 +78,34 @@ describe('useNudgesToggle', () => {
     expect(h.alert).toHaveBeenCalled();
   });
 
+  it('reports not loaded, and takes no tap, until the saved value has been read (goodparts-hx1)', async () => {
+    let resolveRead!: (value: boolean) => void;
+    h.getEnabled.mockReturnValue(new Promise<boolean>((resolve) => { resolveRead = resolve; }));
+    const { result } = renderHook(() => useNudgesToggle());
+
+    expect(result.current.loaded).toBe(false);
+    expect(result.current.nudges).toBe(false);
+    // A tap before the read: the switch would otherwise turn on from a false it never checked.
+    await act(async () => { await result.current.toggleNudges(); });
+    expect(h.ensurePerm).not.toHaveBeenCalled();
+    expect(h.reschedule).not.toHaveBeenCalled();
+    expect(h.setEnabled).not.toHaveBeenCalled();
+
+    await act(async () => { resolveRead(true); });
+    await waitFor(() => expect(result.current.loaded).toBe(true));
+    expect(result.current.nudges).toBe(true);
+  });
+
+  it('is loaded, and off, once a saved off has been read', async () => {
+    const { result } = renderHook(() => useNudgesToggle());
+    await waitFor(() => expect(result.current.loaded).toBe(true));
+    expect(result.current.nudges).toBe(false);
+  });
+
   it('tells someone who denied permission where to turn it back on', async () => {
     h.ensurePerm.mockResolvedValue(false);
     const { result } = renderHook(() => useNudgesToggle());
-    await waitFor(() => expect(result.current.nudges).toBe(false));
+    await waitFor(() => expect(result.current.loaded).toBe(true));
 
     await act(async () => { await result.current.toggleNudges(); });
 

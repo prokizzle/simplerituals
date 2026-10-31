@@ -47,7 +47,7 @@ export function SettingsView({ onBack }: SettingsViewProps) {
   const canCreateAccount = isAnonymous && hasAnySignInProvider;
   const [paywallVisible, setPaywallVisible] = useState(false);
   const [signInVisible, setSignInVisible] = useState(false);
-  const { nudges, toggleNudges } = useNudgesToggle();
+  const { nudges, loaded: nudgesLoaded, toggleNudges } = useNudgesToggle();
   const actions = useSettingsActions();
   const del = useDeleteData();
 
@@ -91,8 +91,10 @@ export function SettingsView({ onBack }: SettingsViewProps) {
         )}
 
         <SectionGroup header="Reminders">
-          <Row icon="bell" title="Gentle nudges" toggle={nudges} onToggle={toggleNudges} />
-          <WindowReminderRows />
+          {/* Disabled until the saved value loads: a switch that starts false and takes a tap
+              before it has read anything would act on a state it never checked (goodparts-hx1). */}
+          <Row icon="bell" title="Gentle nudges" toggle={nudges} disabled={!nudgesLoaded} onToggle={toggleNudges} />
+          <WindowReminderRows nudgesOn={nudges} nudgesLoaded={nudgesLoaded} />
         </SectionGroup>
 
         {/* Single-page mode only (onBack is set iff no tab bar): the calendar

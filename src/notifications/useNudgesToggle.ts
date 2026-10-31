@@ -13,6 +13,8 @@ import { isRevenueCatConfigured } from '../revenuecat/config';
 
 interface NudgesToggle {
   nudges: boolean;
+  /** False until the saved preference has been read; the switch takes no tap before then. */
+  loaded: boolean;
   toggleNudges: () => Promise<void>;
 }
 
@@ -20,9 +22,8 @@ interface NudgesToggle {
  *  or cancels reminders, requesting OS permission when turning on. */
 export function useNudgesToggle(): NudgesToggle {
   const [nudges, setNudges] = useState(false);
+  const [loaded, setLoaded] = useState(false);
   const { isPro } = useRevenueCat();
-  // Guards against a slow mount-read overwriting a toggle the user already made.
-  const interacted = useRef(false);
   // Guards against overlapping runs from rapid taps (stale `nudges` captures).
   const inFlight = useRef(false);
 
@@ -35,7 +36,9 @@ export function useNudgesToggle(): NudgesToggle {
   useEffect(() => {
     let active = true;
     getNotificationsEnabled().then((v) => {
-      if (active && !interacted.current) setNudges(v);
+      if (!active) return;
+      setNudges(v);
+      setLoaded(true);
     });
     return () => {
       active = false;
@@ -43,9 +46,10 @@ export function useNudgesToggle(): NudgesToggle {
   }, []);
 
   const toggleNudges = useCallback(async () => {
-    if (inFlight.current) return;
+    // Before the saved value is read, `nudges` is a placeholder: a tap would turn reminders on
+    // from an "off" nobody checked, or cancel a schedule the switch never showed (goodparts-hx1).
+    if (!loaded || inFlight.current) return;
     inFlight.current = true;
-    interacted.current = true;
     try {
     // The whole change, preference read to schedule write, runs under the shared reminder lock,
     // so a window switch cannot reschedule between this cancel and the "off" it saves.
@@ -85,7 +89,7 @@ export function useNudgesToggle(): NudgesToggle {
     } finally {
       inFlight.current = false;
     }
-  }, [nudges, unlockedWindows]);
+  }, [nudges, loaded, unlockedWindows]);
 
-  return { nudges, toggleNudges };
+  return { nudges, loaded, toggleNudges };
 }

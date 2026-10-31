@@ -114,6 +114,14 @@ promise, which is why both branches carry that comment.
 operations. A disable or account deletion therefore cannot finish before an
 already-running reschedule and leave its reminders active afterward.
 
+"Reports the OS state" also covers the moments before the state is known (goodparts-hx1,
+2026-10-31). `useNudgesToggle` exposes `loaded`, false until `getNotificationsEnabled()` resolves,
+and `toggleNudges` ignores a tap before it: the Settings row is disabled until then, so the
+placeholder `false` can never be acted on. The `interacted` ref went with it, since no tap can now
+precede the read. The per-window rows take the master value as `nudgesOn`; while it is off they are
+disabled and captioned "These apply once Gentle nudges is on.", because the saved window set is a
+preference, not a schedule, and the switches had been reading it as one.
+
 ## Related
 - [Project Intent](../intent/project-intent.md)
 - [Feature: Gentle nudges](../intent/feature-gentle-reminders.md)

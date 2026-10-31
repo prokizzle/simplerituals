@@ -1,5 +1,5 @@
 import { beforeEach, describe, it, expect, vi } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { SettingsView } from './SettingsView';
 
 // SettingsView sits on top of the store, Firebase, RevenueCat and the
@@ -24,9 +24,13 @@ vi.mock('../auth/signInProviders', () => ({
   },
 }));
 vi.mock('../config/links', () => ({ APP_VERSION: '1.0.0' }));
+const nudgesState = vi.hoisted(() => ({ nudges: false, loaded: true, toggleNudges: vi.fn() }));
 vi.mock('../notifications/useNudgesToggle', () => ({
-  useNudgesToggle: () => ({ nudges: false, toggleNudges: vi.fn() }),
+  useNudgesToggle: () => nudgesState,
 }));
+// Captures what SettingsView hands the window rows, so the master switch's state can be
+// asserted to reach them (goodparts-hx1).
+const windowRowsProps = vi.hoisted(() => ({ last: null as { nudgesOn: boolean; nudgesLoaded: boolean } | null }));
 vi.mock('./settings/useSettingsActions', () => ({
   useSettingsActions: () => ({
     restore: vi.fn(),
@@ -47,13 +51,22 @@ vi.mock('./settings/useDeleteData', () => ({
   }),
 }));
 vi.mock('./PaywallView', () => ({ PaywallView: () => null }));
-vi.mock('./settings/WindowReminderRows', () => ({ WindowReminderRows: () => 'WINDOW_REMINDER_ROWS' }));
+vi.mock('./settings/WindowReminderRows', () => ({
+  WindowReminderRows: (props: { nudgesOn: boolean; nudgesLoaded: boolean }) => {
+    windowRowsProps.last = props;
+    return 'WINDOW_REMINDER_ROWS';
+  },
+}));
 vi.mock('./SignInSheet', () => ({ SignInSheet: () => null }));
 vi.mock('./GoogleReauthenticationSheet', () => ({ GoogleReauthenticationSheet: () => null }));
 
 beforeEach(() => {
   authState.currentUser = null;
   providers.any = true;
+  nudgesState.nudges = false;
+  nudgesState.loaded = true;
+  nudgesState.toggleNudges.mockClear();
+  windowRowsProps.last = null;
 });
 
 describe('SettingsView account card', () => {
@@ -137,5 +150,37 @@ describe('SettingsView reminders (SIM-241)', () => {
     render(<SettingsView />);
     expect(screen.getByRole('switch', { name: 'Gentle nudges' })).toBeInTheDocument();
     expect(screen.getByText('WINDOW_REMINDER_ROWS')).toBeInTheDocument();
+  });
+});
+
+describe('SettingsView reminder switches tell the truth (goodparts-hx1)', () => {
+  it('disables Gentle nudges until its saved value has loaded', () => {
+    nudgesState.loaded = false;
+    render(<SettingsView />);
+    const nudges = screen.getByRole('switch', { name: 'Gentle nudges' });
+    expect(nudges).toHaveAttribute('aria-disabled', 'true');
+    fireEvent.click(nudges);
+    expect(nudgesState.toggleNudges).not.toHaveBeenCalled();
+    // The rows hear the same thing, so they show no caption for a placeholder value.
+    expect(windowRowsProps.last).toEqual({ nudgesOn: false, nudgesLoaded: false });
+  });
+
+  it('enables Gentle nudges once loaded', () => {
+    render(<SettingsView />);
+    const nudges = screen.getByRole('switch', { name: 'Gentle nudges' });
+    expect(nudges).not.toHaveAttribute('aria-disabled', 'true');
+    fireEvent.click(nudges);
+    expect(nudgesState.toggleNudges).toHaveBeenCalledTimes(1);
+  });
+
+  it('tells the window rows whether nudges are on', () => {
+    render(<SettingsView />);
+    expect(windowRowsProps.last).toEqual({ nudgesOn: false, nudgesLoaded: true });
+  });
+
+  it('tells the window rows when nudges are on', () => {
+    nudgesState.nudges = true;
+    render(<SettingsView />);
+    expect(windowRowsProps.last).toEqual({ nudgesOn: true, nudgesLoaded: true });
   });
 });
