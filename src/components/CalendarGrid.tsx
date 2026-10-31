@@ -6,7 +6,7 @@ import {
 } from 'react-native';
 import { Touchable } from './Touchable';
 import { Colors } from '../design-tokens/colors';
-import { Typography } from '../design-tokens/typography';
+import { CHROME_MAX_FONT_SCALE, Typography } from '../design-tokens/typography';
 import { getDayStatus, type CompletionStatus } from '../utils/dateUtils';
 import { Radius } from '../design-tokens/spacing';
 
@@ -24,7 +24,7 @@ export function CalendarGrid({ year, month, cells, selected, onSelect, completio
     <>
       <View style={styles.weekdayRow}>
         {['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((d, i) => (
-          <Text key={i} style={styles.weekday}>{d}</Text>
+          <Text key={i} maxFontSizeMultiplier={CHROME_MAX_FONT_SCALE} style={styles.weekday}>{d}</Text>
         ))}
       </View>
       <View style={styles.calGrid}>
@@ -46,7 +46,8 @@ export function CalendarGrid({ year, month, cells, selected, onSelect, completio
               accessibilityLabel={`${year}-${String(month + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}: ${st}`}
               accessibilityState={{ selected: isSel }}
             >
-              <Text style={[
+              {/* Seven fixed columns cannot widen, so the day numbers are capped (goodparts-2tz). */}
+              <Text maxFontSizeMultiplier={CHROME_MAX_FONT_SCALE} style={[
                 styles.calDay,
                 st === 'future' && { color: Colors.textMuted },
                 (isSel || isTodayCell) && { color: Colors.accentText },
@@ -79,7 +80,7 @@ const styles = StyleSheet.create({
   calCellToday: { borderWidth: 1.5, borderColor: Colors.accent },
   calDay: { fontFamily: Typography.body.fontFamily, fontSize: 12.5, fontWeight: '600', color: '#1A1A1A' },
   calDot: { width: 6, height: 6, borderRadius: Radius.pill },
-  legend: { flexDirection: 'row', gap: 14, marginTop: 14 },
+  legend: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 14, rowGap: 8, marginTop: 14 },
   legendItem: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   legendText: { fontFamily: Typography.caption.fontFamily, fontSize: 10.5, fontWeight: '600', color: Colors.textMuted },
 });

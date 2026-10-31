@@ -7,7 +7,7 @@ import {
 import { Touchable } from '../Touchable';
 import { Colors } from '../../design-tokens/colors';
 import { HitTarget } from '../../design-tokens/spacing';
-import { Typography } from '../../design-tokens/typography';
+import { CHROME_MAX_FONT_SCALE, Typography } from '../../design-tokens/typography';
 
 interface SettingsHeaderProps {
   onBack?: () => void;
@@ -29,7 +29,7 @@ export function SettingsHeader({ onBack }: SettingsHeaderProps) {
           accessibilityRole="button"
           accessibilityLabel="Back to today"
         accessibilityState={{}}>
-          <Text style={styles.backIcon}>‹</Text>
+          <Text style={styles.backIcon} maxFontSizeMultiplier={CHROME_MAX_FONT_SCALE}>‹</Text>
         </Touchable>
       )}
       <Text style={[Typography.sectionEyebrow, { color: Colors.textMuted }]}>You</Text>

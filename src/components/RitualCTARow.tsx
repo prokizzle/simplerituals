@@ -6,7 +6,7 @@ import {
 } from 'react-native';
 import { Touchable } from './Touchable';
 import { Colors } from '../design-tokens/colors';
-import { Typography } from '../design-tokens/typography';
+import { CHROME_MAX_FONT_SCALE, Typography } from '../design-tokens/typography';
 import { Radius } from '../design-tokens/spacing';
 import { Glow } from '../design-tokens/elevation';
 
@@ -25,8 +25,8 @@ export function RitualCTARow({ onBegin, onSkip }: RitualCTARowProps) {
         accessibilityRole="button"
         accessibilityLabel="Complete ritual"
       accessibilityState={{}}>
-        <Text style={[Typography.bodyMedium, { color: Colors.white, fontSize: 14 }]}>Complete ritual</Text>
-        <Text style={{ color: Colors.white, fontSize: 16, marginLeft: 8 }}>✓</Text>
+        <Text style={[Typography.bodyMedium, styles.beginText]}>Complete ritual</Text>
+        <Text maxFontSizeMultiplier={CHROME_MAX_FONT_SCALE} style={{ color: Colors.white, fontSize: 16, marginLeft: 8 }}>✓</Text>
       </Touchable>
       {onSkip ? (
         <Touchable
@@ -35,7 +35,7 @@ export function RitualCTARow({ onBegin, onSkip }: RitualCTARowProps) {
           accessibilityRole="button"
           accessibilityLabel="Postpone ritual"
         accessibilityState={{}}>
-          <Text style={{ fontSize: 18, color: Colors.textSecondary }}>⏱</Text>
+          <Text maxFontSizeMultiplier={CHROME_MAX_FONT_SCALE} style={{ fontSize: 18, color: Colors.textSecondary }}>⏱</Text>
         </Touchable>
       ) : null}
     </View>
@@ -46,10 +46,11 @@ const styles = StyleSheet.create({
   ctaRow: { flexDirection: 'row', gap: 10, alignItems: 'center', marginTop: 18 },
   beginBtn: {
     ...Glow.button,
-    flex: 1, height: 48, borderRadius: Radius.pill,
+    flex: 1, minHeight: 48, paddingVertical: 12, paddingHorizontal: 16, borderRadius: Radius.pill,
     flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8,
     backgroundColor: Colors.accent,
   },
+  beginText: { color: Colors.white, fontSize: 14, flexShrink: 1, textAlign: 'center' },
   skipBtn: {
     width: 48, height: 48, borderRadius: Radius.pill,
     borderWidth: 1, borderColor: 'rgba(30,30,30,0.12)',

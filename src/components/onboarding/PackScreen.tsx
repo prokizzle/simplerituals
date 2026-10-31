@@ -3,11 +3,12 @@ import {
   View,
   Text,
   ScrollView,
-  StyleSheet
+  StyleSheet,
+  useWindowDimensions
 } from 'react-native';
 import { Touchable } from '../Touchable';
 import { Colors } from '../../design-tokens/colors';
-import { Typography } from '../../design-tokens/typography';
+import { STACK_FONT_SCALE, Typography } from '../../design-tokens/typography';
 import { PACK_OPTIONS } from './types';
 import type { PackScreenProps } from './types';
 import { Radius } from '../../design-tokens/spacing';
@@ -21,6 +22,7 @@ export function PackScreen({
   onStartCustom,
   heroRef,
 }: PackScreenProps) {
+  const stacked = useWindowDimensions().fontScale > STACK_FONT_SCALE;
   return (
     <ScrollView contentContainerStyle={styles.screen}>
       <Text ref={heroRef} accessibilityRole="header" style={styles.heroText}>What would make tomorrow feel a little better<Text style={{ color: Colors.accent }}>?</Text></Text>
@@ -28,14 +30,14 @@ export function PackScreen({
       <View style={styles.choices}>
         {onStartCustom && (
           <Touchable
-            style={[styles.customChoice, hasCustomRitual && styles.customChoiceSelected]}
+            style={[styles.customChoice, stacked && styles.customChoiceStacked, hasCustomRitual && styles.customChoiceSelected]}
             onPress={onStartCustom}
             accessibilityRole="radio"
             accessibilityLabel={customRitualName ? `Edit ${customRitualName}` : 'Create one personal ritual'}
             accessibilityState={{ checked: hasCustomRitual }}
             aria-checked={hasCustomRitual}
           >
-            <View style={styles.customCopy}>
+            <View style={[styles.customCopy, stacked && styles.customCopyStacked]}>
               <Text style={styles.customLabel}>{customRitualName ? 'YOUR FIRST RITUAL' : 'MAKE IT PERSONAL'}</Text>
               <Text style={styles.customTitle}>{customRitualName ?? 'Create one ritual'}</Text>
               <Text style={styles.customDetail}>{customRitualName ? 'Tap to make a change' : 'Name it, choose its moment, keep it small.'}</Text>
@@ -78,17 +80,20 @@ export function PackScreen({
 }
 
 const styles = StyleSheet.create({
-  screen: { paddingHorizontal: 32, paddingTop: 18, paddingBottom: 160 },
+  screen: { paddingHorizontal: 32, paddingTop: 18, paddingBottom: 24 },
   heroText: { fontFamily: Typography.largeTitle.fontFamily, fontSize: 36, lineHeight: 41, color: Colors.textPrimary, letterSpacing: -0.4 },
   subheadline: { ...Typography.subheadline, marginTop: 12, color: Colors.textTertiary },
   choices: { marginTop: 28 },
   customChoice: { minHeight: 132, padding: 20, borderRadius: Radius.md, backgroundColor: Colors.accentSoft, justifyContent: 'space-between', flexDirection: 'row', alignItems: 'flex-end' },
+  // At large text the action moves below the copy, which otherwise breaks words mid-way (goodparts-2tz).
+  customChoiceStacked: { flexDirection: 'column', alignItems: 'stretch', gap: 8 },
   customChoiceSelected: { backgroundColor: '#DCE9D8' },
   customCopy: { flex: 1, paddingRight: 18 },
+  customCopyStacked: { flex: 0, paddingRight: 0 },
   customLabel: { ...Typography.captionBold, color: Colors.accentText, letterSpacing: 1.5 },
   customTitle: { ...Typography.title2, fontSize: 24, marginTop: 18 },
   customDetail: { ...Typography.caption, color: 'rgba(31,51,32,0.72)', marginTop: 5 },
-  customAction: { ...Typography.captionBold, color: Colors.accentText, minHeight: 44, textAlignVertical: 'center' },
+  customAction: { ...Typography.captionBold, color: Colors.accentText, minHeight: 44, textAlignVertical: 'center', alignSelf: 'flex-end' },
   orLabel: { ...Typography.captionBold, color: Colors.textSecondary, letterSpacing: 1.2, marginTop: 26, marginBottom: 10 },
   packList: { backgroundColor: Colors.surface, borderRadius: Radius.md, paddingHorizontal: 16 },
   packRow: { minHeight: 78, flexDirection: 'row', alignItems: 'center', gap: 16 },

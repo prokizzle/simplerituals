@@ -201,9 +201,9 @@ const styles = StyleSheet.create({
   plusBadge: { alignSelf: 'flex-start', marginTop: 8, paddingHorizontal: 8, paddingVertical: 3, borderRadius: Radius.xs, backgroundColor: Colors.accent + '22' },
   plusBadgeText: { fontFamily: 'DM Sans', fontSize: 9, fontWeight: '700', letterSpacing: 1.5, textTransform: 'uppercase', color: Colors.accent },
   featuredActions: { flexDirection: 'row', gap: 10, marginTop: 14 },
-  switchBtn: { flex: 1, height: 44, borderRadius: Radius.pill, backgroundColor: Colors.accent, alignItems: 'center', justifyContent: 'center' },
-  switchBtnText: { fontFamily: 'DM Sans', fontSize: 13.5, fontWeight: '700', color: '#fff', letterSpacing: 0.3 },
-  previewBtn: { height: 44, paddingHorizontal: 16, borderRadius: Radius.pill, borderWidth: 1.5, borderColor: Colors.accent + '33', alignItems: 'center', justifyContent: 'center' },
+  switchBtn: { flex: 1, minHeight: 44, paddingVertical: 10, paddingHorizontal: 12, borderRadius: Radius.pill, backgroundColor: Colors.accent, alignItems: 'center', justifyContent: 'center' },
+  switchBtnText: { fontFamily: 'DM Sans', fontSize: 13.5, fontWeight: '700', color: '#fff', letterSpacing: 0.3, textAlign: 'center' },
+  previewBtn: { minHeight: 44, paddingVertical: 10, paddingHorizontal: 16, borderRadius: Radius.pill, borderWidth: 1.5, borderColor: Colors.accent + '33', alignItems: 'center', justifyContent: 'center' },
   previewBtnText: { fontFamily: 'DM Sans', fontSize: 13.5, fontWeight: '600', color: Colors.accent, letterSpacing: 0.3 },
   switchNote: { marginTop: 12, fontSize: 11.5, fontStyle: 'italic', color: Colors.textMuted, textAlign: 'center' },
 

@@ -2,7 +2,8 @@ import React from 'react';
 import {
   StyleSheet,
   Text,
-  View
+  View,
+  type LayoutChangeEvent
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Touchable } from '../Touchable';
@@ -22,6 +23,8 @@ interface OnboardingFooterProps {
   onNext: () => void;
   onRequestNotifications: () => void;
   onComplete: () => void;
+  /** Reports the footer's height, which grows with accessibility text sizes. */
+  onLayout?: (event: LayoutChangeEvent) => void;
 }
 
 function primaryLabel(
@@ -47,6 +50,7 @@ export function OnboardingFooter({
   onNext,
   onRequestNotifications,
   onComplete,
+  onLayout,
 }: OnboardingFooterProps) {
   const handlePrimary = step === totalSteps - 1
     ? onRequestNotifications
@@ -56,7 +60,7 @@ export function OnboardingFooter({
   const paddingBottom = Math.max(MIN_BOTTOM_PADDING, insets.bottom + 8);
 
   return (
-    <View style={[styles.footer, { paddingBottom }]}>
+    <View style={[styles.footer, { paddingBottom }]} onLayout={onLayout}>
       <Touchable
         style={[styles.cta, (!canContinue || busy) && styles.ctaDisabled]}
         onPress={handlePrimary}
@@ -103,9 +107,9 @@ const MIN_BOTTOM_PADDING = 14;
 
 const styles = StyleSheet.create({
   footer: { position: 'absolute', bottom: 0, left: 0, right: 0, paddingHorizontal: 28, paddingTop: 14, backgroundColor: 'rgba(239,234,226,0.96)' },
-  cta: { ...Glow.cta, width: '100%', height: 54, borderRadius: Radius.pill, backgroundColor: Colors.accent, alignItems: 'center', justifyContent: 'center' },
+  cta: { ...Glow.cta, width: '100%', minHeight: 54, paddingVertical: 14, paddingHorizontal: 20, borderRadius: Radius.pill, backgroundColor: Colors.accent, alignItems: 'center', justifyContent: 'center' },
   ctaDisabled: { ...Elevation.none, opacity: 0.45 },
-  ctaText: { fontFamily: Typography.bodyMedium.fontFamily, fontSize: 15, fontWeight: '700', color: '#fff', letterSpacing: 0.5 },
+  ctaText: { fontFamily: Typography.bodyMedium.fontFamily, fontSize: 15, fontWeight: '700', color: '#fff', letterSpacing: 0.5, textAlign: 'center' },
   secondaryButton: { alignSelf: 'center', minHeight: 44, marginTop: 6, paddingHorizontal: 12, justifyContent: 'center' },
   secondaryText: { fontFamily: Typography.caption.fontFamily, fontSize: 13, color: Colors.textTertiary, fontWeight: '600' },
   dots: { flexDirection: 'row', justifyContent: 'center', gap: 6, marginTop: 14 },

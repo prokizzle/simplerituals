@@ -4,6 +4,7 @@ import {
   Text,
   StyleSheet,
   Modal,
+  ScrollView,
   ActivityIndicator
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -11,7 +12,7 @@ import * as AppleAuthentication from 'expo-apple-authentication';
 import { Touchable } from './Touchable';
 import { Colors } from '../design-tokens/colors';
 import { HitTarget, Radius } from '../design-tokens/spacing';
-import { Typography } from '../design-tokens/typography';
+import { CHROME_MAX_FONT_SCALE, Typography } from '../design-tokens/typography';
 import { isGoogleConfigured } from '../auth/googleConfig';
 import { useAccountSignIn } from '../auth/useAccountSignIn';
 import { useSupabaseBackend } from '../backend/flags';
@@ -61,10 +62,11 @@ export function SignInSheet({ visible, onClose, onAccountRestored }: SignInSheet
             accessibilityRole="button"
             accessibilityLabel="Close"
           accessibilityState={{}}>
-            <Text style={styles.close}>✕</Text>
+            <Text maxFontSizeMultiplier={CHROME_MAX_FONT_SCALE} style={styles.close}>✕</Text>
           </Touchable>
         </View>
-        <View style={styles.body}>
+        {/* Scrolls so every provider stays reachable at accessibility text sizes (goodparts-2tz). */}
+        <ScrollView contentContainerStyle={styles.body}>
           <Text style={Typography.title}>Keep your rituals safe</Text>
           <Text style={[Typography.subheadline, styles.sub]}>
             Link an account so your rituals and history survive a reinstall or a new phone.
@@ -80,7 +82,7 @@ export function SignInSheet({ visible, onClose, onAccountRestored }: SignInSheet
               buttonType={AppleAuthentication.AppleAuthenticationButtonType.CONTINUE}
               buttonStyle={AppleAuthentication.AppleAuthenticationButtonStyle.BLACK}
               cornerRadius={Radius.sm}
-              style={[styles.btn, busy && styles.busy]}
+              style={[styles.appleButton, busy && styles.busy]}
               onPress={handleApplePress}
               accessibilityRole="button"
               accessibilityLabel="Link your account with Apple"
@@ -93,7 +95,7 @@ export function SignInSheet({ visible, onClose, onAccountRestored }: SignInSheet
           {noProviders && (
             <Text style={[Typography.caption, styles.note]}>Sign-in isn’t available in this build yet.</Text>
           )}
-        </View>
+        </ScrollView>
       </SafeAreaView>
     </Modal>
   );
@@ -104,11 +106,12 @@ const styles = StyleSheet.create({
   header: { flexDirection: 'row', justifyContent: 'flex-end', padding: 18 },
   closeButton: { width: HitTarget.min, height: HitTarget.min, alignItems: 'center', justifyContent: 'center' },
   close: { fontSize: 18, color: Colors.textTertiary },
-  body: { flex: 1, paddingHorizontal: 28, paddingTop: 12 },
+  body: { flexGrow: 1, paddingHorizontal: 28, paddingTop: 12, paddingBottom: 24 },
   sub: { color: Colors.textMuted, marginTop: 8, marginBottom: 28 },
   spinner: { marginBottom: 16 },
-  // The native view needs an explicit width and height to appear at all.
-  btn: { height: 52, width: '100%', marginBottom: 12 },
+  // The native view needs an explicit width and height to appear at all; it scales its own
+  // title, so the fixed height is exempt from the minHeight rule (goodparts-2tz).
+  appleButton: { height: 52, width: '100%', marginBottom: 12 },
   // Same disabled treatment as the Touchable primitive (decision 030), plus no hit-testing.
   busy: { opacity: 0.45, pointerEvents: 'none' },
   note: { color: Colors.textMuted, marginTop: 8 },

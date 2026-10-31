@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { Colors } from '../design-tokens/colors';
-import { Typography } from '../design-tokens/typography';
+import { CHROME_MAX_FONT_SCALE, Typography } from '../design-tokens/typography';
 import { RitualRow } from './RitualRow';
 import { Ritual, Tier, TIERS } from '../data/rituals';
 
@@ -29,9 +29,9 @@ export function TierSection({
   return (
     <View style={styles.section}>
       <View style={[styles.header, { borderBottomColor: accent + '22' }]}>
-        <View>
+        <View style={styles.headerCopy}>
           <View style={styles.tierLabel}>
-            <Text style={[styles.tierMark, { color: accent }]}>{cfg.mark}</Text>
+            <Text style={[styles.tierMark, { color: accent }]} maxFontSizeMultiplier={CHROME_MAX_FONT_SCALE}>{cfg.mark}</Text>
             <Text style={[Typography.captionBold, { color: accent, letterSpacing: 2.2 }]}>
               {cfg.label.toUpperCase()}
             </Text>
@@ -73,6 +73,11 @@ const styles = StyleSheet.create({
     paddingBottom: 10,
     borderBottomWidth: 1,
     marginBottom: 4,
+  },
+  // Shrinks so the tier's description wraps beside the count instead of running under it (goodparts-2tz).
+  headerCopy: {
+    flexShrink: 1,
+    marginRight: 12,
   },
   tierLabel: {
     flexDirection: 'row',

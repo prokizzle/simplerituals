@@ -39,7 +39,8 @@ const styles = StyleSheet.create({
   body: { color: Colors.textMuted, textAlign: 'center', marginBottom: 20 },
   cta: {
     paddingHorizontal: 22,
-    height: 48,
+    minHeight: 48,
+    paddingVertical: 12,
     borderRadius: Radius.pill,
     backgroundColor: Colors.accent,
     alignItems: 'center',

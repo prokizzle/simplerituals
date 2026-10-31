@@ -10,7 +10,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Touchable } from './Touchable';
 import { Colors } from '../design-tokens/colors';
 import { HitTarget, Radius } from '../design-tokens/spacing';
-import { Typography } from '../design-tokens/typography';
+import { CHROME_MAX_FONT_SCALE, Typography } from '../design-tokens/typography';
 import { MONTHS, getDayStatus, buildCalendarCells } from '../utils/dateUtils';
 import { CalendarGrid } from './CalendarGrid';
 import { DayDetailCard } from './DayDetailCard';
@@ -69,9 +69,9 @@ export function DaysSheet({ visible, onClose }: DaysSheetProps) {
               accessibilityLabel="Previous month"
               accessibilityState={{}}
             >
-              <Text style={{ fontSize: 16, color: Colors.textSecondary }}>‹</Text>
+              <Text style={{ fontSize: 16, color: Colors.textSecondary }} maxFontSizeMultiplier={CHROME_MAX_FONT_SCALE}>‹</Text>
             </Touchable>
-            <Text style={[Typography.title2, { fontVariant: ['tabular-nums'] as any }]}>
+            <Text style={[Typography.title2, styles.monthTitle, { fontVariant: ['tabular-nums'] as any }]}>
               {MONTHS[view.m]} {view.y}
             </Text>
             <Touchable
@@ -81,7 +81,7 @@ export function DaysSheet({ visible, onClose }: DaysSheetProps) {
               accessibilityLabel="Next month"
               accessibilityState={{}}
             >
-              <Text style={{ fontSize: 16, color: Colors.textSecondary }}>›</Text>
+              <Text style={{ fontSize: 16, color: Colors.textSecondary }} maxFontSizeMultiplier={CHROME_MAX_FONT_SCALE}>›</Text>
             </Touchable>
           </View>
 
@@ -116,6 +116,8 @@ const styles = StyleSheet.create({
   },
   headerSpacer: { width: HitTarget.min },
   monthRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginVertical: 20 },
+  // Shrinks and wraps between the month buttons so neither is pushed off-screen at large text (goodparts-2tz).
+  monthTitle: { flexShrink: 1, textAlign: 'center', marginHorizontal: 8 },
   monthBtn: {
     width: HitTarget.min,
     height: HitTarget.min,

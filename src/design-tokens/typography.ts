@@ -14,6 +14,15 @@ export const Fonts = {
   sansBold,
 } as const;
 
+/**
+ * Largest text scale for chrome (goodparts-2tz): glyph buttons and fixed-width controls that
+ * cannot grow with accessibility text sizes. Content text is never capped; its containers grow.
+ */
+export const CHROME_MAX_FONT_SCALE = 1.6;
+
+/** Above this text scale, a row that puts copy beside an action stacks them instead (goodparts-2tz). */
+export const STACK_FONT_SCALE = 1.35;
+
 // Typography scale (matching Font.Ritual.* from SimpleRitualsDesignSystem)
 export const Typography = StyleSheet.create({
   // Display (DM Serif Display)

@@ -3,6 +3,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { Colors } from '../design-tokens/colors';
 import { Touchable } from './Touchable';
 import { Radius } from '../design-tokens/spacing';
+import { CHROME_MAX_FONT_SCALE } from '../design-tokens/typography';
 
 interface PackPreviewFooterProps {
   accent: string;
@@ -33,7 +34,7 @@ export function PackPreviewFooter({
             accessibilityState={{}}
           >
             <Text style={styles.switchCtaText}>Switch to this set</Text>
-            <Text style={styles.switchCtaChevron}>›</Text>
+            <Text maxFontSizeMultiplier={CHROME_MAX_FONT_SCALE} style={styles.switchCtaChevron}>›</Text>
           </Touchable>
           <Text style={styles.switchNote}>
             Replaces your current set · kept so you can switch back
@@ -52,7 +53,9 @@ const styles = StyleSheet.create({
     backgroundColor: '#faf7f2',
   },
   currentCta: {
-    height: 52,
+    minHeight: 52,
+    paddingVertical: 14,
+    paddingHorizontal: 16,
     borderRadius: Radius.pill,
     borderWidth: 1.5,
     alignItems: 'center',
@@ -63,9 +66,12 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontWeight: '700',
     letterSpacing: 0.3,
+    textAlign: 'center',
   },
   switchCta: {
-    height: 52,
+    minHeight: 52,
+    paddingVertical: 14,
+    paddingHorizontal: 16,
     borderRadius: Radius.pill,
     flexDirection: 'row',
     alignItems: 'center',
@@ -78,6 +84,8 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     color: Colors.white,
     letterSpacing: 0.3,
+    flexShrink: 1,
+    textAlign: 'center',
   },
   switchCtaChevron: { fontSize: 18, color: Colors.white },
   switchNote: {

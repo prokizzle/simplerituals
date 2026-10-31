@@ -27,6 +27,7 @@ import { DoneScreen } from './onboarding/DoneScreen';
 import { SignInSheet } from './SignInSheet';
 import { AddRitualSheet, RitualEditorValue } from './AddRitualSheet';
 import { OnboardingFooter } from './onboarding/OnboardingFooter';
+import { useMeasuredHeight } from '../hooks/useMeasuredHeight';
 import { ONBOARDING_WINDOWS, hasRestoredLibrary } from './onboarding/onboardingState';
 import { useSubmitGuard } from './onboarding/useSubmitGuard';
 import { useHeroFocusOnStepChange } from './onboarding/useHeroFocusOnStepChange';
@@ -40,6 +41,8 @@ interface OnboardingViewProps {
 }
 
 export function OnboardingView({ onComplete }: OnboardingViewProps) {
+  // The footer floats over the screen and grows with large text, so each screen ends at its top.
+  const [footerHeight, handleFooterLayout] = useMeasuredHeight();
   const [step, setStep] = useState(0);
   const heroRef = useHeroFocusOnStepChange(step);
   const insets = useSafeAreaInsets();
@@ -93,13 +96,8 @@ export function OnboardingView({ onComplete }: OnboardingViewProps) {
         await useRitualStore.getState().initialize();
       }
       if (customRitual) {
-        const saved = await useRitualStore.getState().addRitual({
-          n: customRitual.name,
-          sub: '',
-          t: customRitual.time,
-          tier: customRitual.tier,
-          done: false,
-        }, customRitual.window);
+        const { name: n, time: t, tier, window } = customRitual;
+        const saved = await useRitualStore.getState().addRitual({ n, sub: '', t, tier, done: false }, window);
         if (!saved) throw new Error('Custom ritual not saved');
         useRitualStore.getState().setTimeSegment(customRitual.window);
       } else if (isPacksEnabled && selectedPack && !hasRestoredLibrary()) {
@@ -186,6 +184,7 @@ export function OnboardingView({ onComplete }: OnboardingViewProps) {
         </Touchable>
       </View>
 
+      <View style={[styles.screenArea, { marginBottom: footerHeight }]}>
       {step === 0 && <WelcomeScreen heroRef={heroRef} onNext={handleNext} onSignIn={() => setSignInVisible(true)} />}
       {step === 1 && (
         <PackScreen
@@ -209,6 +208,7 @@ export function OnboardingView({ onComplete }: OnboardingViewProps) {
           firstRitualName={preview.rituals[0]?.n}
         />
       )}
+      </View>
 
       <OnboardingFooter
         step={step}
@@ -220,6 +220,7 @@ export function OnboardingView({ onComplete }: OnboardingViewProps) {
         onNext={handleNext}
         onRequestNotifications={handleRequestNotifications}
         onComplete={handleComplete}
+        onLayout={handleFooterLayout}
       />
       <SignInSheet
         visible={signInVisible}
@@ -243,6 +244,7 @@ export function OnboardingView({ onComplete }: OnboardingViewProps) {
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: Colors.cream },
+  screenArea: { flex: 1 },
   skipRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 12, paddingTop: 4 },
   topAction: { minWidth: 88, minHeight: 44, justifyContent: 'center', paddingHorizontal: 8 },
   skipText: { fontFamily: Typography.captionBold.fontFamily, fontSize: 12, fontWeight: '600', color: Colors.textTertiary, letterSpacing: 0.2 },

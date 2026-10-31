@@ -9,7 +9,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Touchable } from './Touchable';
 import { Colors } from '../design-tokens/colors';
-import { Typography } from '../design-tokens/typography';
+import { CHROME_MAX_FONT_SCALE, Typography } from '../design-tokens/typography';
 import { Ritual, TimeOfDay } from '../data/rituals';
 import {
   RitualEditorFields,
@@ -92,7 +92,7 @@ export function AddRitualSheet({
               accessibilityRole="button" accessibilityLabel={editing ? 'Cancel editing' : 'Cancel new ritual'}
               accessibilityState={{ disabled: busy }}
             >
-              <Text style={styles.cancelText}>Cancel</Text>
+              <Text maxFontSizeMultiplier={CHROME_MAX_FONT_SCALE} style={styles.cancelText}>Cancel</Text>
             </Touchable>
             {/* Grouped with Cancel, deliberately not beside Save: the two
                 destructive-ish actions sit together and the primary stays isolated. */}
@@ -116,7 +116,7 @@ export function AddRitualSheet({
               overlay sits on top of Cancel and Save, and Android does not reliably honour
               pointerEvents on a Text — which would have made both buttons dead there. */}
           <View style={styles.titleWrap} pointerEvents="none">
-            <Text style={styles.eyebrow}>{editing ? 'EDIT RITUAL' : 'NEW RITUAL'}</Text>
+            <Text maxFontSizeMultiplier={CHROME_MAX_FONT_SCALE} style={styles.eyebrow}>{editing ? 'EDIT RITUAL' : 'NEW RITUAL'}</Text>
           </View>
           <Touchable
             onPress={handleSave}
@@ -126,7 +126,7 @@ export function AddRitualSheet({
             accessibilityLabel="Save ritual"
             accessibilityState={{ disabled: !canSave }}
           >
-            <Text style={styles.saveText}>{saving ? 'Saving…' : 'Save'}</Text>
+            <Text maxFontSizeMultiplier={CHROME_MAX_FONT_SCALE} style={styles.saveText}>{saving ? 'Saving…' : 'Save'}</Text>
           </Touchable>
         </View>
         {/* The name field autofocuses, so the keyboard is up from the first frame:

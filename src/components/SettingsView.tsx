@@ -9,7 +9,7 @@ import {
 import { Touchable } from './Touchable';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Colors } from '../design-tokens/colors';
-import { Typography } from '../design-tokens/typography';
+import { CHROME_MAX_FONT_SCALE, Typography } from '../design-tokens/typography';
 import { SectionGroup } from './settings/SectionGroup';
 import { Row } from './settings/Row';
 import { SettingsHeader } from './settings/SettingsHeader';
@@ -58,7 +58,7 @@ export function SettingsView({ onBack }: SettingsViewProps) {
 
         <View style={styles.profileCard}>
           <View style={styles.profileAvatar}>
-            <Text style={styles.profileInitial}>S</Text>
+            <Text style={styles.profileInitial} maxFontSizeMultiplier={CHROME_MAX_FONT_SCALE}>S</Text>
           </View>
           <View style={{ flex: 1 }}>
             <Text style={Typography.title2}>Simple Rituals</Text>

@@ -7,7 +7,7 @@ import {
 import { Touchable } from './Touchable';
 import { Colors } from '../design-tokens/colors';
 import { HitTarget, Radius } from '../design-tokens/spacing';
-import { Typography } from '../design-tokens/typography';
+import { CHROME_MAX_FONT_SCALE, Typography } from '../design-tokens/typography';
 import { TimeOfDay } from '../data/rituals';
 import { isWindowUnlocked } from '../config/windowAccess';
 import { Feather } from '@expo/vector-icons';
@@ -65,13 +65,20 @@ export function TopBar({
                 accessibilityState={{ selected: active }}
               >
               <View style={styles.segmentInner}>
+                {/* Segment labels are chrome: capped, and they shrink to fit rather than push
+                    the '+' button off screen at accessibility text sizes (goodparts-2tz). */}
                 <Text
+                  maxFontSizeMultiplier={CHROME_MAX_FONT_SCALE}
+                  numberOfLines={1}
+                  adjustsFontSizeToFit
+                  minimumFontScale={0.6}
                   style={[
                     Typography.captionBold,
                     {
                       color: active ? Colors.charcoal : Colors.textMuted,
                       textTransform: 'capitalize',
                       letterSpacing: 0.2,
+                      flexShrink: 1,
                     },
                   ]}
                 >
@@ -102,7 +109,7 @@ export function TopBar({
         accessibilityRole="button"
         accessibilityLabel="Add new ritual"
       accessibilityState={{}}>
-        <Text style={styles.addIcon}>+</Text>
+        <Text maxFontSizeMultiplier={CHROME_MAX_FONT_SCALE} style={styles.addIcon}>+</Text>
       </Touchable>
     </View>
   );
@@ -145,6 +152,8 @@ const styles = StyleSheet.create({
   },
   segmentControl: {
     flexDirection: 'row',
+    flexShrink: 1,
+    marginHorizontal: 8,
     gap: 2,
     padding: 3,
     borderRadius: Radius.pill,
@@ -153,6 +162,7 @@ const styles = StyleSheet.create({
     borderColor: 'rgba(30,30,30,0.04)',
   },
   segment: {
+    flexShrink: 1,
     paddingHorizontal: 12,
     paddingVertical: 6,
     minHeight: HitTarget.min,
@@ -163,5 +173,5 @@ const styles = StyleSheet.create({
     ...Elevation.raised,
     backgroundColor: Colors.white,
   },
-  segmentInner: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+  segmentInner: { flexDirection: 'row', alignItems: 'center', gap: 4, flexShrink: 1 },
 });

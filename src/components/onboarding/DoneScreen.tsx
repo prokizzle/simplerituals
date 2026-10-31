@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, Text, ScrollView, StyleSheet } from 'react-native';
 import { Colors } from '../../design-tokens/colors';
-import { Typography } from '../../design-tokens/typography';
+import { CHROME_MAX_FONT_SCALE, Typography } from '../../design-tokens/typography';
 import { TIERS, TIMES } from '../../data/rituals';
 import type { DoneScreenProps } from './types';
 import { Radius } from '../../design-tokens/spacing';
@@ -44,7 +44,7 @@ export function DoneScreen({ preview = DEFAULT_PREVIEW, heroRef }: DoneScreenPro
 
       <View style={styles.preview}>
         <View style={styles.previewHeader}>
-          <Text style={styles.eyebrow}>{windowLabel.toUpperCase()} · TOMORROW</Text>
+          <Text style={[styles.eyebrow, styles.previewEyebrow]}>{windowLabel.toUpperCase()} · TOMORROW</Text>
           <Text style={styles.count}>0<Text style={styles.denominator}>/{count}</Text></Text>
         </View>
         <View style={styles.progressRow}>
@@ -58,7 +58,7 @@ export function DoneScreen({ preview = DEFAULT_PREVIEW, heroRef }: DoneScreenPro
             style={[styles.ritualRow, index < count - 1 && styles.ritualDivider]}
           >
             <View style={styles.check} />
-            <Text style={styles.mark}>{TIERS[ritual.tier].mark}</Text>
+            <Text maxFontSizeMultiplier={CHROME_MAX_FONT_SCALE} style={styles.mark}>{TIERS[ritual.tier].mark}</Text>
             <View style={styles.ritualCopy}>
               <Text style={styles.ritualName}>{ritual.n}</Text>
               {!!ritual.sub && <Text style={styles.ritualSub}>{ritual.sub}</Text>}
@@ -75,12 +75,14 @@ export function DoneScreen({ preview = DEFAULT_PREVIEW, heroRef }: DoneScreenPro
 }
 
 const styles = StyleSheet.create({
-  screen: { paddingHorizontal: 32, paddingTop: 18, paddingBottom: 160 },
+  screen: { paddingHorizontal: 32, paddingTop: 18, paddingBottom: 24 },
   eyebrow: { ...Typography.sectionEyebrow, color: Colors.textSecondary },
   heroText: { fontFamily: Typography.largeTitle.fontFamily, fontSize: 36, lineHeight: 41, color: Colors.textPrimary, letterSpacing: -0.4 },
   subheadline: { ...Typography.subheadline, marginTop: 12, color: Colors.textTertiary },
   preview: { marginTop: 28, padding: 18, borderRadius: Radius.md, backgroundColor: '#fff' },
   previewHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 8 },
+  // The eyebrow wraps so the count stays inside the card at large text (goodparts-2tz).
+  previewEyebrow: { flexShrink: 1, marginRight: 12 },
   count: { ...Typography.title2, color: Colors.accent },
   denominator: { opacity: 0.45, fontSize: 11 },
   progressRow: { flexDirection: 'row', gap: 3, marginBottom: 14 },
@@ -88,7 +90,7 @@ const styles = StyleSheet.create({
   ritualRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 11 },
   ritualDivider: { borderBottomWidth: 1, borderBottomColor: Colors.hairline },
   check: { width: 22, height: 22, borderRadius: Radius.pill, borderWidth: 1.75, borderColor: 'rgba(30,30,30,0.25)' },
-  mark: { fontSize: 14, color: Colors.accent, width: 12, fontFamily: Typography.title3Serif.fontFamily },
+  mark: { fontSize: 14, color: Colors.accent, minWidth: 12, fontFamily: Typography.title3Serif.fontFamily },
   ritualCopy: { flex: 1 },
   ritualName: { ...Typography.bodyMedium, fontSize: 14, color: '#1A1A1A' },
   ritualSub: { ...Typography.caption, color: Colors.textSecondary, fontStyle: 'italic' },

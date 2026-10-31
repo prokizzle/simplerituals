@@ -110,6 +110,30 @@
 - The test stub for react-native-safe-area-context now exports `SafeAreaInsetsContext`, and its
   `useSafeAreaInsets` reads it, so a suite can supply real insets through the provider.
 - JS only: iOS `9b005c23…` (93 sources) and Android `98c676c7…` (96) fingerprints unchanged. OTA-safe.
+## 2026-10-31 — Large text no longer clips buttons, the top bar, the calendar or the reminder preview (goodparts-2tz)
+
+- Every labelled button took a fixed `height`, so at accessibility text sizes its label was cut
+  off: Today's Complete ritual, the empty state, the onboarding footer, Sign in with Apple and
+  Google, Google re-authentication, and the set switch and preview buttons. They now take
+  `minHeight` plus vertical padding and grow with the label. `buttonHeight.test.ts` fails any
+  button style with a fixed height unless it is a square icon button.
+- Chrome that cannot grow is capped at `CHROME_MAX_FONT_SCALE` (1.6, `design-tokens/typography.ts`):
+  icon glyphs inside fixed circles, the top bar's segment labels, and the calendar's weekday and
+  day numbers. The segment row also shrinks to fit, so the '+' button stays on screen. Content
+  text is not capped.
+- The onboarding reminder preview's front card is in layout flow, so it grows with its text;
+  it no longer spills into the list below, and its "now" stamp stays inside the card. The
+  calendar legend wraps, and the month title wraps between its buttons instead of pushing the
+  next-month button off-screen.
+- Onboarding measures its footer and ends each screen above it, so a taller footer no longer
+  covers the last lines of a screen (the old fixed 160pt bottom padding is gone). The custom
+  ritual card on the pack step and the editor's window and priority grids stack into a column
+  above `STACK_FONT_SCALE` (1.35). The done step's eyebrow wraps so its count stays in the card.
+- Rows that put a label beside a badge or count now wrap or shrink: Today's "next ritual" label
+  row and each tier's header. The sign-in sheet scrolls, so every provider stays reachable.
+- `src/` only. Fingerprint unchanged (iOS `d7a8f0a6…`, Android `fa0dce23…`, measured on a clean
+  checkout of the base and of this branch). OTA-safe.
+
 ## 2026-10-31 — The release-bundle guard reads both quote styles, extensions and dynamic imports (goodparts-bg0)
 
 - The boundary scanner in `supabaseBackend.test.ts` read only single-quoted specifiers, and missed

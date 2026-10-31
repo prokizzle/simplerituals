@@ -68,7 +68,9 @@ const styles = StyleSheet.create({
   body: { flex: 1, padding: 28, justifyContent: 'center' },
   copy: { color: Colors.textMuted, marginTop: 8, marginBottom: 28 },
   google: {
-    height: 52,
+    minHeight: 52,
+    paddingVertical: 14,
+    paddingHorizontal: 16,
     borderRadius: Radius.sm,
     alignItems: 'center',
     justifyContent: 'center',

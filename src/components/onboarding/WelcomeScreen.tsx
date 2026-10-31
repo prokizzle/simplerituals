@@ -45,7 +45,7 @@ export function WelcomeScreen({ onNext, onSignIn, heroRef }: ScreenProps) {
 }
 
 const styles = StyleSheet.create({
-  screen: { padding: 32, paddingBottom: 160 },
+  screen: { padding: 32, paddingBottom: 24 },
   heroText: { fontFamily: Typography.largeTitle.fontFamily, fontSize: 38, lineHeight: 42, color: '#1A1A1A', letterSpacing: -0.4 },
   sunArc: { alignItems: 'center', justifyContent: 'center', height: 130, position: 'relative' },
   sunHalo: { position: 'absolute', width: 120, height: 60, top: 30, borderRadius: Radius.pill, opacity: 0.12 },
