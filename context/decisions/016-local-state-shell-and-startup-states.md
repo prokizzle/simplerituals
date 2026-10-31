@@ -100,7 +100,24 @@ settings both stay reachable with the tab bar off, which is the configuration
   Packs are flagged off.
 
 ## Outcomes
-Outcomes to be documented as project evolves.
+- 2026-10-31 (goodparts-rp3): the hand-wired back story had two gaps. Onboarding had no
+  `BackHandler`, so Android Back left the app mid-setup; it now mirrors the on-screen Back
+  through a generic `useAndroidBack(intercept, onBack)` (which `useAndroidBackToToday` now
+  delegates to). And single-page Settings was a state switch with no iOS dismiss gesture;
+  it is now a page sheet over Today (`SettingsSheet`: `Modal`, `pageSheet`,
+  `allowSwipeDismissal`, `onRequestClose` → back to Today), consistent with "sheets are
+  platform `Modal`s" above. Tab mode keeps Settings as a sibling screen. Still no navigation
+  library: the sheet costs one component, no dependency.
+- 2026-10-31 (goodparts-rp3): `android.predictiveBackGestureEnabled` stays `false`. The flag
+  only writes `android:enableOnBackInvokedCallback`. RN 0.86.3's `ReactActivity` already
+  routes Back through an always-enabled `OnBackPressedCallback` and `ReactModalHostView`
+  registers its own on the dialog, so `BackHandler` and `Modal.onRequestClose` work with the
+  flag either way. What it cannot deliver is a preview: nothing in a state-switched shell
+  reports back progress, and RN's always-on callback suppresses the system back-to-home
+  animation. No visible gain, and `app.json` is a fingerprint input, so the flip would force
+  a store build for nothing. Revisit at the next native build once React Native exposes
+  back progress to JS; the behavioural precondition (every modal and onboarding handle
+  Back) is met.
 
 ## Related
 - [Project Intent](../intent/project-intent.md)

@@ -7,7 +7,7 @@ import {
   Modal
 } from 'react-native';
 import { Touchable } from './Touchable';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Colors } from '../design-tokens/colors';
 import { Typography } from '../design-tokens/typography';
 import { SectionGroup } from './settings/SectionGroup';
@@ -139,14 +139,20 @@ export function SettingsView({ onBack }: SettingsViewProps) {
         presentationStyle="fullScreen"
         onRequestClose={() => setPaywallVisible(false)}
       >
-        <PaywallView
-          visible={paywallVisible}
-          trigger="settings_card"
-          headline="Unlock your full day"
-          subcopy="Morning is always free. Open the afternoon and evening windows with a one-time purchase."
-          features={['Afternoon window, unlocked', 'Evening window, unlocked', 'Pay once, yours to keep']}
-          onDismiss={() => setPaywallVisible(false)}
-        />
+        {/* Full-screen over whatever holds Settings. In single-page mode that is a page
+            sheet whose provider reports a zero top inset; inherited here, the paywall's
+            header spacer would collapse and Close/Restore would sit under the status bar.
+            Measure this modal's own safe area instead. */}
+        <SafeAreaProvider>
+          <PaywallView
+            visible={paywallVisible}
+            trigger="settings_card"
+            headline="Unlock your full day"
+            subcopy="Morning is always free. Open the afternoon and evening windows with a one-time purchase."
+            features={['Afternoon window, unlocked', 'Evening window, unlocked', 'Pay once, yours to keep']}
+            onDismiss={() => setPaywallVisible(false)}
+          />
+        </SafeAreaProvider>
       </Modal>
       <SignInSheet visible={signInVisible} onClose={() => setSignInVisible(false)} />
       {del.googleReauthVisible && (

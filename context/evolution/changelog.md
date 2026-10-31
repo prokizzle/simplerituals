@@ -1,5 +1,40 @@
 # Changelog
 
+## 2026-10-31 — Back navigation: Android Back in onboarding, Settings as a dismissable sheet, predictive back stays off (goodparts-rp3)
+
+- Android system Back in onboarding returns to the previous step while there is one, mirroring the
+  on-screen Back; on the first step it still leaves the app. It used to leave the app from every
+  step, because the only `BackHandler` in the app was the feed's. The listener is the new generic
+  `useAndroidBack(intercept, onBack)`; `useAndroidBackToToday` now delegates to it.
+- In single-page mode (the shipped `features.tabBar: false`), Settings is a page sheet over Today
+  (`SettingsSheet`, a `Modal` with `presentationStyle="pageSheet"` and `allowSwipeDismissal`),
+  not a state switch that replaced Today. iOS gets the platform's swipe-down dismissal and Android
+  Back lands on the sheet, both through `onRequestClose`; the on-screen "Back to today" chevron
+  stays. Today stays mounted beneath. Settings reads its insets from a `SafeAreaProvider` inside
+  the sheet, so it does not pad for a status bar the sheet sits below. Tab mode is unchanged.
+- The paywall Settings opens is a full-screen modal; left to inherit the sheet's provider it would
+  take the sheet's zero top inset and put Close and Restore under the status bar (Copilot on
+  #1303). Its content now sits in a `SafeAreaProvider` of its own.
+- `allowSwipeDismissal` is required for the gesture: RN 0.86's iOS modal sets
+  `isModalInPresentation` when it is off and reports the swipe through `onRequestClose` only when
+  it is on. The other page sheets (`SignInSheet`, `AddRitualSheet`, `DaysSheet`) still omit it and
+  so cannot be swiped away; that is left as is here.
+- `android.predictiveBackGestureEnabled` stays `false` in `app.json`, deliberately. The flag only
+  writes `android:enableOnBackInvokedCallback`; RN 0.86.3's `ReactActivity` already routes Back
+  through an always-enabled `OnBackPressedCallback` ("Due to enforced predictive back on targetSdk
+  36, 'onBackPressed()' is disabled by default"), and `ReactModalHostView` registers its own on the
+  dialog, so `BackHandler` and `onRequestClose` work either way. What the flag cannot deliver is a
+  preview: nothing in this state-switched shell reports back progress, and RN's always-on callback
+  suppresses the system's back-to-home animation. So flipping it buys no visible behaviour and
+  costs a store build (`app.json` is a fingerprint input). Every modal and the onboarding now
+  handle Back, so the behavioural precondition is met; revisit at the next native build once React
+  Native exposes back progress to JS. Recorded on decision 016.
+- Device checks (iOS swipe-down on the Settings sheet, nested sheets opened from it, Android Back
+  through onboarding) are left for TestFlight and an Android build; `docs.expo.dev` and
+  `reactnative.dev` were not reachable from the worker, so the behaviour above is read from the
+  installed RN 0.86.3 sources.
+- JS only: iOS `9b005c23…` (93 sources) and Android `98c676c7…` (96) fingerprints unchanged. OTA-safe.
+
 ## 2026-10-31 — Reminder switches tell the truth: window rows while nudges are off, nudges before it loads (goodparts-hx1)
 
 - The per-window reminder switches read the saved window set and ignored the master switch, so

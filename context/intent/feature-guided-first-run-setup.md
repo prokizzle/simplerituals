@@ -18,6 +18,7 @@ People abandon habit apps during setup, and someone opening a ritual app for the
 - [ ] Signing in with a credential that already had an account leaves setup immediately and never replaces the restored rituals with a ready-made list.
 - [ ] Setup finishes on the person's day list with the new ritual visibly present.
 - [ ] A step indicator shows which of the four steps is active.
+- [ ] On Android, the system Back button or gesture returns to the previous step while there is one, exactly as the on-screen Back does; on the first step it leaves the app as usual.
 
 ## Related
 - [Project Intent](project-intent.md)

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useCallback, useState } from 'react';
 import {
   View,
   Text,
@@ -31,6 +31,7 @@ import { ONBOARDING_WINDOWS, hasRestoredLibrary } from './onboarding/onboardingS
 import { useSubmitGuard } from './onboarding/useSubmitGuard';
 import { useHeroFocusOnStepChange } from './onboarding/useHeroFocusOnStepChange';
 import { buildOnboardingPreview } from './onboarding/onboardingPreview';
+import { useAndroidBack } from '../hooks/useAndroidBack';
 
 const TOTAL_STEPS = 4;
 
@@ -56,7 +57,11 @@ export function OnboardingView({ onComplete }: OnboardingViewProps) {
   const handleNext = () => {
     if (step < TOTAL_STEPS - 1) setStep(step + 1);
   };
-  const handleBack = () => setStep((current) => Math.max(0, current - 1));
+  const handleBack = useCallback(() => setStep((current) => Math.max(0, current - 1)), []);
+  // Android system Back mirrors the on-screen Back while there is a step to return to;
+  // on the first step it falls through and leaves the app, as before. The sign-in and
+  // editor sheets are Modals, so a press while one is open closes it instead.
+  useAndroidBack(step > 0, handleBack);
 
   const handleSkip = async () => {
     if (!submit.begin()) return;

@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { OnboardingView } from './OnboardingView';
 import { ensureNotificationPermission, rescheduleWindowReminders } from '../notifications/scheduler';
 import { setEnabledWindows } from '../notifications/prefs';
@@ -64,6 +64,16 @@ vi.mock('../store/ritualStore', () => ({
 }));
 
 vi.mock('./SignInSheet', () => ({ SignInSheet: () => null }));
+
+// Android system Back. The hook is a BackHandler subscription with no render output, so
+// capture what onboarding hands it and drive the press from the test.
+const androidBack = vi.hoisted(() => ({ intercept: false, onBack: null as (() => void) | null }));
+vi.mock('../hooks/useAndroidBack', () => ({
+  useAndroidBack: (intercept: boolean, onBack: () => void) => {
+    androidBack.intercept = intercept;
+    androidBack.onBack = onBack;
+  },
+}));
 
 // react-native-web's findNodeHandle throws, so the focus move is asserted at the helper's
 // boundary: what matters here is that the ref it receives points at the new step's hero.
@@ -167,6 +177,27 @@ describe('OnboardingView', () => {
     expect(screen.getByText(/What would make tomorrow feel/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Back' }));
     expect(screen.getByText(/One small ritual/)).toBeInTheDocument();
+  });
+
+  // Android system Back used to leave the app mid-setup: the only BackHandler in the app
+  // was the feed's. It now mirrors the on-screen Back while there is a step to go back to.
+  describe('Android system Back', () => {
+    it('falls through to the system on the first step', () => {
+      render(<OnboardingView onComplete={vi.fn()} />);
+      expect(androidBack.intercept).toBe(false);
+    });
+
+    it('returns to the previous step while there is one', () => {
+      render(<OnboardingView onComplete={vi.fn()} />);
+      advanceToChoice();
+      expect(screen.getByText(/What would make tomorrow feel/)).toBeInTheDocument();
+      expect(androidBack.intercept).toBe(true);
+
+      act(() => androidBack.onBack?.());
+
+      expect(screen.getByText(/One small ritual/)).toBeInTheDocument();
+      expect(androidBack.intercept).toBe(false);
+    });
   });
 
   // Focus stayed on the footer button when the step changed, so VoiceOver read its new label

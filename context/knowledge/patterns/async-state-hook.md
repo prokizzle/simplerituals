@@ -161,8 +161,9 @@ export function useTodayFeed() {
 - `src/components/settings/useDeleteData.ts` — the same shape for the destructive flow, adding a
   re-entrancy ref.
 - `src/notifications/useNudgesToggle.ts` — the effect-following toggle with both refs.
-- `src/hooks/useAndroidBackToToday.ts` — behavioural hook with no render output, tested with
-  `renderHook`.
+- `src/hooks/useAndroidBack.ts` — behavioural hook with no render output (a `BackHandler`
+  subscription), tested with `renderHook`; `src/hooks/useAndroidBackToToday.ts` is its
+  feed-shell wrapper.
 - `src/store/feedSelectors.ts` — the memoized `createSelector` the screen hook reads through.
 - `src/components/TodayTab.tsx` — destructures the screen hook in a single statement.
 - `src/components/AddRitualSheet.tsx` — consumes the editor action hook's `busy` / `canSave`.

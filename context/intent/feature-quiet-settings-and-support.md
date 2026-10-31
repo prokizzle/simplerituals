@@ -16,6 +16,7 @@ Everything that is not "do today's rituals" needs one predictable home, and stor
 - [ ] Rating uses the platform's in-place rating prompt when available and otherwise opens the store listing.
 - [ ] The app version is shown at the bottom of the screen.
 - [ ] Account deletion is reachable from this screen.
+- [ ] When the day list has no tab bar, the screen opens as a sheet over it and can be put away with the platform's own gesture (a swipe down on iOS, Back on Android) as well as the on-screen back control.
 
 ## Related
 - [Project Intent](project-intent.md)

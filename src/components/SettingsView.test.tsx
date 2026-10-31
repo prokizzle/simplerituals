@@ -5,9 +5,15 @@ import { SettingsView } from './SettingsView';
 // SettingsView sits on top of the store, Firebase, RevenueCat and the
 // notification scheduler. Mock the edges so the accessibility surface — the
 // role/name of every control — can be asserted on its own.
-vi.mock('react-native-safe-area-context', () => ({
-  useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }),
-}));
+vi.mock('react-native-safe-area-context', async () => {
+  const React = await import('react');
+  return {
+    useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }),
+    // Marked so a test can see which modal content measures its own safe area.
+    SafeAreaProvider: ({ children }: { children: React.ReactNode }) =>
+      React.createElement('div', { 'data-testid': 'own-safe-area' }, children),
+  };
+});
 vi.mock('../store/ritualStore', () => ({
   useRitualStore: () => ({}),
 }));
@@ -50,7 +56,7 @@ vi.mock('./settings/useDeleteData', () => ({
     handleGoogleError: vi.fn(),
   }),
 }));
-vi.mock('./PaywallView', () => ({ PaywallView: () => null }));
+vi.mock('./PaywallView', () => ({ PaywallView: () => 'PAYWALL_VIEW' }));
 vi.mock('./settings/WindowReminderRows', () => ({
   WindowReminderRows: (props: { nudgesOn: boolean; nudgesLoaded: boolean }) => {
     windowRowsProps.last = props;
@@ -89,6 +95,19 @@ describe('SettingsView account card', () => {
     authState.currentUser = { isAnonymous: false };
     render(<SettingsView />);
     expect(screen.queryByRole('button', card)).toBeNull();
+  });
+});
+
+describe('SettingsView paywall', () => {
+  // Settings can sit inside a page sheet (SettingsSheet) whose safe-area provider reports a
+  // zero top inset. The paywall is a full-screen modal over that sheet: left to inherit those
+  // insets, its header spacer collapses and Close/Restore land under the status bar (Copilot
+  // on #1303). The modal's content measures its own safe area instead.
+  it('gives the full-screen paywall its own safe-area measurement', () => {
+    render(<SettingsView />);
+    fireEvent.click(screen.getByRole('button', { name: 'Unlock your full day with a one-time purchase' }));
+    const paywall = screen.getByText('PAYWALL_VIEW');
+    expect(screen.getByTestId('own-safe-area')).toContainElement(paywall);
   });
 });
 
