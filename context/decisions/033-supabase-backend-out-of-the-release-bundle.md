@@ -39,9 +39,10 @@ tree again.
 `supabaseBackend.test.ts` holds the boundary. Outside `src/supabase/`, no file may load a
 `src/supabase` module at runtime except `supabaseModules.ts`, no file may statically load
 `supabaseModules.ts` itself, and none may load `@supabase/*`. A static load means
-`import … from`, `export … from`, a bare `import`, or `require`; the only dynamic
-`import()` is the one in `loadSupabaseBackend`. Type-only imports and exports are erased and
-stay allowed (goodparts-2pc). `linkingConfig.ts` stays allowed: it
+`import … from`, `export … from`, a bare `import`, or `require`, in either quote style and
+with or without a source extension. No file but `supabaseBackend.ts` may load one by dynamic
+`import()` either, because Metro on native bundles every dynamic import it does not fold away.
+Type-only imports and exports are erased and stay allowed (goodparts-2pc, goodparts-bg0). `linkingConfig.ts` stays allowed: it
 reads one env var and imports nothing.
 
 After the change, with the same command:

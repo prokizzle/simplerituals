@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-10-31 — The release-bundle guard reads both quote styles, extensions and dynamic imports (goodparts-bg0)
+
+- The boundary scanner in `supabaseBackend.test.ts` read only single-quoted specifiers, and missed
+  an explicit source extension (`'./supabaseModules.ts'`). Copilot found both on #1291. It also let
+  any file load a Supabase module by dynamic `import()`, which Metro on native bundles unless it
+  folds the call away. The scanner now reads both quote styles and normalises the extension (and
+  a bare directory to its index). Only `supabaseBackend.ts` may load the barrel by dynamic
+  import. Fixture cases cover each form.
+- Test and docs only. OTA-safe.
+
 ## 2026-10-31 — The release-bundle guard also catches re-exports and the barrel (goodparts-2pc)
 
 - `supabaseBackend.test.ts` checked only `import … from '…/supabase/x'`. A static import of

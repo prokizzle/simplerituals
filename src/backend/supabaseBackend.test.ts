@@ -32,30 +32,44 @@ describe('loadSupabaseBackend', () => {
 });
 
 // SIM-210: Metro drops the Supabase tree from a release bundle only while every runtime import of
-// it goes through loadSupabaseBackend. One static import anywhere else puts supabase-js back: of a
-// src/supabase module, of supabaseModules.ts itself, or a re-export of either (goodparts-2pc).
-// Type-only imports and exports are erased, and linkingConfig.ts reads one env var and imports
-// nothing. supabaseBackend.ts reaches supabaseModules.ts by dynamic import, which is not static.
+// it goes through loadSupabaseBackend. Any other load puts supabase-js back: of a src/supabase
+// module, of supabaseModules.ts itself, or a re-export of either (goodparts-2pc), in either quote
+// style, with or without a source extension, static or by dynamic import (goodparts-bg0). Metro on
+// native bundles a dynamic import it does not fold away, so only supabaseBackend.ts, whose guard
+// it folds, may load by dynamic import. Type-only imports and exports are erased, and
+// linkingConfig.ts reads one env var and imports nothing.
 const SRC = join(__dirname, '..');
 const BARREL = join('backend', 'supabaseModules.ts');
+const GATEWAY = join('backend', 'supabaseBackend.ts');
 const ALLOWED_SUPABASE_MODULES = new Set(['linkingConfig']);
 
+const SPECIFIER = `['"]([^'"]+)['"]`;
 const STATIC_FORMS = [
-  /^\s*(?:import|export)\s+(?!type\b)[^;]*?\sfrom\s+'([^']+)'/gm,
-  /^\s*import\s+'([^']+)'/gm,
-  /\brequire\(\s*'([^']+)'\s*\)/g,
+  new RegExp(String.raw`^\s*(?:import|export)\s+(?!type\b)[^;]*?\sfrom\s+${SPECIFIER}`, 'gm'),
+  new RegExp(String.raw`^\s*import\s+${SPECIFIER}`, 'gm'),
+  new RegExp(String.raw`\brequire\(\s*${SPECIFIER}\s*\)`, 'g'),
 ];
+// `typeof import('…')` is a type, erased like any other.
+const DYNAMIC_FORM = new RegExp(String.raw`(?<!typeof\s+)\bimport\(\s*${SPECIFIER}\s*\)`, 'g');
 
-/** The module specifiers a source file loads at runtime, statically. */
-function runtimeSpecifiers(source: string): string[] {
-  return STATIC_FORMS.flatMap((form) => [...source.matchAll(form)].map(([, specifier]) => specifier));
+/** The module specifiers a source file loads at runtime: static forms, and dynamic outside the gateway. */
+function runtimeSpecifiers(file: string, source: string): string[] {
+  const forms = file.endsWith(GATEWAY) ? STATIC_FORMS : [...STATIC_FORMS, DYNAMIC_FORM];
+  return forms.flatMap((form) => [...source.matchAll(form)].map(([, specifier]) => specifier));
 }
 
-/** Why a static runtime import of `specifier` from `file` breaks the boundary, or null. */
+/** The specifier as Metro resolves it: no source extension, a directory as its index. */
+function normalise(specifier: string): string {
+  const bare = specifier.replace(/\.(?:tsx?|jsx?|mjs|cjs)$/, '');
+  return /(?:^|\/)supabase$/.test(bare) ? `${bare}/index` : bare;
+}
+
+/** Why a runtime load of `specifier` from `file` breaks the boundary, or null. */
 function boundaryBreach(file: string, specifier: string): string | null {
-  if (specifier.startsWith('@supabase/')) return specifier;
-  if (/(?:^|\/)supabaseModules$/.test(specifier)) return 'backend/supabaseModules';
-  const name = /(?:^|\/)supabase\/(\w+)$/.exec(specifier)?.[1];
+  const target = normalise(specifier);
+  if (target.startsWith('@supabase/')) return target;
+  if (/(?:^|\/)supabaseModules$/.test(target)) return 'backend/supabaseModules';
+  const name = /(?:^|\/)supabase\/(\w+)$/.exec(target)?.[1];
   if (name === undefined || ALLOWED_SUPABASE_MODULES.has(name) || file.endsWith(BARREL)) return null;
   return `supabase/${name}`;
 }
@@ -69,7 +83,7 @@ function sourceFiles(dir: string): string[] {
 }
 
 const breaches = (file: string, source: string) =>
-  runtimeSpecifiers(source).flatMap((specifier) => boundaryBreach(file, specifier) ?? []);
+  runtimeSpecifiers(file, source).flatMap((specifier) => boundaryBreach(file, specifier) ?? []);
 
 describe('the release bundle boundary', () => {
   it.each([
@@ -81,6 +95,15 @@ describe('the release bundle boundary', () => {
     ["import '../supabase/config';", 'supabase/config'],
     ["const sb = require('./supabaseModules');", 'backend/supabaseModules'],
     ["import { createClient } from '@supabase/supabase-js';", '@supabase/supabase-js'],
+    ['export * from "../supabase/reads";', 'supabase/reads'],
+    ['const sb = require("./supabaseModules");', 'backend/supabaseModules'],
+    ["const sb = require('./supabaseModules.ts');", 'backend/supabaseModules'],
+    ["import { fetchRitualsSupabase } from '../supabase/reads.ts';", 'supabase/reads'],
+    ["export { x } from '../supabase/writes.js';", 'supabase/writes'],
+    ["import { x } from '../supabase/index';", 'supabase/index'],
+    ["import { x } from '../supabase';", 'supabase/index'],
+    ["const sb = await import('./supabaseModules');", 'backend/supabaseModules'],
+    ['const reads = import("../supabase/reads");', 'supabase/reads'],
   ])('catches %j', (source, breach) => {
     expect(breaches('backend/reads.ts', source)).toEqual([breach]);
   });
@@ -91,9 +114,13 @@ describe('the release bundle boundary', () => {
     "import type { RitualRow } from '../supabase/mappers';",
     "export type { BindReporter } from '../supabase/sessionBindTypes';",
     "import { isLinkingEnabled } from '../supabase/linkingConfig';",
-    "const load = () => import('./supabaseModules');",
+    'import { isLinkingEnabled } from "../supabase/linkingConfig.ts";',
   ])('allows %j', (source) => {
     expect(breaches('backend/reads.ts', source)).toEqual([]);
+  });
+
+  it('lets only supabaseBackend.ts load the barrel by dynamic import', () => {
+    expect(breaches(GATEWAY, "const load = () => import('./supabaseModules');")).toEqual([]);
   });
 
   it('lets only supabaseModules.ts re-export src/supabase', () => {
