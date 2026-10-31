@@ -36,9 +36,12 @@ no facade's signature changes. The Firebase branch is unchanged, and so is the f
 The guard must be written inline in that one module. Importing a constant for it would ship the
 tree again.
 
-`supabaseBackend.test.ts` holds the boundary. Outside `src/supabase/`, no file may import a
-`src/supabase` module at runtime, except through `supabaseModules.ts`, and none may import
-`@supabase/*`. Type-only imports are erased and stay allowed. `linkingConfig.ts` stays allowed: it
+`supabaseBackend.test.ts` holds the boundary. Outside `src/supabase/`, no file may load a
+`src/supabase` module at runtime except `supabaseModules.ts`, no file may statically load
+`supabaseModules.ts` itself, and none may load `@supabase/*`. A static load means
+`import … from`, `export … from`, a bare `import`, or `require`; the only dynamic
+`import()` is the one in `loadSupabaseBackend`. Type-only imports and exports are erased and
+stay allowed (goodparts-2pc). `linkingConfig.ts` stays allowed: it
 reads one env var and imports nothing.
 
 After the change, with the same command:

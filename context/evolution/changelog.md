@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-10-31 — The release-bundle guard also catches re-exports and the barrel (goodparts-2pc)
+
+- `supabaseBackend.test.ts` checked only `import … from '…/supabase/x'`. A static import of
+  `supabaseModules.ts`, or an `export … from` a Supabase module, passed it and would put supabase-js
+  back in the release bundle (Copilot on #1289). The check now covers `import … from`,
+  `export … from`, a bare `import`, and `require`, for `src/supabase`, `supabaseModules.ts` and
+  `@supabase/*`. Fixture cases show each bypass is caught and that type-only forms still pass.
+- Test and docs only. OTA-safe.
+
 ## 2026-10-31 — The flag-off Supabase backend leaves the release bundle (SIM-210)
 
 - The facades in `src/backend/` reach the Supabase implementation only through
