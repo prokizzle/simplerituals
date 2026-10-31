@@ -4,6 +4,7 @@ import {
   Text,
   StyleSheet
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Touchable } from './Touchable';
 import { Feather } from '@expo/vector-icons';
 import { Colors } from '../design-tokens/colors';
@@ -24,8 +25,10 @@ interface UpdateBannerProps {
  * costs nothing; the update applies on the next cold start regardless.
  */
 export function UpdateBanner({ onReload, onDismiss }: UpdateBannerProps) {
+  // It is the topmost thing on screen, so it is the one that clears the status bar.
+  const insets = useSafeAreaInsets();
   return (
-    <View style={styles.root} accessibilityRole="alert">
+    <View style={[styles.root, { paddingTop: VERTICAL_PADDING + insets.top }]} accessibilityRole="alert">
       <Text style={styles.label} numberOfLines={1}>An update is ready</Text>
       <Touchable
         onPress={onReload}
@@ -47,6 +50,8 @@ export function UpdateBanner({ onReload, onDismiss }: UpdateBannerProps) {
   );
 }
 
+const VERTICAL_PADDING = 8;
+
 const styles = StyleSheet.create({
   root: {
     flexDirection: 'row',
@@ -54,7 +59,7 @@ const styles = StyleSheet.create({
     gap: 10,
     paddingLeft: 16,
     paddingRight: 6,
-    paddingVertical: 8,
+    paddingVertical: VERTICAL_PADDING,
     backgroundColor: Colors.accentSoft,
   },
   label: { ...Typography.caption, color: Colors.accentText, flex: 1 },

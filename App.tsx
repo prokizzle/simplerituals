@@ -26,6 +26,7 @@ import {
 import { testLabTags, type AndroidBuildConstants } from './src/observability/testLabDevice';
 import { useOTAUpdates } from './src/hooks/useOTAUpdates';
 import { UpdateBanner } from './src/components/UpdateBanner';
+import { UpdateBannerInsetScope } from './src/components/UpdateBannerInsetScope';
 
 SplashScreen.preventAutoHideAsync().catch((e) => console.warn('preventAutoHideAsync failed', e));
 
@@ -131,22 +132,24 @@ function App() {
               Modal, so this is unreachable while someone is typing a ritual
               name — the reload can't land mid-edit. */}
           {updateReady && <UpdateBanner onReload={reloadNow} onDismiss={dismiss} />}
-          {startupError ? (
-            <StartupErrorView onRetry={() => { void initialize(); }} />
-          ) : showOnboarding === null || isLoading ? (
-            /* Onboarding waits on initialize() as well as the flag read. It sets
-               `uid` before its completion and ritual reads finish, and
-               finishSetup() skips initialize() once a uid exists — so rendering
-               onboarding inside that window let hasRestoredLibrary() call a
-               populated account empty, and let the in-flight load land on top of
-               the starter pack it had just written. `isLoading` starts true, so
-               this gate is closed from the first frame. */
-            <View style={styles.loading} />
-          ) : showOnboarding ? (
-            <OnboardingView onComplete={() => setShowOnboarding(false)} />
-          ) : (
-            <FeedScreen />
-          )}
+          <UpdateBannerInsetScope active={updateReady}>
+            {startupError ? (
+              <StartupErrorView onRetry={() => { void initialize(); }} />
+            ) : showOnboarding === null || isLoading ? (
+              /* Onboarding waits on initialize() as well as the flag read. It sets
+                 `uid` before its completion and ritual reads finish, and
+                 finishSetup() skips initialize() once a uid exists — so rendering
+                 onboarding inside that window let hasRestoredLibrary() call a
+                 populated account empty, and let the in-flight load land on top of
+                 the starter pack it had just written. `isLoading` starts true, so
+                 this gate is closed from the first frame. */
+              <View style={styles.loading} />
+            ) : showOnboarding ? (
+              <OnboardingView onComplete={() => setShowOnboarding(false)} />
+            ) : (
+              <FeedScreen />
+            )}
+          </UpdateBannerInsetScope>
         </View>
       </SafeAreaProvider>
     </RevenueCatProvider>

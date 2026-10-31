@@ -56,14 +56,18 @@ vi.mock('expo-constants', () => ({
 // does not evaluate under jsdom. The sheets wrap their content in it (SIM Android
 // edge-to-edge), so stub it once: the view renders as a plain View, insets are zero.
 // Suites that only need useSafeAreaInsets may still override this with their own vi.mock.
+// A suite that needs non-zero insets wraps its tree in SafeAreaInsetsContext.Provider,
+// as the library's own hook reads that context.
 vi.mock('react-native-safe-area-context', async () => {
   const React = await import('react');
   const { View } = await import('react-native');
   const insets = { top: 0, right: 0, bottom: 0, left: 0 };
+  const SafeAreaInsetsContext = React.createContext(insets);
   return {
+    SafeAreaInsetsContext,
     SafeAreaView: ({ edges: _edges, ...props }: Record<string, unknown>) => React.createElement(View, props),
     SafeAreaProvider: ({ children }: { children: unknown }) => children,
-    useSafeAreaInsets: () => insets,
+    useSafeAreaInsets: () => React.useContext(SafeAreaInsetsContext),
   };
 });
 

@@ -1,5 +1,6 @@
 import { describe, expect, it, vi, beforeEach } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
+import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 import type { TimeOfDay } from '../data/rituals';
 import { CompletionSyncBanner } from './CompletionSyncBanner';
 
@@ -50,5 +51,17 @@ describe('CompletionSyncBanner', () => {
     render(<CompletionSyncBanner />);
     fireEvent.click(screen.getByRole('button', { name: 'Retry saving your afternoon check-in' }));
     expect(state.retryCompletions).toHaveBeenCalledOnce();
+  });
+
+  it('sits above the home indicator by the bottom inset', () => {
+    // bottom: 28 alone put it on the 34pt indicator.
+    state.completionSyncError = 'morning';
+    render(
+      <SafeAreaInsetsContext.Provider value={{ top: 0, right: 0, bottom: 34, left: 0 }}>
+        <CompletionSyncBanner />
+      </SafeAreaInsetsContext.Provider>,
+    );
+    const banner = screen.getByText('Couldn’t save that check-in.').parentElement as HTMLElement;
+    expect(banner).toHaveStyle('bottom: 62px');
   });
 });

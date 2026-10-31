@@ -14,6 +14,7 @@ import { FullDayPaywall } from './FullDayPaywall';
 import type { PaywallTrigger } from '../revenuecat/purchaseFunnel';
 import { Ritual, TIER_ORDER, TIMES, TimeOfDay } from '../data/rituals';
 import { useRitualStore } from '../store/ritualStore';
+import { todayListPaddingBottom } from './todayListPadding';
 import { useTodayFeed } from '../hooks/useTodayFeed';
 import { useRevenueCat } from '../revenuecat/provider';
 import { isRevenueCatConfigured } from '../revenuecat/config';
@@ -48,6 +49,7 @@ export function TodayTab({ onOpenSettings }: TodayTabProps) {
   const addRitual = useRitualStore((s) => s.addRitual);
   const deleteRitual = useRitualStore((s) => s.deleteRitual);
   const toggleRitual = useRitualStore((s) => s.toggleRitual);
+  const syncFailed = useRitualStore((s) => s.completionSyncError !== null);
   const updateRitual = useRitualStore((s) => s.updateRitual);
   const { isPro } = useRevenueCat();
   const [paywallOpen, setPaywallOpen] = useState(false);
@@ -72,7 +74,7 @@ export function TodayTab({ onOpenSettings }: TodayTabProps) {
     <View style={{ flex: 1 }}>
       <ScrollView
         style={styles.scroll}
-        contentContainerStyle={styles.scrollContent}
+        contentContainerStyle={{ paddingBottom: todayListPaddingBottom(insets, syncFailed) }}
         showsVerticalScrollIndicator={false}
       >
         <View style={{ height: insets.top + 10 }} />
@@ -189,7 +191,6 @@ export function TodayTab({ onOpenSettings }: TodayTabProps) {
 
 const styles = StyleSheet.create({
   scroll: { flex: 1 },
-  scrollContent: { paddingBottom: 100 },
   heroWrapper: { paddingHorizontal: Spacing.lg },
   listSurface: {
     paddingTop: 22,

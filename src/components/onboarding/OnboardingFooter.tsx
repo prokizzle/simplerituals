@@ -4,6 +4,7 @@ import {
   Text,
   View
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Touchable } from '../Touchable';
 import { Colors } from '../../design-tokens/colors';
 import { Typography } from '../../design-tokens/typography';
@@ -50,9 +51,12 @@ export function OnboardingFooter({
   const handlePrimary = step === totalSteps - 1
     ? onRequestNotifications
     : onNext;
+  // The dots sit under Android's 3-button bar and the home indicator otherwise.
+  const insets = useSafeAreaInsets();
+  const paddingBottom = Math.max(MIN_BOTTOM_PADDING, insets.bottom + 8);
 
   return (
-    <View style={styles.footer}>
+    <View style={[styles.footer, { paddingBottom }]}>
       <Touchable
         style={[styles.cta, (!canContinue || busy) && styles.ctaDisabled]}
         onPress={handlePrimary}
@@ -89,8 +93,10 @@ export function OnboardingFooter({
   );
 }
 
+const MIN_BOTTOM_PADDING = 14;
+
 const styles = StyleSheet.create({
-  footer: { position: 'absolute', bottom: 0, left: 0, right: 0, paddingHorizontal: 28, paddingBottom: 38, paddingTop: 14, backgroundColor: 'rgba(239,234,226,0.96)' },
+  footer: { position: 'absolute', bottom: 0, left: 0, right: 0, paddingHorizontal: 28, paddingTop: 14, backgroundColor: 'rgba(239,234,226,0.96)' },
   cta: { ...Glow.cta, width: '100%', height: 54, borderRadius: Radius.pill, backgroundColor: Colors.accent, alignItems: 'center', justifyContent: 'center' },
   ctaDisabled: { ...Elevation.none, opacity: 0.45 },
   ctaText: { fontFamily: Typography.bodyMedium.fontFamily, fontSize: 15, fontWeight: '700', color: '#fff', letterSpacing: 0.5 },

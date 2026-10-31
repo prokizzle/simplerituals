@@ -1,5 +1,24 @@
 # Changelog
 
+## 2026-10-31 — Banners, the editor and the onboarding footer respect the insets and the keyboard (goodparts-bfp)
+
+- `UpdateBanner` pads its top by the safe-area inset, so it no longer renders under the status bar
+  and Dynamic Island. Everything App.tsx renders under a showing banner sits inside
+  `UpdateBannerInsetScope`, which hands it a zero top inset: TodayTab's spacer, the onboarding
+  header and Settings stop padding for a status bar the banner has already cleared.
+- `CompletionSyncBanner` sits `insets.bottom + 28` from the bottom instead of a fixed 28, off the
+  home indicator. While it shows, the Today list pads by the inset plus the banner's clearance
+  (`todayListPaddingBottom`), so the banner never covers the last ritual row.
+- The ritual editor's ScrollView takes `automaticallyAdjustKeyboardInsets` and
+  `keyboardDismissMode="interactive"`: the autofocused name field no longer leaves the time field
+  and its error under the keyboard on iOS, and a drag puts the keyboard away. Android resizes the
+  window, as before.
+- The onboarding footer pads its bottom by `max(14, insets.bottom + 8)` instead of a fixed 38,
+  which put the step dots under Android's 3-button navigation bar.
+- The test stub for react-native-safe-area-context now exports `SafeAreaInsetsContext`, and its
+  `useSafeAreaInsets` reads it, so a suite can supply real insets through the provider.
+- JS only: iOS `9b005c23…` (93 sources) and Android `98c676c7…` (96) fingerprints unchanged. OTA-safe.
+
 ## 2026-10-31 — The release-bundle guard reads both quote styles, extensions and dynamic imports (goodparts-bg0)
 
 - The boundary scanner in `supabaseBackend.test.ts` read only single-quoted specifiers, and missed

@@ -1,6 +1,17 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
+import { SafeAreaInsetsContext, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { UpdateBanner } from './UpdateBanner';
+import { UpdateBannerInsetScope } from './UpdateBannerInsetScope';
+
+const INSETS = { top: 47, right: 0, bottom: 34, left: 0 };
+
+function Probe() {
+  const insets = useSafeAreaInsets();
+  return <span data-testid="probe">{`${insets.top}/${insets.bottom}`}</span>;
+}
 
 describe('UpdateBanner', () => {
   it('says what is on offer', () => {
@@ -45,5 +56,47 @@ describe('UpdateBanner', () => {
       width: '44px',
       height: '44px',
     });
+  });
+
+  it('pads by the top inset so it clears the status bar and Dynamic Island', () => {
+    // It renders at y=0 in App.tsx, above everything else; without this it sat
+    // under the clock.
+    render(
+      <SafeAreaInsetsContext.Provider value={INSETS}>
+        <UpdateBanner onReload={() => {}} onDismiss={() => {}} />
+      </SafeAreaInsetsContext.Provider>,
+    );
+    expect(screen.getByRole('alert')).toHaveStyle('padding-top: 55px');
+  });
+});
+
+describe('UpdateBannerInsetScope', () => {
+  it('hands the content below an active banner a zero top inset, keeping the rest', () => {
+    // The banner has consumed the top inset, so TodayTab's spacer and the
+    // onboarding header must not pad for it a second time.
+    render(
+      <SafeAreaInsetsContext.Provider value={INSETS}>
+        <UpdateBannerInsetScope active>
+          <Probe />
+        </UpdateBannerInsetScope>
+      </SafeAreaInsetsContext.Provider>,
+    );
+    expect(screen.getByTestId('probe')).toHaveTextContent('0/34');
+  });
+
+  it('leaves the insets alone while no banner shows', () => {
+    render(
+      <SafeAreaInsetsContext.Provider value={INSETS}>
+        <UpdateBannerInsetScope active={false}>
+          <Probe />
+        </UpdateBannerInsetScope>
+      </SafeAreaInsetsContext.Provider>,
+    );
+    expect(screen.getByTestId('probe')).toHaveTextContent('47/34');
+  });
+
+  it('wraps everything App.tsx renders under the banner', () => {
+    const app = readFileSync(join(__dirname, '..', '..', 'App.tsx'), 'utf8');
+    expect(app).toContain('<UpdateBannerInsetScope active={updateReady}>');
   });
 });

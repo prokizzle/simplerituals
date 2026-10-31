@@ -129,7 +129,16 @@ export function AddRitualSheet({
             <Text style={styles.saveText}>{saving ? 'Saving…' : 'Save'}</Text>
           </Touchable>
         </View>
-        <ScrollView style={styles.body} contentContainerStyle={styles.bodyContent} keyboardShouldPersistTaps="handled">
+        {/* The name field autofocuses, so the keyboard is up from the first frame:
+            iOS scrolls the focused field (and the time field's error) above it, and
+            a downward drag puts it away. Android resizes the window instead. */}
+        <ScrollView
+          style={styles.body}
+          contentContainerStyle={styles.bodyContent}
+          keyboardShouldPersistTaps="handled"
+          keyboardDismissMode="interactive"
+          automaticallyAdjustKeyboardInsets
+        >
           <RitualEditorFields
             value={value}
             availableWindows={availableWindows}
