@@ -19,7 +19,10 @@ Someone using a screen reader has to be able to complete the same daily loop as 
 - [ ] Motion-heavy surfaces honor the OS reduce-motion setting by removing transform animation or switching instantly.
 - [ ] Keyboard focus is visibly marked on interactive controls.
 - [ ] Primary touch targets are at least the platform minimum size.
-- [ ] The startup error and the failed-check-in banner announce themselves politely when they appear.
+- [ ] The startup error and the failed-check-in banner announce themselves when they appear, on
+      both platforms.
+- [ ] The onboarding step indicator reads as one element, "Step n of N", and each step's opening
+      line is a heading that the screen reader lands on when the step changes.
 - [ ] De-emphasized text and glyph labels still meet the contrast floor required at the size they are rendered.
 
 ## Related
@@ -40,4 +43,6 @@ Someone using a screen reader has to be able to complete the same daily loop as 
   targets on the shipping header, calendar sheet, paywall header and OTA update banner were raised
   to the platform minimum. On 2026-09-27 (SIM-198), the same feature grew to include the OS
   reduce-motion preference, so press-scale and sheet-slide motion now disappear when a person has
-  asked for less motion.
+  asked for less motion. On 2026-10-31 (goodparts-a7s), the status announcements were made to reach
+  iOS as well as Android, and onboarding step changes started moving the screen reader to the new
+  step's heading.

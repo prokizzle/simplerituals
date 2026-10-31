@@ -19,10 +19,11 @@ export function PackScreen({
   options = PACK_OPTIONS,
   onSelect,
   onStartCustom,
+  heroRef,
 }: PackScreenProps) {
   return (
     <ScrollView contentContainerStyle={styles.screen}>
-      <Text style={styles.heroText}>What would make tomorrow feel a little better<Text style={{ color: Colors.accent }}>?</Text></Text>
+      <Text ref={heroRef} accessibilityRole="header" style={styles.heroText}>What would make tomorrow feel a little better<Text style={{ color: Colors.accent }}>?</Text></Text>
       <Text style={styles.subheadline}>Begin with one act you can return to. You can grow the list whenever it feels useful.</Text>
       <View style={styles.choices}>
         {onStartCustom && (

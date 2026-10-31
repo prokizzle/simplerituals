@@ -5,17 +5,21 @@ import {
   View
 } from 'react-native';
 import { Touchable } from './Touchable';
+import { useAnnounceWhenShown } from '../hooks/useAnnounceWhenShown';
 import { Colors } from '../design-tokens/colors';
 import { Typography } from '../design-tokens/typography';
 import { Radius } from '../design-tokens/spacing';
 
+const TITLE = 'Couldn’t load your rituals';
+const COPY = 'Check your connection and try again. Your saved rituals are still safe.';
+
 export function StartupErrorView({ onRetry }: { onRetry: () => void }) {
+  // Spoken explicitly rather than through a live region, which is Android-only (goodparts-a7s).
+  useAnnounceWhenShown(`${TITLE}. ${COPY}`);
   return (
-    <View style={styles.root} accessibilityLiveRegion="polite">
-      <Text style={Typography.title}>Couldn’t load your rituals</Text>
-      <Text style={styles.copy}>
-        Check your connection and try again. Your saved rituals are still safe.
-      </Text>
+    <View style={styles.root}>
+      <Text style={Typography.title} accessibilityRole="header">{TITLE}</Text>
+      <Text style={styles.copy}>{COPY}</Text>
       <Touchable
         style={styles.button}
         onPress={onRetry}

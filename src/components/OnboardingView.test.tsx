@@ -65,6 +65,20 @@ vi.mock('../store/ritualStore', () => ({
 
 vi.mock('./SignInSheet', () => ({ SignInSheet: () => null }));
 
+// react-native-web's findNodeHandle throws, so the focus move is asserted at the helper's
+// boundary: what matters here is that the ref it receives points at the new step's hero.
+const focus = vi.hoisted(() => ({
+  later: vi.fn(() => () => {}),
+}));
+vi.mock('../utils/accessibilityFocus', () => ({
+  focusAccessibilityLater: focus.later,
+}));
+
+function focusedHero(): HTMLElement | null {
+  const call = focus.later.mock.lastCall as [{ current: HTMLElement | null }] | undefined;
+  return call?.[0].current ?? null;
+}
+
 function advanceToChoice() {
   fireEvent.click(screen.getByText('Begin with one ritual'));
 }
@@ -153,6 +167,39 @@ describe('OnboardingView', () => {
     expect(screen.getByText(/What would make tomorrow feel/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Back' }));
     expect(screen.getByText(/One small ritual/)).toBeInTheDocument();
+  });
+
+  // Focus stayed on the footer button when the step changed, so VoiceOver read its new label
+  // and never the question above it.
+  describe('screen-reader focus on a step change', () => {
+    it('leaves focus alone on the step the flow opens on', () => {
+      render(<OnboardingView onComplete={vi.fn()} />);
+      expect(screen.getByRole('heading', { name: /One small ritual/ })).toBeInTheDocument();
+      expect(focus.later).not.toHaveBeenCalled();
+    });
+
+    it('moves focus to the new step’s hero heading going forward and back', () => {
+      render(<OnboardingView onComplete={vi.fn()} />);
+      advanceToChoice();
+      expect(focus.later).toHaveBeenCalledOnce();
+      expect(focusedHero()).toBe(screen.getByRole('heading', { name: /What would make tomorrow feel/ }));
+
+      fireEvent.click(screen.getByRole('button', { name: 'Back' }));
+      expect(focus.later).toHaveBeenCalledTimes(2);
+      expect(focusedHero()).toBe(screen.getByRole('heading', { name: /One small ritual/ }));
+    });
+
+    it('moves focus through the preview and reminder heroes too', async () => {
+      render(<OnboardingView onComplete={vi.fn()} />);
+      advanceToChoice();
+      createCustomRitual('Water the fern');
+      await screen.findByText(/Water the fern is ready/);
+      expect(focusedHero()).toBe(screen.getByRole('heading', { name: /Water the fern is ready/ }));
+
+      fireEvent.click(screen.getByText('This feels right'));
+      await screen.findByText(/Would a gentle reminder help/);
+      expect(focusedHero()).toBe(screen.getByRole('heading', { name: /Would a gentle reminder help/ }));
+    });
   });
 
   it('does not offer packs from locked windows to a free user', () => {

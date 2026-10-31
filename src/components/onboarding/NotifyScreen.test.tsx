@@ -10,6 +10,11 @@ describe('NotifyScreen', () => {
     expect(screen.getByText('Morning begins gently.')).toBeInTheDocument();
   });
 
+  it('marks the question as a heading so a screen reader can land on it', () => {
+    render(<NotifyScreen />);
+    expect(screen.getByRole('heading', { name: /Would a gentle reminder help/ })).toBeInTheDocument();
+  });
+
   it('renders the three nudge time rows', () => {
     render(<NotifyScreen />);
     // Derived from WINDOW_START, never written down here: this screen used to

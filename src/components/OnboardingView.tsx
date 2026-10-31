@@ -29,6 +29,7 @@ import { AddRitualSheet, RitualEditorValue } from './AddRitualSheet';
 import { OnboardingFooter } from './onboarding/OnboardingFooter';
 import { ONBOARDING_WINDOWS, hasRestoredLibrary } from './onboarding/onboardingState';
 import { useSubmitGuard } from './onboarding/useSubmitGuard';
+import { useHeroFocusOnStepChange } from './onboarding/useHeroFocusOnStepChange';
 import { buildOnboardingPreview } from './onboarding/onboardingPreview';
 
 const TOTAL_STEPS = 4;
@@ -39,6 +40,7 @@ interface OnboardingViewProps {
 
 export function OnboardingView({ onComplete }: OnboardingViewProps) {
   const [step, setStep] = useState(0);
+  const heroRef = useHeroFocusOnStepChange(step);
   const insets = useSafeAreaInsets();
   const { isPro } = useRevenueCat();
 
@@ -179,9 +181,10 @@ export function OnboardingView({ onComplete }: OnboardingViewProps) {
         </Touchable>
       </View>
 
-      {step === 0 && <WelcomeScreen onNext={handleNext} onSignIn={() => setSignInVisible(true)} />}
+      {step === 0 && <WelcomeScreen heroRef={heroRef} onNext={handleNext} onSignIn={() => setSignInVisible(true)} />}
       {step === 1 && (
         <PackScreen
+          heroRef={heroRef}
           selectedId={selectedPackId}
           hasCustomRitual={!!customRitual}
           customRitualName={customRitual?.name}
@@ -193,9 +196,10 @@ export function OnboardingView({ onComplete }: OnboardingViewProps) {
           onStartCustom={() => setCustomEditorOpen(true)}
         />
       )}
-      {step === 2 && <DoneScreen preview={preview} />}
+      {step === 2 && <DoneScreen heroRef={heroRef} preview={preview} />}
       {step === 3 && (
         <NotifyScreen
+          heroRef={heroRef}
           enabledWindows={previewWindows}
           firstRitualName={preview.rituals[0]?.n}
         />

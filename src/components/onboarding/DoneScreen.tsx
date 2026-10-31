@@ -22,7 +22,7 @@ function countCopy(count: number): string {
   return words[count] ?? String(count);
 }
 
-export function DoneScreen({ preview = DEFAULT_PREVIEW }: DoneScreenProps) {
+export function DoneScreen({ preview = DEFAULT_PREVIEW, heroRef }: DoneScreenProps) {
   const firstName = preview.rituals[0]?.n;
   const firstTime = preview.rituals.find((ritual) => ritual.t)?.t;
   const windowLabel = TIMES[preview.window].label;
@@ -30,7 +30,7 @@ export function DoneScreen({ preview = DEFAULT_PREVIEW }: DoneScreenProps) {
 
   return (
     <ScrollView contentContainerStyle={styles.screen}>
-      <Text style={styles.heroText}>
+      <Text ref={heroRef} accessibilityRole="header" style={styles.heroText}>
         {count === 1 && firstName
           ? `${firstName} is ready`
           : `${preview.sourceName} is ready`}

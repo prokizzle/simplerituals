@@ -1,5 +1,23 @@
 # Changelog
 
+## 2026-10-31 — VoiceOver hears the status messages and each onboarding step (goodparts-a7s)
+
+- `CompletionSyncBanner` and `StartupErrorView` speak when they appear, through
+  `AccessibilityInfo.announceForAccessibility` (`useAnnounceWhenShown`). They relied on
+  `accessibilityLiveRegion`, which is Android-only, so a failed check-in save and a startup failure
+  were silent under VoiceOver. The live regions are gone: TalkBack hears the announcement once, not
+  the region and the announcement both. The banner names the failed window's retry; the error reads
+  its title and reassurance, and the title is a header.
+- The onboarding step dots are one accessible text element labelled `Step n of N`. The label sat on
+  a plain View, which VoiceOver skipped.
+- Each onboarding hero (`WelcomeScreen`, `PackScreen`, `DoneScreen`, `NotifyScreen`) is a header and
+  takes a `heroRef`. `useHeroFocusOnStepChange` moves screen-reader focus to it 300 ms after the
+  step changes (`focusAccessibilityLater`, the GoodParts shape), and never for the step the flow
+  opens on. Focus used to stay on the footer button, whose label changed, so the new question was
+  never read.
+- Tests cover the announce calls, the hero focus move going forward and back, the heading roles and
+  the dots label. react-native-web's `findNodeHandle` throws, so `OnboardingView.test.tsx` mocks
+  `focusAccessibilityLater` and asserts the ref it receives points at the new hero.
 ## 2026-10-31 — Sign in with Apple uses Apple's own button (goodparts-5if)
 
 - `SignInSheet` renders `AppleAuthentication.AppleAuthenticationButton` (type CONTINUE, style

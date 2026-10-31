@@ -81,7 +81,13 @@ export function OnboardingFooter({
           <Text style={styles.secondaryText}>Not now — open Today</Text>
         </Touchable>
       )}
-      <View style={styles.dots} accessibilityLabel={`Step ${step + 1} of ${totalSteps}`}>
+      {/* `accessible` folds the dots into one element, so the label is reachable and read once. */}
+      <View
+        style={styles.dots}
+        accessible
+        accessibilityRole="text"
+        accessibilityLabel={`Step ${step + 1} of ${totalSteps}`}
+      >
         {Array.from({ length: totalSteps }).map((_, index) => (
           <View
             key={index}

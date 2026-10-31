@@ -1,12 +1,22 @@
+import type { RefObject } from 'react';
+import type { Text } from 'react-native';
 import { Tier, TimeOfDay } from '../../data/rituals';
 import { Pack, PACKS } from '../../data/packs';
 
-export interface ScreenProps {
+/**
+ * Every onboarding screen takes the ref the flow moves screen-reader focus to on a step change,
+ * and puts it on its hero heading.
+ */
+export interface HeroProps {
+  heroRef?: RefObject<Text | null>;
+}
+
+export interface ScreenProps extends HeroProps {
   onNext: () => void;
   onSignIn?: () => void;
 }
 
-export interface PackScreenProps {
+export interface PackScreenProps extends HeroProps {
   selectedId: string;
   hasCustomRitual?: boolean;
   customRitualName?: string;
@@ -15,12 +25,12 @@ export interface PackScreenProps {
   onStartCustom?: () => void;
 }
 
-export interface NotifyScreenProps {
+export interface NotifyScreenProps extends HeroProps {
   enabledWindows?: Set<TimeOfDay>;
   firstRitualName?: string;
 }
 
-export interface DoneScreenProps {
+export interface DoneScreenProps extends HeroProps {
   preview?: {
     sourceName: string;
     window: TimeOfDay;

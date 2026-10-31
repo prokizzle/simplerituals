@@ -19,13 +19,14 @@ const ALL_WINDOWS = new Set<TimeOfDay>(['morning', 'afternoon', 'evening']);
 export function NotifyScreen({
   enabledWindows = ALL_WINDOWS,
   firstRitualName = 'a glass of water',
+  heroRef,
 }: NotifyScreenProps) {
   const firstWindow = [...enabledWindows][0] ?? 'morning';
   const chosenNudges = NUDGE_TIMES.filter(([window]) => enabledWindows.has(window));
 
   return (
     <ScrollView contentContainerStyle={styles.screen}>
-      <Text style={styles.heroText}>Would a gentle reminder help<Text style={{ color: Colors.accent }}>?</Text></Text>
+      <Text ref={heroRef} accessibilityRole="header" style={styles.heroText}>Would a gentle reminder help<Text style={{ color: Colors.accent }}>?</Text></Text>
       <Text style={styles.subheadline}>
         One quiet nudge when your ritual's window begins. Nothing to chase, and you can turn it off anytime.
       </Text>

@@ -24,6 +24,11 @@ describe('WelcomeScreen', () => {
     expect(screen.getByText('Sign in')).toBeInTheDocument();
   });
 
+  it('marks the hero as a heading so a screen reader can land on it', () => {
+    render(<WelcomeScreen onNext={() => {}} />);
+    expect(screen.getByRole('heading', { name: /One small ritual/ })).toBeInTheDocument();
+  });
+
   it('calls onSignIn when the sign-in link is pressed', () => {
     const onSignIn = vi.fn();
     render(<WelcomeScreen onNext={() => {}} onSignIn={onSignIn} />);

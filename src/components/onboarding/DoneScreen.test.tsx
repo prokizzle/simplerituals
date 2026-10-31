@@ -9,6 +9,11 @@ describe('DoneScreen', () => {
     expect(screen.getByText('Glass of water')).toBeInTheDocument();
   });
 
+  it('marks the ready line as a heading so a screen reader can land on it', () => {
+    render(<DoneScreen />);
+    expect(screen.getByRole('heading', { name: /Slow Morning is ready/ })).toBeInTheDocument();
+  });
+
   it('reassures the user that the setup is editable', () => {
     render(<DoneScreen />);
     expect(screen.getByText('Start here. Change anything later.')).toBeInTheDocument();

@@ -1,5 +1,6 @@
-import { describe, expect, it, vi, beforeEach } from 'vitest';
+import { afterEach, describe, expect, it, vi, beforeEach } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
+import { AccessibilityInfo } from 'react-native';
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 import type { TimeOfDay } from '../data/rituals';
 import { CompletionSyncBanner } from './CompletionSyncBanner';
@@ -51,6 +52,42 @@ describe('CompletionSyncBanner', () => {
     render(<CompletionSyncBanner />);
     fireEvent.click(screen.getByRole('button', { name: 'Retry saving your afternoon check-in' }));
     expect(state.retryCompletions).toHaveBeenCalledOnce();
+  });
+
+  // accessibilityLiveRegion is Android-only: on iOS the banner used to appear in silence.
+  describe('announcement', () => {
+    let announce: ReturnType<typeof vi.spyOn>;
+    beforeEach(() => {
+      announce = vi.spyOn(AccessibilityInfo, 'announceForAccessibility').mockImplementation(() => {});
+    });
+    afterEach(() => {
+      announce.mockRestore();
+    });
+
+    it('speaks the failure and the retry it offers when the banner appears', () => {
+      state.completionSyncError = 'morning';
+      render(<CompletionSyncBanner />);
+      expect(announce).toHaveBeenCalledExactlyOnceWith(
+        'Couldn’t save that check-in. Retry saving your morning check-in.',
+      );
+    });
+
+    it('says nothing while every check-in saved', () => {
+      state.completionSyncError = null;
+      render(<CompletionSyncBanner />);
+      expect(announce).not.toHaveBeenCalled();
+    });
+
+    it('speaks again when a different window fails', () => {
+      state.completionSyncError = 'morning';
+      const { rerender } = render(<CompletionSyncBanner />);
+      state.completionSyncError = 'evening';
+      rerender(<CompletionSyncBanner />);
+      expect(announce).toHaveBeenCalledTimes(2);
+      expect(announce).toHaveBeenLastCalledWith(
+        'Couldn’t save that check-in. Retry saving your evening check-in.',
+      );
+    });
   });
 
   it('sits above the home indicator by the bottom inset', () => {

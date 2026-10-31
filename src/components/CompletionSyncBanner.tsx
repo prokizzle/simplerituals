@@ -7,6 +7,7 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Touchable } from './Touchable';
 import { useRitualStore } from '../store/ritualStore';
+import { useAnnounceWhenShown } from '../hooks/useAnnounceWhenShown';
 import { Colors } from '../design-tokens/colors';
 import { Typography } from '../design-tokens/typography';
 import { Radius } from '../design-tokens/spacing';
@@ -21,18 +22,23 @@ const BOTTOM_GAP = 28;
  */
 export const SYNC_BANNER_CLEARANCE = BOTTOM_GAP + 48 + 12;
 
+const COPY = 'Couldn’t save that check-in.';
+
 export function CompletionSyncBanner() {
   const failedWindow = useRitualStore((state) => state.completionSyncError);
   const retryCompletions = useRitualStore((state) => state.retryCompletions);
   const insets = useSafeAreaInsets();
-  if (!failedWindow) return null;
+  const retryLabel = failedWindow ? `Retry saving your ${failedWindow} check-in` : null;
+  // Spoken explicitly rather than through a live region, which is Android-only (goodparts-a7s).
+  useAnnounceWhenShown(retryLabel && `${COPY} ${retryLabel}.`);
+  if (!retryLabel) return null;
   return (
-    <View style={[styles.banner, { bottom: insets.bottom + BOTTOM_GAP }]} accessibilityLiveRegion="polite">
-      <Text style={styles.copy}>Couldn’t save that check-in.</Text>
+    <View style={[styles.banner, { bottom: insets.bottom + BOTTOM_GAP }]}>
+      <Text style={styles.copy}>{COPY}</Text>
       <Touchable
         onPress={() => { void retryCompletions(); }}
         accessibilityRole="button"
-        accessibilityLabel={`Retry saving your ${failedWindow} check-in`}
+        accessibilityLabel={retryLabel}
         accessibilityState={{}}
       >
         <Text style={styles.retry}>Retry</Text>

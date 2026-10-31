@@ -12,7 +12,7 @@ import { hasAnySignInProvider } from '../../auth/signInProviders';
 import type { ScreenProps } from './types';
 import { Radius } from '../../design-tokens/spacing';
 
-export function WelcomeScreen({ onNext, onSignIn }: ScreenProps) {
+export function WelcomeScreen({ onNext, onSignIn, heroRef }: ScreenProps) {
   return (
     <ScrollView contentContainerStyle={styles.screen}>
       <View style={styles.sunArc}>
@@ -21,7 +21,7 @@ export function WelcomeScreen({ onNext, onSignIn }: ScreenProps) {
         <View style={[styles.sunInner, { backgroundColor: '#e8a55c' }]} />
       </View>
       <View style={{ flex: 1 }} />
-      <Text style={[styles.heroText, { textAlign: 'center' }]}>
+      <Text ref={heroRef} accessibilityRole="header" style={[styles.heroText, { textAlign: 'center' }]}>
         One small ritual<Text style={{ color: Colors.accent }}>.</Text>{'\n'}Made yours.
       </Text>
       <Text style={[Typography.subheadline, { textAlign: 'center', marginTop: 14, maxWidth: 300, alignSelf: 'center', color: Colors.textSecondary }]}>

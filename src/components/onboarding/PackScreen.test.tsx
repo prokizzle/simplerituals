@@ -11,6 +11,11 @@ describe('PackScreen', () => {
     }
   });
 
+  it('marks the question as a heading so a screen reader can land on it', () => {
+    render(<PackScreen selectedId={PACK_OPTIONS[0].id} onSelect={() => {}} />);
+    expect(screen.getByRole('heading', { name: /What would make tomorrow feel/ })).toBeInTheDocument();
+  });
+
   it('calls onSelect with the pack id when a pack is pressed', () => {
     const onSelect = vi.fn();
     render(<PackScreen selectedId={PACK_OPTIONS[0].id} onSelect={onSelect} />);
