@@ -1,7 +1,7 @@
 import { useSupabaseBackend } from './flags';
+import { loadSupabaseBackend } from './supabaseBackend';
 import { isLinkingEnabled } from '../supabase/linkingConfig';
 import { appleCredential, googleCredential, linkAccount } from '../firebase/accountLinking';
-import { linkApple as linkAppleSupabase, linkGoogle as linkGoogleSupabase } from '../supabase/accountLinking';
 
 // Account-linking facade. Selects Firebase (default — build the credential, then
 // linkAccount) vs Supabase (raw tokens → linkApple/linkGoogle) by the backend
@@ -30,7 +30,7 @@ function assertSupabaseLinkingEnabled(): void {
 export async function linkApple(identityToken: string, rawNonce: string): Promise<LinkOutcome> {
   if (useSupabaseBackend) {
     assertSupabaseLinkingEnabled();
-    return linkAppleSupabase(identityToken, rawNonce);
+    return (await loadSupabaseBackend()).linkApple(identityToken, rawNonce);
   }
   return linkAccount(appleCredential(identityToken, rawNonce));
 }
@@ -38,7 +38,7 @@ export async function linkApple(identityToken: string, rawNonce: string): Promis
 export async function linkGoogle(idToken: string): Promise<LinkOutcome> {
   if (useSupabaseBackend) {
     assertSupabaseLinkingEnabled();
-    return linkGoogleSupabase(idToken);
+    return (await loadSupabaseBackend()).linkGoogle(idToken);
   }
   return linkAccount(googleCredential(idToken));
 }

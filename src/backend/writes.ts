@@ -1,4 +1,5 @@
 import { useSupabaseBackend } from './flags';
+import { loadSupabaseBackend } from './supabaseBackend';
 import {
   writeCompletionFirebase,
   applyCompletionChangeFirebase,
@@ -7,14 +8,6 @@ import {
   writeRitualPositionsFirebase,
   deleteRitualFirebase,
 } from '../firebase/writes';
-import {
-  writeCompletionSupabase,
-  applyCompletionChangeSupabase,
-  writeRitualSupabase,
-  writeRitualOrderSupabase,
-  writeRitualPositionsSupabase,
-  deleteRitualSupabase,
-} from '../supabase/writes';
 import type { CompletionChange } from '../data/completionOp';
 import type { Ritual, TimeOfDay } from '../data/rituals';
 
@@ -27,16 +20,18 @@ export const writeCompletion = (
   completedIds: string[],
 ) =>
   useSupabaseBackend
-    ? writeCompletionSupabase(uid, dateId, timeOfDay, completedIds)
+    ? loadSupabaseBackend().then((sb) => sb.writeCompletionSupabase(uid, dateId, timeOfDay, completedIds))
     : writeCompletionFirebase(uid, dateId, timeOfDay, completedIds);
 
 export const writeRitual = (ritual: Ritual, timeOfDay: TimeOfDay, position: number, uid: string) =>
   useSupabaseBackend
-    ? writeRitualSupabase(ritual, timeOfDay, position, uid)
+    ? loadSupabaseBackend().then((sb) => sb.writeRitualSupabase(ritual, timeOfDay, position, uid))
     : writeRitualFirebase(ritual, timeOfDay, position, uid);
 
 export const deleteRitual = (uid: string, id: string) =>
-  useSupabaseBackend ? deleteRitualSupabase(uid, id) : deleteRitualFirebase(uid, id);
+  useSupabaseBackend
+    ? loadSupabaseBackend().then((sb) => sb.deleteRitualSupabase(uid, id))
+    : deleteRitualFirebase(uid, id);
 
 // Both sides write the whole order in one operation (a Firestore batch, a
 // single bulk upsert). Fanning the Supabase side out into one upsert per ritual
@@ -44,13 +39,17 @@ export const deleteRitual = (uid: string, id: string) =>
 // reported failure and rolled the local order back.
 export const writeRitualOrder = (rituals: Ritual[], timeOfDay: TimeOfDay, uid: string) =>
   useSupabaseBackend
-    ? writeRitualOrderSupabase(rituals, timeOfDay, uid)
+    ? loadSupabaseBackend().then((sb) => sb.writeRitualOrderSupabase(rituals, timeOfDay, uid))
     : writeRitualOrderFirebase(rituals, timeOfDay, uid);
 
 /** Renumber a window's saved positions without rewriting any other field (SIM-238). */
 export const writeRitualPositions = (ids: string[], window: TimeOfDay, uid: string) =>
-  useSupabaseBackend ? writeRitualPositionsSupabase(ids, window, uid) : writeRitualPositionsFirebase(ids, window, uid);
+  useSupabaseBackend
+    ? loadSupabaseBackend().then((sb) => sb.writeRitualPositionsSupabase(ids, window, uid))
+    : writeRitualPositionsFirebase(ids, window, uid);
 
 /** Apply one completion tap to the server's set for its day and window (SIM-238). */
 export const applyCompletionChange = (change: CompletionChange) =>
-  useSupabaseBackend ? applyCompletionChangeSupabase(change) : applyCompletionChangeFirebase(change);
+  useSupabaseBackend
+    ? loadSupabaseBackend().then((sb) => sb.applyCompletionChangeSupabase(change))
+    : applyCompletionChangeFirebase(change);

@@ -83,6 +83,9 @@ tested: `flags.test.ts` covers unset, `'true'`, `'1'`, and production.
 - **Dynamic `import()` per backend** — rejected: the cold-start chain is imported
   unconditionally anyway, which is why `src/supabase/config.ts` instead makes *import*
   side-effect-free via a lazy `Proxy` ("IMPORT must stay side-effect-safe").
+  Superseded for the Supabase branch by Decision 033: the static imports shipped the whole
+  Supabase tree in every release bundle, so the facades now reach it through one guarded
+  dynamic import.
 - **Passing a pre-built Firebase credential through the facade** — rejected: it inverts
   the dependency, forcing every caller to know the Firebase credential type.
 
@@ -95,6 +98,7 @@ Outcomes to be documented as project evolves.
 - [Feature: Create, edit, move and delete rituals](../intent/feature-personal-ritual-editor.md)
 - [Feature: Curated ritual sets](../intent/feature-ritual-packs.md)
 - [Decision: Firestore remains the production backend; the alternate backend ships hard-disabled](007-firebase-ships-supabase-gated-off.md)
+- [Decision: The facades reach the Supabase backend through one guarded dynamic import](033-supabase-backend-out-of-the-release-bundle.md)
 - [Decision: Anonymous-first auth, persisted on device, with optional provider linking](002-anonymous-first-auth-with-optional-linking.md)
 - [Decision: Serialize writes per target, deadline every write, and order destructive replaces write-before-delete](005-serialized-writes-and-deadlines.md)
 - [Decision: Per-day completion is derived, keyed by a local-time date id, never persisted on the ritual](003-derived-day-completion-model.md)

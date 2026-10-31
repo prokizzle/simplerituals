@@ -1,6 +1,6 @@
 import { useSupabaseBackend } from './flags';
+import { loadSupabaseBackend } from './supabaseBackend';
 import { executeSwitchToPack } from '../store/packOperations';
-import { executeSwitchToPackSupabase } from '../supabase/switchPack';
 import { Ritual, TimeOfDay } from '../data/rituals';
 import { Pack } from '../data/packs';
 
@@ -13,5 +13,5 @@ export const switchToPack = (
   currentRituals: Record<TimeOfDay, Ritual[]>,
 ): Promise<{ rituals: Record<TimeOfDay, Ritual[]>; activePackId: string }> =>
   useSupabaseBackend
-    ? executeSwitchToPackSupabase(pack, uid, currentRituals)
+    ? loadSupabaseBackend().then((sb) => sb.executeSwitchToPackSupabase(pack, uid, currentRituals))
     : executeSwitchToPack(pack, uid, currentRituals);

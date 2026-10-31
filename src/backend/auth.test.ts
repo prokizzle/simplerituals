@@ -72,7 +72,8 @@ describe('ensureAuth facade', () => {
     });
     const { ensureAuth } = await import('./auth');
     const pending = ensureAuth();
-    await new Promise((resolve) => setTimeout(resolve, 0));
+    // The Supabase backend loads through a dynamic import first (SIM-210), so wait for the bind.
+    await vi.waitFor(() => expect(order).toContain('bind'));
     expect(order).toEqual(['auth', 'bind']);
     settle('done');
     await expect(pending).resolves.toBe('sb-uid');

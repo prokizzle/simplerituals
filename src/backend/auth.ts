@@ -1,9 +1,7 @@
 import { useSupabaseBackend } from './flags';
+import { loadSupabaseBackend } from './supabaseBackend';
 import { ensureAuthenticated } from '../firebase/config';
 import { resumePendingAccountMigration } from '../firebase/accountMigrationFlow';
-import { ensureSupabaseAuth } from '../supabase/auth';
-import { resumePendingAccountMerge } from '../supabase/accountMerge';
-import { ensureAppSessionBound } from '../supabase/appSessionBind';
 
 // Auth facade. Resolves the (anonymous) uid from the selected backend: Firebase
 // onAuthStateChanged/signInAnonymously by default, or Supabase anon sign-in when
@@ -22,9 +20,10 @@ import { ensureAppSessionBound } from '../supabase/appSessionBind';
 // never throws and is bounded by its timeout; release builds never reach it.
 export async function ensureAuth(): Promise<string> {
   if (useSupabaseBackend) {
-    const uid = await ensureSupabaseAuth();
-    await ensureAppSessionBound();
-    await resumePendingAccountMerge(uid);
+    const sb = await loadSupabaseBackend();
+    const uid = await sb.ensureSupabaseAuth();
+    await sb.ensureAppSessionBound();
+    await sb.resumePendingAccountMerge(uid);
     return uid;
   }
   const uid = await ensureAuthenticated();

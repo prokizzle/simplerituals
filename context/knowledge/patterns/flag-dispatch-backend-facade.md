@@ -22,7 +22,10 @@ to the facade cannot alter production behaviour.
 
 ## Pattern
 
-1. Import the flag, import both implementations.
+1. Import the flag and the shipping implementation. Reach the Supabase implementation only through
+   `loadSupabaseBackend()` (Decision 033): add the function to `src/backend/supabaseModules.ts`
+   and call it as `loadSupabaseBackend().then((sb) => sb.op(args))`. A static import of
+   `src/supabase` puts supabase-js back in the release bundle, and `supabaseBackend.test.ts` fails.
 2. Export `const op = (args) => useSupabaseBackend ? altImpl(args) : shippingImpl(args)`.
 3. Adapt any signature mismatch inside the facade, not in the store.
 4. Where the alternate implementation genuinely cannot do the job, return an explicit rejection
@@ -39,6 +42,7 @@ backwards.
 ```typescript
 // src/backend/writes.ts
 import { useSupabaseBackend } from './flags';
+import { loadSupabaseBackend } from './supabaseBackend';
 
 // Write facade. Selects the Firebase (default) or Supabase implementation per
 // flag. With the flag off the store's write path is byte-identical to today.
@@ -49,7 +53,7 @@ export const writeCompletion = (
   completedIds: string[],
 ) =>
   useSupabaseBackend
-    ? writeCompletionSupabase(uid, dateId, timeOfDay, completedIds)
+    ? loadSupabaseBackend().then((sb) => sb.writeCompletionSupabase(uid, dateId, timeOfDay, completedIds))
     : writeCompletionFirebase(uid, dateId, timeOfDay, completedIds);
 
 // NOTE (pattern doc): signature mismatch is adapted here, not in the store —

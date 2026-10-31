@@ -1,5 +1,20 @@
 # Changelog
 
+## 2026-10-31 — The flag-off Supabase backend leaves the release bundle (SIM-210)
+
+- The facades in `src/backend/` reach the Supabase implementation only through
+  `loadSupabaseBackend()` (`src/backend/supabaseBackend.ts`). It is one dynamic import under an
+  inline `process.env.NODE_ENV !== 'production'`, which Metro folds away in a production build.
+  `supabaseModules.ts` re-exports what the facades call (Decision 033).
+- Release bundle (`npx expo export`, 2026-10-31): iOS 6,635,908 → 6,019,640 B, Android 6,644,668 →
+  6,028,140 B (−9.3% each). Every `@supabase/*` package and `react-native-url-polyfill` are gone.
+  Both exports still exit 0.
+- `supabaseBackend.test.ts` fails if any file outside `src/supabase/` imports a Supabase module at
+  runtime other than through `supabaseModules.ts`, or imports `@supabase/*`.
+- `react-native-purchases-ui` was already removed in #713 (SIM-229). Nothing here.
+- No package or lockfile change: the fingerprint holds (iOS `9b005c23…`, Android `98c676c7…`),
+  so this is OTA-safe.
+
 ## 2026-10-30 — The settings switch has a 48x48 hit area and a 3:1 off state (goodparts-12n)
 
 - The hand-drawn 44x26 switch in `settings/Row.tsx` keeps its look (ADR 017; Nick kept the custom

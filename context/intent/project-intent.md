@@ -101,6 +101,7 @@ Decisions:
 - [Apple token revocation runs on a server endpoint, never in the client](../decisions/010-server-side-apple-token-revocation.md)
 - [RevenueCat for purchases, allowlisted to one lifetime product, bound to the account uid](../decisions/011-revenuecat-lifetime-only-and-uid-bound.md)
 - [Track the purchase funnel with RevenueCat impressions and scrubbed Sentry logs](../decisions/032-purchase-funnel-telemetry.md)
+- [The facades reach the Supabase backend through one guarded dynamic import](../decisions/033-supabase-backend-out-of-the-release-bundle.md)
 - [One pure function decides which parts of the day are unlocked](../decisions/012-window-gate-single-source-of-truth.md)
 - [Reminders are on-device only, replaced wholesale, with a switch that reports the OS state](../decisions/013-on-device-reminders.md)
 - [Configuration self-disables its feature, and a build-time preflight blocks a misconfigured release](../decisions/014-env-and-build-config-self-disable.md)
