@@ -1,5 +1,19 @@
 # Changelog
 
+## 2026-10-31 — Notifications denied: the alert offers Open Settings instead of a dead-end OK (goodparts-n8y)
+
+- When the OS has denied notification permission, the "Notifications are off" alert in
+  `useNudgesToggle` offered only OK, and `Linking.openSettings` was used nowhere. It now offers
+  "Not now" and "Open Settings", which opens the app's page in device settings.
+- Coming back from settings with permission granted turns nudges on without a second tap: the hook
+  watches `AppState` for the next `active` after "Open Settings", reads the OS state through the new
+  `hasNotificationPermission()` in `scheduler.ts` (a read, never a request, so the one-prompt rule
+  holds) and runs the same schedule-then-flip path a tap would, under the reminder lock. Coming
+  back without permission leaves the switch off and shows nothing more. "Not now" arms nothing.
+- Tests: both buttons, the foreground that turns nudges on, the one that does not, the ignored
+  background transition, a failed schedule after returning, listener removal, and the scheduler's
+  read-only check. ADR 013 records the outcome; the gentle-nudges feature intent carries the criterion.
+- JS only: iOS `9b005c23…` (93 sources) and Android `98c676c7…` (96) fingerprints unchanged. OTA-safe.
 ## 2026-10-31 — Back navigation: Android Back in onboarding, Settings as a dismissable sheet, predictive back stays off (goodparts-rp3)
 
 - Android system Back in onboarding returns to the previous step while there is one, mirroring the
@@ -33,8 +47,6 @@
   through onboarding) are left for TestFlight and an Android build; `docs.expo.dev` and
   `reactnative.dev` were not reachable from the worker, so the behaviour above is read from the
   installed RN 0.86.3 sources.
-- JS only: iOS `9b005c23…` (93 sources) and Android `98c676c7…` (96) fingerprints unchanged. OTA-safe.
-
 ## 2026-10-31 — Reminder switches tell the truth: window rows while nudges are off, nudges before it loads (goodparts-hx1)
 
 - The per-window reminder switches read the saved window set and ignored the master switch, so
@@ -48,8 +60,6 @@
   are off, enabled and uncaptioned while on; SettingsView disabling the master switch until loaded
   and handing the rows the master value. ADR 013 records the outcome; the gentle-nudges feature
   intent carries both criteria.
-- JS only: iOS `9b005c23…` (93 sources) and Android `98c676c7…` (96) fingerprints unchanged. OTA-safe.
-
 ## 2026-10-31 — VoiceOver hears the status messages and each onboarding step (goodparts-a7s)
 
 - `CompletionSyncBanner` and `StartupErrorView` speak when they appear, through
@@ -82,8 +92,6 @@
 - `expo-apple-authentication` was already a dependency; no package, lockfile or native change.
   The suite stubs its native button and asserts the props the sheet hands it.
 - A device check that the official logo renders is left for TestFlight.
-- JS only: iOS `9b005c23…` (93 sources) and Android `98c676c7…` (96) fingerprints unchanged. OTA-safe.
-
 ## 2026-10-31 — Banners, the editor and the onboarding footer respect the insets and the keyboard (goodparts-bfp)
 
 - `UpdateBanner` pads its top by the safe-area inset, so it no longer renders under the status bar
@@ -102,7 +110,6 @@
 - The test stub for react-native-safe-area-context now exports `SafeAreaInsetsContext`, and its
   `useSafeAreaInsets` reads it, so a suite can supply real insets through the provider.
 - JS only: iOS `9b005c23…` (93 sources) and Android `98c676c7…` (96) fingerprints unchanged. OTA-safe.
-
 ## 2026-10-31 — The release-bundle guard reads both quote styles, extensions and dynamic imports (goodparts-bg0)
 
 - The boundary scanner in `supabaseBackend.test.ts` read only single-quoted specifiers, and missed
@@ -112,7 +119,6 @@
   a bare directory to its index). Only `supabaseBackend.ts` may load the barrel by dynamic
   import. Fixture cases cover each form.
 - Test and docs only. OTA-safe.
-
 ## 2026-10-31 — The release-bundle guard also catches re-exports and the barrel (goodparts-2pc)
 
 - `supabaseBackend.test.ts` checked only `import … from '…/supabase/x'`. A static import of
@@ -121,7 +127,6 @@
   `export … from`, a bare `import`, and `require`, for `src/supabase`, `supabaseModules.ts` and
   `@supabase/*`. Fixture cases show each bypass is caught and that type-only forms still pass.
 - Test and docs only. OTA-safe.
-
 ## 2026-10-31 — The flag-off Supabase backend leaves the release bundle (SIM-210)
 
 - The facades in `src/backend/` reach the Supabase implementation only through
@@ -136,7 +141,6 @@
 - `react-native-purchases-ui` was already removed in #713 (SIM-229). Nothing here.
 - No package or lockfile change: the fingerprint holds (iOS `9b005c23…`, Android `98c676c7…`),
   so this is OTA-safe.
-
 ## 2026-10-30 — The settings switch has a 48x48 hit area and a 3:1 off state (goodparts-12n)
 
 - The hand-drawn 44x26 switch in `settings/Row.tsx` keeps its look (ADR 017; Nick kept the custom
@@ -149,7 +153,6 @@
 - `Row.test.tsx` pins the hit area, the off and on track colours, and the hit area on a disabled
   switch. `colors.test.ts` checks the ratios. Run against the old Row, 3 of the new tests fail.
 - JS only, so it ships as an OTA update.
-
 ## 2026-10-30 — The check ring, tier denominator and calendar numbers clear WCAG contrast (goodparts-2j8)
 
 - New token `Colors.checkRing` (`#7D7A77`): the unchecked ring is 3.99:1 on surface and 3.56:1 on
@@ -164,7 +167,6 @@
 - `colors.test.ts` catches accent-alpha text colours (`accent + '59'`, `rgba(74,122,78,…)`) and
   checks each new value's ratio. Run against the old components, 4 of its tests fail.
 - JS only, so it ships as an OTA update.
-
 ## 2026-10-23 — The Supabase session binds to app=simplerituals (SIM-236)
 
 - New `src/supabase/sessionBind.ts`, with `sessionBindAnswer.ts`, `sessionBindTypes.ts`,
@@ -183,7 +185,6 @@
 - Dormant in release builds: `useSupabaseBackend` is false in production, and
   `appSessionBind.ts` then creates nothing and answers `not-bound` without touching supabase-js.
   JS only, so OTA-safe; no package or lockfile change.
-
 ## 2026-10-18 — Radius and elevation ladders; no inline radius or shadow literals (SIM-197)
 
 - `Radius` is now one ladder: `xs 8, sm 12, md 16, lg 20, xl 28` plus `pill`, which draws any
@@ -201,7 +202,6 @@
   listed in the PR with before/after/diff simulator shots. Today, the ritual sheet, Settings and
   the paywall are pixel-identical apart from those values.
 - `src/` only: the runtime stays 9b005c23.
-
 ## 2026-10-18 — Ritual read-back is checked, not cast (SIM-206)
 
 - `backend/ritualShape.ts` checks each ritual document at the read boundary, for both backends
@@ -235,7 +235,6 @@
 - Move content-key and sensitive-parameter policy to `sentryScrubPolicy.ts`, matching the
   GoodParts authority. The existing Sentry scrubber exports remain unchanged.
 - The parity test checks that this policy module stays byte-identical to GoodParts.
-
 ## 2026-10-17 — iOS builds pinned to Xcode 26.6; build 30 crashed on launch on iOS 27 (SIM-241)
 
 - Build 30 (1.0.3, EAS eb06c57b) crashed at launch on iOS 27: `EXC_BREAKPOINT` in UIKit
@@ -254,7 +253,6 @@
   expo ≥ 57.0.23), or SDK 58. Unpin only together with that change.
 - GoodParts, BecomingOne and Shanks Awareness get the same pin at their next store build
   (GOO-1142, BOI-49, SAT-154); pinning them now would cut OTA to their shipped builds.
-
 ## 2026-10-16 — Local storage failures are reported, not swallowed (SIM-207)
 
 - The six best-effort AsyncStorage catches in `notifications/prefs.ts` and
@@ -290,7 +288,6 @@
   chevron when the row has no action, so the locked row does not look tappable.
 - A new control, so it ships in a reviewed store build, not by OTA (AGENTS.md). JS only; the
   fingerprint is unchanged.
-
 ## 2026-10-16 — Full-day buyers get a reminder for each part of the day (SIM-241)
 
 - Bug: onboarding saved only its first ritual's window as on (`selectedWindows = new Set([preview.window])`),
@@ -311,7 +308,6 @@
   runtime. Reaching 1.0.2 (`37a1a390` / `dcf36746`) needs a backport OTA.
 - Not here: the per-window switch in Settings. A new control is a feature, so it ships in a store
   build, not by OTA (AGENTS.md "Never use OTA to ship features"); it follows separately.
-
 ## 2026-10-16 — NEXT RITUAL follows tier order; postpone stays in its tier; Today opens on the clock (SIM-238)
 
 - One order for Today: Must, Should, Could (then Won't), and list position inside a tier.
@@ -370,7 +366,6 @@
 - JS only. Fingerprint unchanged against main: iOS `3c8fc938c45bd8b3210eb040cd0bf5b14ed83eee`
   (93 sources), Android `9f4fa72c85ff83d7d27f87a4d4cc1751b5014e86` (96), measured before and after.
   Ships by OTA on that runtime.
-
 ## 2026-10-16 — Unused xstate machine and both xstate packages removed (SIM-204)
 
 - `src/machines/ritualMachine.ts` and its test are deleted. Nothing imported the machine; it kept
@@ -383,7 +378,6 @@
   (93 sources), Android `9f4fa72c85ff83d7d27f87a4d4cc1751b5014e86` (96). Simple Rituals' fingerprint
   hashes native modules' `package.json`, the `scripts` field and react-native, not the lockfile, and
   neither package is native. So this can ship by OTA.
-
 ## 2026-10-16 — A locked part of the day says so to a screen reader (SIM-201)
 
 - The Today header's segment buttons were labelled only "afternoon segment"; the lock icon was the
@@ -400,14 +394,12 @@
 
 - `expo.version` 1.0.3 for the store build that ships the Expo 57 patch refresh and react-native-purchases 10.12.2 (GOO-1077) and supabase-js 2.117.3 (GOO-1080). Simple Rituals needed no GOO-1076 lockfile fix, and GOO-1082 (the firebase uninstall) is GoodParts-only. Build numbers come from EAS (`appVersionSource: remote`, `autoIncrement`).
 - Store build, not OTA: the version and those dependency changes all move the runtime fingerprint.
-
 ## 2026-10-12 — @supabase/supabase-js 2.116.0 → 2.117.3 (GOO-1080)
 
 - Exact pin and lockfile move to 2.117.3 with every other home (root changelog). This
   change leaves the fingerprint where GOO-1077 put it (entry below): iOS
   `20409e5b642ddb57a595b6b9d15fbea60433f037`, Android `0ae7dffba972c3aa0e4b988ebf8e65164a399768`,
   measured before and after. It ships with GOO-1077's store build.
-
 ## 2026-10-12 — Expo 57 patch refresh and react-native-purchases 10.12.2, store build (GOO-1077)
 
 - `npx expo install expo@~57.0.28 --fix`, then `expo install --check` is clean. Every package stays
@@ -430,7 +422,6 @@
   `dcf3674669c0d152568825c4b1eb4b6e2f0a5467` (96) → `0ae7dffba972c3aa0e4b988ebf8e65164a399768`
   (96). **Store build, not OTA:** submit both store builds before any OTA targets the new runtime.
 - Typecheck and vitest pass (125 files, 1,183 tests).
-
 ## 2026-10-08 — No account id reaches Sentry, and tests hold it (GOO-1016)
 
 - Simple Rituals already sent Sentry no account id (`sendDefaultPii` false, no `Sentry.setUser`;
@@ -441,14 +432,12 @@
   `beforeSendLog`; a test now pins it. Native crash reports and release-health sessions still carry
   Sentry's per-install installation id; decision 023's amendment lists exactly what reaches Sentry.
   JS only under `src/`: no `app.json`, version or `package.json` change, so OTA-safe.
-
 ## 2026-10-03 — Sentry scrubber preserves untouched event arrays
 
 - `src/observability/sentryScrub.ts` takes the GoodParts authority's internal array mapper, as its
   parity test requires. Exception values, request query pairs, spans and breadcrumbs keep their
   original arrays whenever none of their children need filtering.
   
-
 ## 2026-10-04 — Measure the lifetime purchase funnel (SIM-242)
 
 - Each visible full-day paywall presentation records a RevenueCat custom impression. Sentry records
@@ -458,7 +447,6 @@
 - Updated the two Simple Rituals App Store Connect vendor numbers in RevenueCat to `94027869`.
 - JS and dashboard configuration only: no dependencies or native config changed. iOS runtime
   `37a1a390…` and Android runtime `dcf36746…` remain unchanged.
-
 ## 2026-10-02 — Deleting an account returns to first run with a fresh account (SIM-246)
 
 - Bug: after Settings → Delete account (anonymous or Apple), the app stayed on an empty rituals
@@ -471,7 +459,6 @@
   no current user after the delete).
 - JS only: iOS runtime `37a1a390…` and Android `dcf36746…` are unchanged, the 1.0.2 (build 28) line,
   so it can ship as an OTA.
-
 ## 2026-10-01 — Android launch prep: anonymous-only, Play key preflight, native config
 
 - **Preflight requires the Play key.** `scripts/production-preflight.mjs` now fails an Android
@@ -506,7 +493,6 @@
   denylist, after the GoodParts copy (parity test). The migration-journal reports passed
   `{ uid, … }` into `extra`, which would have put User IDs under Analytics on the Play Data
   safety form. Exact key only: `ritualId`, `sourceUid` and the rest stay readable.
-
 ## 2026-09-30
 
 - **Scrubber sanitizes spans and the transaction request; `email` is content (GOO-877).**
@@ -643,7 +629,6 @@
   `action=write-review`, which is Apple's recommended target for a button. The old fallback opened
   the plain product page. A missing URL now explains itself instead of alerting with an empty
   message. The rationed sheet is left to app-initiated asks.
-
 ## 2026-09-29
 
 - **The Today feed, Today tab and Packs view stop re-rendering on unrelated store writes (SIM-203).**
@@ -676,7 +661,6 @@
   fails the check. No area is excluded on purpose. The 0%-covered files (`revenuecat/provider.tsx`,
   `hooks/useTodayFeed.ts`, `components/StatsView.tsx` and a few small ones) are real gaps, not
   flag-off exemptions.
-
 ## 2026-09-26
 
 - **Welcome no longer promises a starter list while packs ship off by default (SIM-222).**
@@ -724,7 +708,6 @@
   can emit and collapses everything else to `unknown`, so a custom name cannot
   leave the device in the synthesized failure detail or Sentry
   `extra.errorType`.
-
 ## 2026-09-27
 
 - **SIM-198: Simple Rituals now honors the OS reduce-motion preference.**
@@ -775,7 +758,6 @@
   that only showed "Deletion unavailable". That catch now reports through
   `reportDeletionFailure('unknown', …)` before alerting, so the last remaining
   pre-delete refusal is observable in Sentry without widening the payload.
-
 ## 2026-09-24
 
 - **Version 1.0.1.** App Store Connect accepts no more builds for 1.0.0 once it is released, so
@@ -802,7 +784,6 @@
   moving an empty library.
 - JS only, and the runtime version is unchanged (`40c58aba…`), so it can reach build 24 as an OTA
   published from `fa32e0c9` (see the 1.0.1 entry above).
-
 ## 2026-09-26
 
 - **Account deletion now settles the whole remote sweep before failing (SIM-219).** `deleteAllUserData`
@@ -810,7 +791,6 @@
   remaining subcollections were even attempted. The sweep now waits for every issued delete in each
   subcollection to settle, keeps going, and then rethrows the first failure. The app still reports
   "Deletion incomplete", but a retry no longer starts from an avoidably shorter list.
-
 ## 2026-09-23
 
 - Account deletion for Apple-linked people stopped working in the shipped app: every Cloud
@@ -824,13 +804,11 @@
 - The rules suite's deletion sweep now lists each collection before deleting from it, as
   `dataReset.ts` does. Audit finding F5 records that profile owner-delete lets the owner reset
   the server-managed profile fields, which nothing reads today.
-
 ## 2026-09-22
 
 - Google sign-in now self-disables unless the current platform's OAuth client ID is configured.
 - Reminder cancellation now serializes with rescheduling, so an in-flight schedule cannot outlive a disable or account deletion.
 - Onboarding Skip now shares the terminal-write guard and stays accessibly disabled until setup persistence finishes.
-
 ## [Current State] - Context Mesh Added
 
 ### Existing Features (documented)
@@ -913,11 +891,9 @@
 *This changelog documents the state when Context Mesh was added.*
 
 *Future changes will be tracked below.*
-
 ## Related
 
 - [Project Intent](../intent/project-intent.md)
-
 ## Status
 - **Created**: 2026-08-04 (Phase: Intent)
 - **Status**: Active
@@ -926,7 +902,6 @@
   Entries for future work are appended beneath the footer above.
 
 ---
-
 ## 2026-08-05 — One Today hero
 
 ### Removed
@@ -948,7 +923,6 @@ which is the one thing minimalist products hold stable. Recorded in
   `rn-web-component-test` patterns, all referenced components or code that no longer exist.
 
 ---
-
 ## 2026-08-05 — Four-step onboarding
 
 ### Changed
@@ -968,7 +942,6 @@ uncommitted work, so they ran ahead of `main`. This entry is the point where the
 catches up with them; no rewrite was needed.
 
 ---
-
 ## 2026-08-05 — Brand mark and launch screen
 
 ### Changed
@@ -996,7 +969,6 @@ along with the rule they share: for anything whose only correct output is visual
 preview is not evidence.
 
 ---
-
 ## 2026-08-05 — Pre-submission audit fixes
 
 ### Changed
@@ -1049,7 +1021,6 @@ That a real error symbolicates end-to-end in Sentry. The bundle now carries a de
 upload is enabled, but only a triggered error on a shipped build proves the full chain.
 
 ---
-
 ## 2026-08-06 — Ritual editor toolbar, Feather icons
 
 ### Changed
@@ -1079,7 +1050,6 @@ Two test-infrastructure notes, both the same shape as the Sentry stub:
   shown. `aria-hidden` keeps it out of accessible names, which is what the `Row` tests assert.
 
 ---
-
 ## 2026-08-07 — EAS Update
 
 ### Added
@@ -1134,7 +1104,6 @@ published to its channel and observed to arrive. Build 22 and earlier can never 
   cannot be quietly reversed. 15 new tests, suite 522 → 537.
 
 ---
-
 ## 2026-08-07 — Settings footer
 
 ### Changed
@@ -1146,7 +1115,6 @@ published to its channel and observed to arrive. Build 22 and earlier can never 
   `/Expo SDK/i` does. Verified both fail if the string is put back.
 
 ---
-
 ## 2026-08-07 — App Store listing, and three defects the listing audit surfaced
 
 ### Changed

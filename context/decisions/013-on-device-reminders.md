@@ -122,6 +122,14 @@ precede the read. The per-window rows take the master value as `nudgesOn`; while
 disabled and captioned "These apply once Gentle nudges is on.", because the saved window set is a
 preference, not a schedule, and the switches had been reading it as one.
 
+The denied alert offers `Open Settings` (`Linking.openSettings()`) and `Not now` instead of a
+dead-end OK (goodparts-n8y, 2026-10-31). Leaving for settings arms a ref; the hook's `AppState`
+listener, on the next `active`, reads the OS state through `hasNotificationPermission()` (a read,
+never a request, so the one-prompt rule holds) and, if granted, runs the same schedule-then-flip
+path a tap would, under the reminder lock. Not granted leaves the switch off with no further
+alert. The switch still reports the OS, it never promises it: it moves only after the reschedule
+resolves.
+
 ## Related
 - [Project Intent](../intent/project-intent.md)
 - [Feature: Gentle nudges](../intent/feature-gentle-reminders.md)

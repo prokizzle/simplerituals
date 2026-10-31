@@ -12,7 +12,12 @@ const h = vi.hoisted(() => ({
   report: vi.fn((..._a: unknown[]) => {}),
 }));
 
-vi.mock('react-native', () => ({ Platform: { OS: 'ios' }, Alert: { alert: (...a: unknown[]) => h.alert(...a) } }));
+vi.mock('react-native', () => ({
+  Platform: { OS: 'ios' },
+  Alert: { alert: (...a: unknown[]) => h.alert(...a) },
+  // useNudgesToggle watches the foreground for a return from device settings (goodparts-n8y).
+  AppState: { addEventListener: () => ({ remove: () => {} }) },
+}));
 vi.mock('expo-notifications', () => ({
   setNotificationHandler: vi.fn(),
   getPermissionsAsync: async () => ({ granted: true }),

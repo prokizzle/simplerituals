@@ -1,7 +1,8 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
-import { Alert } from 'react-native';
+import { Alert, AppState, Linking } from 'react-native';
 import {
   ensureNotificationPermission,
+  hasNotificationPermission,
   rescheduleWindowReminders,
   cancelAllReminders,
   filterUnlockedWindows,
@@ -10,6 +11,7 @@ import { getNotificationsEnabled, setNotificationsEnabled, getEnabledWindows } f
 import { withReminderLock } from './reminderLock';
 import { useRevenueCat } from '../revenuecat/provider';
 import { isRevenueCatConfigured } from '../revenuecat/config';
+import { reportHandledError } from '../utils/reportHandledError';
 
 interface NudgesToggle {
   nudges: boolean;
@@ -26,6 +28,9 @@ export function useNudgesToggle(): NudgesToggle {
   const { isPro } = useRevenueCat();
   // Guards against overlapping runs from rapid taps (stale `nudges` captures).
   const inFlight = useRef(false);
+  // Set when the person leaves for device settings from the denied alert; the next foreground
+  // checks whether they granted permission there (goodparts-n8y).
+  const awaitingSettings = useRef(false);
 
   /** Saved preferences minus any window the paywall would refuse to open. */
   const unlockedWindows = useCallback(
@@ -43,6 +48,53 @@ export function useNudgesToggle(): NudgesToggle {
     return () => {
       active = false;
     };
+  }, []);
+
+  /** Schedule, then flip on. Only marks enabled once scheduling actually succeeds, so the
+   *  toggle never claims reminders are on while none are scheduled. */
+  const enable = useCallback(async () => {
+    try {
+      await rescheduleWindowReminders(await unlockedWindows());
+      setNudges(true);
+      await setNotificationsEnabled(true);
+    } catch {
+      setNudges(false);
+      await setNotificationsEnabled(false);
+      Alert.alert('Couldn’t enable reminders', 'Please try again.');
+    }
+  }, [unlockedWindows]);
+
+  // Back from device settings: if permission is now granted, finish the turn-on the person
+  // started, without a second tap. The OS state is read, never requested again. Without it the
+  // switch stays off, which is the truth, and nothing nags.
+  useEffect(() => {
+    const subscription = AppState.addEventListener('change', (state) => {
+      if (state !== 'active' || !awaitingSettings.current) return;
+      awaitingSettings.current = false;
+      if (inFlight.current) return;
+      inFlight.current = true;
+      void withReminderLock(async () => {
+        if (await hasNotificationPermission()) await enable();
+      })
+        .catch((error: unknown) => {
+          // enable() handles its own failures; this is the permission read. The switch stays
+          // off, which is the truth, and a tap still works afterwards.
+          reportHandledError('Notification permission not read after settings', error);
+          Alert.alert('Couldn’t enable reminders', 'Please try again.');
+        })
+        .finally(() => {
+          inFlight.current = false;
+        });
+    });
+    return () => subscription.remove();
+  }, [enable]);
+
+  const openDeviceSettings = useCallback(() => {
+    awaitingSettings.current = true;
+    Linking.openSettings().catch((error: unknown) => {
+      awaitingSettings.current = false;
+      reportHandledError('Device settings did not open', error);
+    });
   }, []);
 
   const toggleNudges = useCallback(async () => {
@@ -71,25 +123,19 @@ export function useNudgesToggle(): NudgesToggle {
       Alert.alert(
         'Notifications are off',
         'Enable notifications for Simple Rituals in your device settings to get gentle nudges.',
+        [
+          { text: 'Not now', style: 'cancel' },
+          { text: 'Open Settings', onPress: openDeviceSettings },
+        ],
       );
       return;
     }
-    // Only mark enabled once scheduling actually succeeds, so the toggle never
-    // claims reminders are on while none are scheduled.
-    try {
-      await rescheduleWindowReminders(await unlockedWindows());
-      setNudges(true);
-      await setNotificationsEnabled(true);
-    } catch {
-      setNudges(false);
-      await setNotificationsEnabled(false);
-      Alert.alert('Couldn’t enable reminders', 'Please try again.');
-    }
+    await enable();
     });
     } finally {
       inFlight.current = false;
     }
-  }, [nudges, loaded, unlockedWindows]);
+  }, [nudges, loaded, enable, openDeviceSettings]);
 
   return { nudges, loaded, toggleNudges };
 }

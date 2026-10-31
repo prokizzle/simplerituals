@@ -27,6 +27,7 @@ import {
   rescheduleWindowReminders,
   cancelAllReminders,
   ensureNotificationPermission,
+  hasNotificationPermission,
   filterUnlockedWindows,
   WINDOW_START,
 } from './scheduler';
@@ -137,6 +138,23 @@ describe('ensureNotificationPermission', () => {
   it('does not re-prompt when permission is permanently denied', async () => {
     getPermMock.mockResolvedValue({ granted: false, canAskAgain: false });
     expect(await ensureNotificationPermission()).toBe(false);
+    expect(reqPermMock).not.toHaveBeenCalled();
+  });
+});
+
+describe('hasNotificationPermission', () => {
+  beforeEach(() => {
+    getPermMock.mockReset();
+    reqPermMock.mockReset();
+  });
+
+  it('reports the OS state without prompting', async () => {
+    // The check after someone returns from device settings (goodparts-n8y): it must never turn
+    // into a second permission prompt, whatever canAskAgain says.
+    getPermMock.mockResolvedValue({ granted: false, canAskAgain: true });
+    expect(await hasNotificationPermission()).toBe(false);
+    getPermMock.mockResolvedValue({ granted: true, canAskAgain: false });
+    expect(await hasNotificationPermission()).toBe(true);
     expect(reqPermMock).not.toHaveBeenCalled();
   });
 });

@@ -80,6 +80,14 @@ export async function ensureNotificationPermission(): Promise<boolean> {
   return requested.granted;
 }
 
+/**
+ * Whether the OS allows notifications right now. Reads only, never prompts: it is the check made
+ * when someone returns from device settings, and the permission request is made once.
+ */
+export async function hasNotificationPermission(): Promise<boolean> {
+  return (await Notifications.getPermissionsAsync()).granted;
+}
+
 async function ensureAndroidChannel(): Promise<void> {
   if (Platform.OS !== 'android') return;
   await Notifications.setNotificationChannelAsync('reminders', {
