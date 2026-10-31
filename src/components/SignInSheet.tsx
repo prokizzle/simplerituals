@@ -7,6 +7,7 @@ import {
   ActivityIndicator
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import * as AppleAuthentication from 'expo-apple-authentication';
 import { Touchable } from './Touchable';
 import { Colors } from '../design-tokens/colors';
 import { HitTarget, Radius } from '../design-tokens/spacing';
@@ -39,6 +40,11 @@ export function SignInSheet({ visible, onClose, onAccountRestored }: SignInSheet
   const appleEnabled = appleAvailable && linkingActive;
   const googleEnabled = isGoogleConfigured && linkingActive;
   const noProviders = !appleEnabled && !googleEnabled;
+  // The native button has no `disabled` prop, so the busy state is enforced here
+  // (and by `pointerEvents: 'none'` in the busy style) rather than by the view.
+  const handleApplePress = () => {
+    if (!busy) void signInApple();
+  };
 
   return (
     <Modal
@@ -64,18 +70,24 @@ export function SignInSheet({ visible, onClose, onAccountRestored }: SignInSheet
             Link an account so your rituals and history survive a reinstall or a new phone.
           </Text>
           {busy && <ActivityIndicator color={Colors.accent} style={styles.spinner} />}
+          {/* Apple's own ASAuthorizationAppleIDButton: official logo, approved title, Apple's
+              localisation. A hand-built button with the U+F8FF glyph drawn in DM Sans was neither HIG-
+              nor App-Review-safe. The one deliberate exception to the Touchable primitive
+              (decision 030, Outcomes). Height matches GoogleSignInButton; the colour and radius
+              go through buttonStyle/cornerRadius because the view ignores them in `style`. */}
           {appleEnabled && (
-            <Touchable
-              style={[styles.btn, styles.apple]}
-              onPress={signInApple}
-              disabled={busy}
+            <AppleAuthentication.AppleAuthenticationButton
+              buttonType={AppleAuthentication.AppleAuthenticationButtonType.CONTINUE}
+              buttonStyle={AppleAuthentication.AppleAuthenticationButtonStyle.BLACK}
+              cornerRadius={Radius.sm}
+              style={[styles.btn, busy && styles.busy]}
+              onPress={handleApplePress}
               accessibilityRole="button"
               accessibilityLabel="Link your account with Apple"
               accessibilityState={{ disabled: busy, busy }}
               aria-busy={busy}
-            >
-              <Text style={styles.appleText}> Continue with Apple</Text>
-            </Touchable>
+              aria-disabled={busy}
+            />
           )}
           {googleEnabled && <GoogleSignInButton signIn={providerSignIn} />}
           {noProviders && (
@@ -95,8 +107,9 @@ const styles = StyleSheet.create({
   body: { flex: 1, paddingHorizontal: 28, paddingTop: 12 },
   sub: { color: Colors.textMuted, marginTop: 8, marginBottom: 28 },
   spinner: { marginBottom: 16 },
-  btn: { height: 52, borderRadius: Radius.sm, alignItems: 'center', justifyContent: 'center', marginBottom: 12 },
-  apple: { backgroundColor: '#000' },
-  appleText: { color: '#fff', fontFamily: Typography.bodyMedium.fontFamily, fontSize: 16, fontWeight: '600' },
+  // The native view needs an explicit width and height to appear at all.
+  btn: { height: 52, width: '100%', marginBottom: 12 },
+  // Same disabled treatment as the Touchable primitive (decision 030), plus no hit-testing.
+  busy: { opacity: 0.45, pointerEvents: 'none' },
   note: { color: Colors.textMuted, marginTop: 8 },
 });

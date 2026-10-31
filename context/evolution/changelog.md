@@ -1,5 +1,21 @@
 # Changelog
 
+## 2026-10-31 — Sign in with Apple uses Apple's own button (goodparts-5if)
+
+- `SignInSheet` renders `AppleAuthentication.AppleAuthenticationButton` (type CONTINUE, style
+  BLACK, `cornerRadius: Radius.sm`) in place of a black `Touchable` that drew the U+F8FF
+  private-use glyph in DM Sans as the logo. Apple's HIG and App Review expect the system button
+  or Apple's logo asset; this is the system button, so the logo, title and localisation are
+  Apple's. Height stays 52, the Google button's.
+- The accessibility label ("Link your account with Apple"), role and busy/disabled state travel
+  as View accessibility props. The native view has no `disabled`, so a tap during an in-flight
+  sign-in is ignored in the handler and the busy style sets `pointerEvents: 'none'` with the
+  primitive's 0.45 opacity. Decision 030 records the exception.
+- `expo-apple-authentication` was already a dependency; no package, lockfile or native change.
+  The suite stubs its native button and asserts the props the sheet hands it.
+- A device check that the official logo renders is left for TestFlight.
+- JS only: iOS `9b005c23…` (93 sources) and Android `98c676c7…` (96) fingerprints unchanged. OTA-safe.
+
 ## 2026-10-31 — Banners, the editor and the onboarding footer respect the insets and the keyboard (goodparts-bfp)
 
 - `UpdateBanner` pads its top by the safe-area inset, so it no longer renders under the status bar

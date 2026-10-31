@@ -88,6 +88,18 @@ device smoke flow query.
   reduce-motion preference. The tint remains, but the scale transform disappears when
   reduced motion is on, so the app's default tap affordance no longer bypasses the
   accessibility preference on every press.
+- 2026-10-31 (goodparts-5if): **one deliberate exception.** The sign-in sheet's Apple
+  button is `AppleAuthenticationButton` from the already-installed
+  `expo-apple-authentication`, not a `Touchable`. Apple's HIG and App Review want the
+  system `ASAuthorizationAppleIDButton` (or Apple's logo asset); the primitive drew the
+  U+F8FF private-use glyph in DM Sans, which is neither. The call site keeps the house
+  contract by other means: `accessibilityRole`, `accessibilityLabel` and
+  `accessibilityState` go on the view as `ViewProps`, the busy state is enforced in the
+  press handler and with `pointerEvents: 'none'` (the native view has no `disabled`), and
+  the disabled look reuses the primitive's `opacity: 0.45`. Colour and radius go through
+  `buttonStyle` and `cornerRadius`, because the view ignores both in `style`. This does not
+  reopen the library question in Decision 017: the component is Apple's own, mandated
+  control, not a styling library.
 
 ## Related
 - [Project Intent](../intent/project-intent.md)

@@ -11,6 +11,7 @@ People change phones, reinstall apps and lose devices, and a streak-based produc
 - [ ] Settings hides the invitation once a sign-in has been linked, so tapping it can never produce a confusing failure.
 - [ ] Linking preserves every ritual, completion and preference created beforehand — nothing is reset and setup is not repeated.
 - [ ] A sign-in method appears only when it can actually complete in this build and on this device; when none can, a plain note says sign-in is not available yet.
+- [ ] The Apple option is Apple's own "Continue with Apple" button, with the official logo, title and localisation, at the same size as the Google option.
 - [ ] A busy indicator shows while a sign-in is in progress and the buttons are disabled; the sheet can be closed at any time without linking.
 - [ ] Dismissing the provider prompt leaves everything unchanged and shows no error message.
 - [ ] A genuine failure shows a plain "could not sign in, please try again" message and returns the sheet to a usable state rather than leaving it spinning.

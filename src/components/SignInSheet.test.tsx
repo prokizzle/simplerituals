@@ -1,6 +1,30 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { render, screen, waitFor, fireEvent } from '@testing-library/react';
+import { StyleSheet } from 'react-native';
+import type { AppleAuthenticationButtonProps } from 'expo-apple-authentication';
 import { SignInSheet } from './SignInSheet';
+import { Radius } from '../design-tokens/spacing';
+
+// expo-apple-authentication's button is a native view (requireNativeViewManager) that
+// cannot evaluate under jsdom. The stub records the props the sheet hands it and
+// renders a labelled button so the press path can be driven; the enums carry the
+// package's real values so the type/style assertions mean something.
+const appleButton = vi.hoisted(() => ({ lastProps: null as AppleAuthenticationButtonProps | null }));
+vi.mock('expo-apple-authentication', async () => {
+  const React = await import('react');
+  return {
+    AppleAuthenticationButtonType: { SIGN_IN: 0, CONTINUE: 1, SIGN_UP: 2 },
+    AppleAuthenticationButtonStyle: { WHITE: 0, WHITE_OUTLINE: 1, BLACK: 2 },
+    AppleAuthenticationButton: (props: AppleAuthenticationButtonProps) => {
+      appleButton.lastProps = props;
+      return React.createElement('button', {
+        type: 'button',
+        'aria-label': props.accessibilityLabel,
+        onClick: props.onPress,
+      });
+    },
+  };
+});
 
 // Mirror expo-auth-session's real behaviour: on iOS the Google provider throws
 // synchronously during render when iosClientId is undefined. This is the exact
@@ -55,7 +79,7 @@ describe('SignInSheet', () => {
       const { queryByText } = render(<SignInSheet visible onClose={vi.fn()} />);
       // Wait for the async Apple-availability effect to settle.
       await waitFor(() => expect(queryByText(/isn’t available/)).toBeTruthy());
-      expect(queryByText(/Continue with Apple/)).toBeNull();
+      expect(screen.queryByRole('button', { name: 'Link your account with Apple' })).toBeNull();
     } finally {
       apple.available = false;
       flags.useSupabaseBackend = false;
@@ -73,10 +97,54 @@ async function renderWithApple() {
   return waitFor(() => screen.getByRole('button', { name: APPLE }));
 }
 
+/** The Google button's height (GoogleSignInButton `btn`), which the Apple button has to match. */
+const GOOGLE_BUTTON_HEIGHT = 52;
+
+describe('SignInSheet Apple button', () => {
+  afterEach(() => {
+    apple.available = false;
+    apple.signIn.mockReset();
+    appleButton.lastProps = null;
+  });
+
+  // Apple's HIG and App Review expect the system button (or Apple's logo asset). A
+  // hand-built Touchable with the U+F8FF private-use glyph drawn in DM Sans is neither.
+  it("renders Apple's own Continue button in black, with the house corner radius", async () => {
+    await renderWithApple();
+    const props = appleButton.lastProps;
+    expect(props).not.toBeNull();
+    expect(props?.buttonType).toBe(1); // AppleAuthenticationButtonType.CONTINUE
+    expect(props?.buttonStyle).toBe(2); // AppleAuthenticationButtonStyle.BLACK
+    expect(props?.cornerRadius).toBe(Radius.sm);
+  });
+
+  it('sits at the same height as the Google button', async () => {
+    await renderWithApple();
+    const style = StyleSheet.flatten(appleButton.lastProps?.style) as { height?: number };
+    expect(style.height).toBe(GOOGLE_BUTTON_HEIGHT);
+  });
+
+  it('draws no title of its own: the glyph and the hand-set copy are gone', async () => {
+    await renderWithApple();
+    expect(screen.queryByText(/Continue with Apple/)).toBeNull();
+    expect(document.body.textContent).not.toContain('');
+  });
+
+  it('ignores a tap while a sign-in is already in flight', async () => {
+    apple.signIn.mockReturnValue(new Promise(() => {}));
+    const btn = await renderWithApple();
+    fireEvent.click(btn);
+    await waitFor(() => expect(appleButton.lastProps?.accessibilityState?.busy).toBe(true));
+    fireEvent.click(btn);
+    expect(apple.signIn).toHaveBeenCalledOnce();
+  });
+});
+
 describe('SignInSheet accessibility', () => {
   afterEach(() => {
     apple.available = false;
     apple.signIn.mockReset();
+    appleButton.lastProps = null;
   });
 
   it('labels the close control rather than leaving the ✕ glyph to speak for itself', () => {
@@ -96,10 +164,16 @@ describe('SignInSheet accessibility', () => {
     expect(screen.getByRole('button', { name: 'Close' })).toHaveStyle({ width: '44px', height: '44px' });
   });
 
+  // The native button draws its own title, so the label and state travel as View
+  // accessibility props (decision 018) rather than through the Touchable primitive.
   it('names the Apple button after what linking achieves, and starts idle', async () => {
-    const btn = await renderWithApple();
-    expect(btn).not.toHaveAttribute('aria-disabled', 'true');
-    expect(btn).not.toHaveAttribute('aria-busy', 'true');
+    await renderWithApple();
+    const props = appleButton.lastProps;
+    expect(props?.accessibilityRole).toBe('button');
+    expect(props?.accessibilityLabel).toBe(APPLE);
+    expect(props?.accessibilityState).toEqual({ disabled: false, busy: false });
+    expect(props?.['aria-busy']).toBe(false);
+    expect(props?.['aria-disabled']).toBe(false);
   });
 
   it('announces the Apple button as busy and disabled once sign-in is in flight', async () => {
@@ -108,8 +182,10 @@ describe('SignInSheet accessibility', () => {
     apple.signIn.mockReturnValue(new Promise(() => {}));
     const btn = await renderWithApple();
     fireEvent.click(btn);
-    await waitFor(() => expect(btn).toHaveAttribute('aria-busy', 'true'));
-    expect(btn).toHaveAttribute('aria-disabled', 'true');
+    await waitFor(() => expect(appleButton.lastProps?.accessibilityState?.busy).toBe(true));
+    expect(appleButton.lastProps?.accessibilityState?.disabled).toBe(true);
+    expect(appleButton.lastProps?.['aria-busy']).toBe(true);
+    expect(appleButton.lastProps?.['aria-disabled']).toBe(true);
     // Still reachable by the same name while inert.
     expect(screen.getByLabelText(APPLE)).toBe(btn);
   });
