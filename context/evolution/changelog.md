@@ -1,5 +1,24 @@
 # Changelog
 
+## 2026-10-31 — The app adopts the UIScene lifecycle and builds on Xcode 27 again (SIM-253, store build)
+
+- `expo-build-properties ~57.0.22` with `ios.enableSceneSupport: true`. Prebuild makes `AppDelegate`
+  an `ExpoReactNativeFactoryProvider`, removes the legacy window/startup block and writes the scene
+  manifest (`EXExpoAppSceneDelegate`) into `Info.plist`, so an app linked against the iOS 27 SDK no
+  longer traps at launch on iOS 27. Expo 57 alone emitted no manifest. Decision 034.
+- `eas.json` moves every profile off the SIM-241 pin, `macos-tahoe-26.5-xcode-26.6`, to
+  `macos-tahoe-26.6-xcode-27.1`, still by full name.
+- No JS changes: nothing reads a cold-start URL or a notification response, and the `AppState` hooks
+  keep working under scenes.
+- The fingerprint moves on both platforms (plugin files are config-plugin sources, and `eas.json` is
+  an input too): iOS `9b005c23` → `7f9c2921` (94 → 103 sources), Android `98c676c7` → `7dd15091`
+  (96 → 106). Store build on both; no OTA on the new runtime until a binary exists on it.
+- Verified on a local Release build (Xcode 27.2, iOS 27.2 SDK) on an iOS 26.5 simulator: the installed
+  `Info.plist` carries `UIApplicationSceneManifest` → `EXExpoAppSceneDelegate`; cold launch renders
+  onboarding (no black screen); `simplerituals://` opens into the running process; Settings and back
+  keeps the same pid; a simulated push is delivered. The iOS 27 device launch stays on the TestFlight
+  checklist, since no iOS 27 simulator runtime is installed locally.
+
 ## 2026-10-31 — Notifications denied: the alert offers Open Settings instead of a dead-end OK (goodparts-n8y)
 
 - When the OS has denied notification permission, the "Notifications are off" alert in

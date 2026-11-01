@@ -12,7 +12,7 @@
       },
       "ios": {
         "simulator": false,
-        "image": "macos-tahoe-26.5-xcode-26.6"
+        "image": "macos-tahoe-26.6-xcode-27.1"
       },
       "channel": "development"
     },
@@ -23,7 +23,7 @@
       },
       "ios": {
         "simulator": false,
-        "image": "macos-tahoe-26.5-xcode-26.6"
+        "image": "macos-tahoe-26.6-xcode-27.1"
       },
       "channel": "preview"
     },
@@ -33,7 +33,7 @@
         "EXPO_PUBLIC_USE_SUPABASE": "false"
       },
       "ios": {
-        "image": "macos-tahoe-26.5-xcode-26.6"
+        "image": "macos-tahoe-26.6-xcode-27.1"
       },
       "channel": "production"
     }
