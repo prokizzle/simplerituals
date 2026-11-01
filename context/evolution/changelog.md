@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-10-31 — Version 1.0.4 for the UIScene store build (SIM-253)
+
+- `expo.version` moves from 1.0.3 to 1.0.4 so App Store Connect accepts the build: 1.0.3 is released
+  (build 31 live), and ASC refuses new builds on a released version.
+- `expo.version` is a fingerprint input, so the runtime moves again: iOS `7f9c2921` → `4cd97e43`
+  (103 sources), Android `7dd15091` → `80b1354a` (106). Any later OTA for 1.0.3 build 31 users
+  (runtime `9b005c23`) must be published from a 1.0.3 commit, not from `main`; the same rule the
+  1.0.0 and 1.0.1 backports followed. Android's version follows 1.0.4 whenever its build is cut.
+
 ## 2026-10-31 — The app adopts the UIScene lifecycle and builds on Xcode 27 again (SIM-253, store build)
 
 - `expo-build-properties ~57.0.22` with `ios.enableSceneSupport: true`. Prebuild makes `AppDelegate`
