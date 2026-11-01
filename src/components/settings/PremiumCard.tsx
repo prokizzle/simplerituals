@@ -9,6 +9,10 @@ import { Typography } from '../../design-tokens/typography';
 import { Radius } from '../../design-tokens/spacing';
 import { Elevation } from '../../design-tokens/elevation';
 
+// The pill is 36pt tall (10pt padding around one 16pt caption line) and keeps that look. The slop
+// takes it to 48, clearing 44pt and 48dp, inside the card's 20pt padding.
+export const UNLOCK_HIT_SLOP = { top: 6, bottom: 6, left: 0, right: 0 } as const;
+
 interface PremiumCardProps {
   onUnlock: () => void;
 }
@@ -27,6 +31,7 @@ export function PremiumCard({ onUnlock }: PremiumCardProps) {
       <Touchable
         style={styles.premiumBtn}
         onPress={onUnlock}
+        hitSlop={UNLOCK_HIT_SLOP}
         accessibilityRole="button"
         accessibilityLabel="Unlock your full day with a one-time purchase"
       accessibilityState={{}}>

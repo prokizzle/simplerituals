@@ -10,7 +10,7 @@ import { Colors } from '../../design-tokens/colors';
 import { Typography } from '../../design-tokens/typography';
 import { hasAnySignInProvider } from '../../auth/signInProviders';
 import type { ScreenProps } from './types';
-import { Radius } from '../../design-tokens/spacing';
+import { HitTarget, Radius } from '../../design-tokens/spacing';
 
 export function WelcomeScreen({ onNext, onSignIn, heroRef }: ScreenProps) {
   return (
@@ -51,6 +51,14 @@ const styles = StyleSheet.create({
   sunHalo: { position: 'absolute', width: 120, height: 60, top: 30, borderRadius: Radius.pill, opacity: 0.12 },
   sunOuter: { position: 'absolute', width: 36, height: 36, borderRadius: Radius.pill, top: 42, opacity: 0.4 },
   sunInner: { position: 'absolute', width: 18, height: 18, borderRadius: Radius.pill, top: 51, opacity: 0.85 },
-  signInBtn: { alignSelf: 'center', marginBottom: 16 },
+  // One line of 13pt caption. The box is 48 tall so the link is a target, not just text; the
+  // margin it had is inside the box now.
+  signInBtn: {
+    alignSelf: 'center',
+    minHeight: HitTarget.android,
+    minWidth: HitTarget.android,
+    paddingHorizontal: 16,
+    justifyContent: 'center',
+  },
   signInText: { fontFamily: Typography.caption.fontFamily, fontSize: 13, color: Colors.textMuted },
 });

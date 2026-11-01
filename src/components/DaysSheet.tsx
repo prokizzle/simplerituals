@@ -9,7 +9,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Touchable } from './Touchable';
 import { Colors } from '../design-tokens/colors';
-import { HitTarget, Radius } from '../design-tokens/spacing';
+import { HitTarget, Radius, Spacing } from '../design-tokens/spacing';
 import { CHROME_MAX_FONT_SCALE, Typography } from '../design-tokens/typography';
 import { MONTHS, getDayStatus, buildCalendarCells } from '../utils/dateUtils';
 import { CalendarGrid } from './CalendarGrid';
@@ -104,7 +104,8 @@ export function DaysSheet({ visible, onClose }: DaysSheetProps) {
 const styles = StyleSheet.create({
   handle: { width: 36, height: 5, borderRadius: Radius.pill, backgroundColor: 'rgba(30,30,30,0.15)', alignSelf: 'center', marginTop: 10 },
   body: { flex: 1 },
-  bodyContent: { paddingHorizontal: 22, paddingBottom: 40 },
+  // CalendarGrid sizes its columns from this inset, so it is a shared token, not a literal.
+  bodyContent: { paddingHorizontal: Spacing.sheetHorizontalInset, paddingBottom: 40 },
   headerRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 },
   closeBtn: {
     width: HitTarget.min,

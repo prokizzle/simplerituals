@@ -49,5 +49,5 @@ export function GoogleSignInButton({ signIn }: GoogleSignInButtonProps) {
 const styles = StyleSheet.create({
   btn: { minHeight: 52, paddingVertical: 14, paddingHorizontal: 16, borderRadius: Radius.sm, alignItems: 'center', justifyContent: 'center', marginBottom: 12 },
   google: { backgroundColor: '#fff', borderWidth: 1, borderColor: 'rgba(30,30,30,0.18)' },
-  googleText: { color: '#1A1A1A', fontFamily: Typography.bodyMedium.fontFamily, fontSize: 16, fontWeight: '600' },
+  googleText: { color: '#1A1A1A', fontFamily: Typography.bodyMedium.fontFamily, fontSize: 16, fontWeight: '600', textAlign: 'center' },
 });

@@ -10,6 +10,12 @@ import { Typography } from '../design-tokens/typography';
 import { CheckView } from './CheckView';
 import { Ritual } from '../data/rituals';
 
+// The row holds the check's 48x48 hit area: its padding covers CHECK_HIT_SLOP on three sides and
+// the gap to the detail button covers the fourth, so the two targets meet without overlapping.
+// The gap grew 4pt (14 → 18) for that; the ring did not move.
+export const ROW_PADDING = { vertical: 14, horizontal: 4 } as const;
+export const ROW_GAP = 18;
+
 interface RitualRowProps {
   ritual: Ritual;
   accent?: string;
@@ -66,9 +72,9 @@ const styles = StyleSheet.create({
   row: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 14,
-    paddingVertical: 14,
-    paddingHorizontal: 4,
+    gap: ROW_GAP,
+    paddingVertical: ROW_PADDING.vertical,
+    paddingHorizontal: ROW_PADDING.horizontal,
     borderBottomWidth: 1,
     borderBottomColor: Colors.hairline,
   },

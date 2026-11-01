@@ -7,7 +7,7 @@ import {
 import { Touchable } from './Touchable';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Colors } from '../design-tokens/colors';
-import { Typography } from '../design-tokens/typography';
+import { CHROME_MAX_FONT_SCALE, Typography } from '../design-tokens/typography';
 import { TabId, buildTabs } from './tabs';
 import { isPacksEnabled, isStatsEnabled } from '../config/featureFlags';
 import { Feather } from '@expo/vector-icons';
@@ -47,7 +47,9 @@ export function TabBar({ selection, onSelect }: TabBarProps) {
                   size={18}
                   color={active ? Colors.white : Colors.textTertiary}
                 />
-              <Text style={[Typography.tabBarLabel, { color: active ? Colors.white : Colors.textSecondary }]}>
+              <Text
+                maxFontSizeMultiplier={CHROME_MAX_FONT_SCALE}
+                style={[Typography.tabBarLabel,{ color: active ? Colors.white : Colors.textSecondary }]}>
                 {tab.label}
               </Text>
             </Touchable>

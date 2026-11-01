@@ -9,6 +9,7 @@ export const Spacing = {
   xl: 32,
   xxl: 48,
   feedListCardHorizontalInset: 22,
+  sheetHorizontalInset: 22,
   tabBarContentClearance: 32,
 } as const;
 
@@ -30,7 +31,14 @@ export const Radius = {
   feedListSurfaceTop: RADIUS_LG,
 } as const;
 
+/**
+ * Touch targets: `min` is Apple's 44pt, `android` Material's 48dp. A control meets both when its
+ * layout box or its box plus `hitSlop` is at least `android` square. A slop never reaches past the
+ * parent's bounds, and a sibling drawn on top of it takes the touch, so the parent has to leave
+ * room (see `RitualRow`).
+ */
 export const HitTarget = {
   min: 44,
+  android: 48,
   tabBar: 45,
 } as const;

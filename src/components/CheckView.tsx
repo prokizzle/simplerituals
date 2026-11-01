@@ -7,6 +7,17 @@ import { Touchable } from './Touchable';
 import { Colors } from '../design-tokens/colors';
 import { Radius } from '../design-tokens/spacing';
 
+/** The ring's drawn size. */
+export const CHECK_SIZE = 26;
+
+/**
+ * Grows the 26pt ring's touch area to 48x48, clearing 44pt and 48dp. It is lopsided because
+ * `RitualRow` draws the ring 4pt from the row's left edge and a slop never reaches past the
+ * parent; the right side takes the rest, and the row's gap to the detail button holds it so the
+ * two targets meet without overlapping. `RitualRow.test.tsx` pins both.
+ */
+export const CHECK_HIT_SLOP = { top: 11, bottom: 11, left: 4, right: 18 } as const;
+
 interface CheckViewProps {
   checked: boolean;
   accent?: string;
@@ -35,7 +46,7 @@ export function CheckView({ checked, accent = Colors.accent, onToggle, label }: 
       accessibilityLabel={label}
       accessibilityState={{ checked }}
       aria-checked={checked}
-      hitSlop={{ top: 9, bottom: 9, left: 9, right: 9 }}
+      hitSlop={CHECK_HIT_SLOP}
     >
       {checked && <View style={styles.innerDot} />}
     </Touchable>
@@ -44,8 +55,8 @@ export function CheckView({ checked, accent = Colors.accent, onToggle, label }: 
 
 const styles = StyleSheet.create({
   check: {
-    width: 26,
-    height: 26,
+    width: CHECK_SIZE,
+    height: CHECK_SIZE,
     borderRadius: Radius.pill,
     borderWidth: 1.75,
     alignItems: 'center',

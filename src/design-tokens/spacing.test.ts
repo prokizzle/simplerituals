@@ -54,4 +54,9 @@ describe('HitTarget', () => {
   it('tab bar hit target is at least 44', () => {
     expect(HitTarget.tabBar).toBeGreaterThanOrEqual(44);
   });
+
+  it('android hit target is at least 48 (Material)', () => {
+    expect(HitTarget.android).toBeGreaterThanOrEqual(48);
+    expect(HitTarget.android).toBeGreaterThanOrEqual(HitTarget.min);
+  });
 });

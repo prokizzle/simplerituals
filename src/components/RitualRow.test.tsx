@@ -1,6 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
-import { RitualRow } from './RitualRow';
+import { CHECK_HIT_SLOP } from './CheckView';
+import { RitualRow, ROW_GAP, ROW_PADDING } from './RitualRow';
 import { Ritual } from '../data/rituals';
 
 const ritual: Ritual = {
@@ -48,6 +49,16 @@ describe('RitualRow', () => {
     renderRow({}, { onToggle });
     fireEvent.click(screen.getByRole('checkbox', { name: 'Morning walk' }));
     expect(onToggle).toHaveBeenCalledTimes(1);
+  });
+
+  it('leaves room in the row for the whole check hit area', () => {
+    // A hit slop never reaches past the parent's bounds, and a sibling on top of it wins the
+    // touch. So the row's padding has to hold the slop on three sides, and the gap to the detail
+    // button has to hold it on the fourth; otherwise CheckView's 48dp is a number, not a target.
+    expect(ROW_PADDING.vertical).toBeGreaterThanOrEqual(CHECK_HIT_SLOP.top);
+    expect(ROW_PADDING.vertical).toBeGreaterThanOrEqual(CHECK_HIT_SLOP.bottom);
+    expect(ROW_PADDING.horizontal).toBeGreaterThanOrEqual(CHECK_HIT_SLOP.left);
+    expect(ROW_GAP).toBeGreaterThanOrEqual(CHECK_HIT_SLOP.right);
   });
 
   it('keeps the detail button separately reachable', () => {

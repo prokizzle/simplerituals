@@ -1,6 +1,16 @@
 import { beforeEach, describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
+import { StyleSheet } from 'react-native';
+import { HitTarget } from '../../design-tokens/spacing';
+import { Touchable } from '../Touchable';
 import { WelcomeScreen } from './WelcomeScreen';
+
+// Records the props the sign-in Touchable receives so its hit area can be read; it still renders
+// the real Touchable.
+vi.mock('../Touchable', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../Touchable')>();
+  return { Touchable: vi.fn(actual.Touchable) };
+});
 
 const providers = vi.hoisted(() => ({ any: true }));
 vi.mock('../../auth/signInProviders', () => ({
@@ -50,6 +60,19 @@ describe('WelcomeScreen', () => {
     expect(
       screen.getByRole('button', { name: 'Sign in to an existing account' })
     ).toBeInTheDocument();
+  });
+
+  it('gives the 13pt sign-in link a hit area of at least 44pt and 48dp', () => {
+    // The link is one line of 13pt caption; its Touchable had only alignSelf and a margin.
+    render(<WelcomeScreen onNext={() => {}} onSignIn={() => {}} />);
+    const calls = vi.mocked(Touchable).mock.calls.map(([props]) => props);
+    const props = calls.findLast((call) => call.accessibilityLabel === 'Sign in to an existing account');
+    if (!props) throw new Error('no sign-in link rendered');
+    const { minHeight, minWidth } = StyleSheet.flatten(props.style) as { minHeight: number; minWidth: number };
+    for (const minimum of [HitTarget.min, HitTarget.android]) {
+      expect(minHeight).toBeGreaterThanOrEqual(minimum);
+      expect(minWidth).toBeGreaterThanOrEqual(minimum);
+    }
   });
 
   it('hides the sign-in link when the build has no sign-in provider', () => {

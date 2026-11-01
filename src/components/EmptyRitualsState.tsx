@@ -52,5 +52,6 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     color: '#fff',
     letterSpacing: 0.4,
+    textAlign: 'center',
   },
 });

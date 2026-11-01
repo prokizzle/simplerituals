@@ -1,5 +1,44 @@
 # Changelog
 
+## 2026-10-31 — Sync Retry, Welcome Sign in, Premium Unlock, the check ring and calendar cells reach 44pt and 48dp (goodparts-ooq)
+
+- New token `HitTarget.android` (48): Material's minimum beside Apple's `HitTarget.min` (44). A
+  control meets both when its box, or its box plus `hitSlop`, is 48 square. A slop never reaches
+  past the parent's bounds and a sibling drawn over it takes the touch, so each fix also checks
+  the parent leaves room.
+- `CompletionSyncBanner`'s Retry was a bare 16pt caption with no style. It is a 48x48 box now, and
+  the banner takes its height from it (48, was 44) instead of its own padding, inside the
+  `SYNC_BANNER_CLEARANCE` the Today list already pads for.
+- `WelcomeScreen`'s 13pt "Sign in" link is a 48-tall box; the margin it had sits inside the box.
+- `PremiumCard`'s 36pt "Unlock once" pill keeps its look; `UNLOCK_HIT_SLOP` adds 6 above and
+  below, inside the card's padding.
+- `CheckView`'s 26pt ring had 9 of slop each way, 44 total. `CHECK_HIT_SLOP` is 11 vertically,
+  and 4 left plus 18 right, because `RitualRow` draws the ring 4pt from its edge: the row's
+  `ROW_GAP` to the detail button grew from 14 to 18 to hold the slop, so the two targets meet
+  without overlapping. The ring did not move; titles sit 4pt further right.
+- `CalendarGrid` cells were 13.5% wide and square, about 42.7dp on a 360dp phone; with the gaps,
+  the seventh column overran a narrow screen. Cells are now flex children of seven-cell rows
+  with `minHeight` 48, and their slop comes from the window width (`calendarLayout`, a pure
+  module): half the gap each side when the cells are wide enough, so neighbours meet without
+  overlapping, and wider on a narrower window until each cell's touch width is 48dp. Each row pads
+  its ends by the slop, since a slop never reaches past the parent (Copilot on #1299), and the
+  grid bleeds 10dp into the sheet's inset (`Spacing.sheetHorizontalInset`, which `DaysSheet` now
+  uses) so the slop stays at half the gap on a 360dp phone (48dp cells) and 375pt (50dp). A
+  320dp window's cells are 37dp wide with a 5.3dp slop each side: 48dp, overlapping their
+  neighbours by 6.7dp, which beats a scrolling month grid (Copilot's second finding on #1299).
+  The weekday letters and day numbers keep goodparts-2tz's `CHROME_MAX_FONT_SCALE` cap, and the
+  legend still wraps. Every cell carries today's 1.5 border, transparent except on today, so the
+  outline moves no number.
+- Each control's test pins the sizes against both tokens; `RitualRow.test.tsx` pins the room the
+  row leaves. Run against the old code, 9 of the new tests fail.
+- Four large-text fixes from the superseded #1300 that goodparts-2tz's #1304 did not carry:
+  `GoogleReauthenticationSheet` scrolls (`flexGrow` body) so its buttons stay on the sheet at the
+  largest sizes, `TabBar` labels take the `CHROME_MAX_FONT_SCALE` cap, and the button labels in
+  `GoogleReauthenticationSheet`, `GoogleSignInButton` and `EmptyRitualsState` centre when they
+  wrap (the empty state's label sat left-aligned at AX-XL).
+- JS only: the iOS (93 sources) and Android (96) fingerprints equal main's, measured in the same
+  environment on a clean main checkout and on this branch after the rebase onto goodparts-2tz.
+  OTA-safe.
 ## 2026-11-01 — An anonymous PostHog usage funnel (goodparts-5i4, store build)
 
 - `posthog-react-native` 4.81.2, pinned exactly, with `@posthog/core` 1.59.1 and `@posthog/types`

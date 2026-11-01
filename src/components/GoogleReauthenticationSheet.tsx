@@ -1,9 +1,9 @@
 import React from 'react';
 import {
   Modal,
+  ScrollView,
   StyleSheet,
   Text,
-  View
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Touchable } from './Touchable';
@@ -34,7 +34,8 @@ export function GoogleReauthenticationSheet({
       onRequestClose={onCancel}
     >
       <SafeAreaView style={styles.root}>
-        <View style={styles.body}>
+        {/* Scrolls at the largest text sizes, so the buttons never fall off the sheet (goodparts-2tz). */}
+        <ScrollView style={styles.scroll} contentContainerStyle={styles.body}>
           <Text style={Typography.title}>Confirm it’s you</Text>
           <Text style={[Typography.subheadline, styles.copy]}>
             Sign in with Google again before permanently deleting your account.
@@ -57,7 +58,7 @@ export function GoogleReauthenticationSheet({
           accessibilityState={{}}>
             <Text style={styles.cancel}>Cancel</Text>
           </Touchable>
-        </View>
+        </ScrollView>
       </SafeAreaView>
     </Modal>
   );
@@ -65,7 +66,8 @@ export function GoogleReauthenticationSheet({
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: Colors.surface },
-  body: { flex: 1, padding: 28, justifyContent: 'center' },
+  scroll: { flex: 1 },
+  body: { flexGrow: 1, padding: 28, justifyContent: 'center' },
   copy: { color: Colors.textMuted, marginTop: 8, marginBottom: 28 },
   google: {
     minHeight: 52,
@@ -78,6 +80,6 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: 'rgba(30,30,30,0.18)',
   },
-  googleText: { color: '#1A1A1A', fontFamily: Typography.bodyMedium.fontFamily, fontWeight: '600' },
+  googleText: { color: '#1A1A1A', fontFamily: Typography.bodyMedium.fontFamily, fontWeight: '600', textAlign: 'center' },
   cancel: { color: Colors.textSecondary, textAlign: 'center', padding: 18 },
 });
