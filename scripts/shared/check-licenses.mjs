@@ -200,6 +200,22 @@ export const LICENSE_CHOICES = [
     reason:
       'Not a choice. The wrapper is MIT (LICENSE, "Copyright (c) 2020 Expo") and the font itself is Apache-2.0 (LICENSE_FONT, 11,357 bytes), so BOTH sets of obligations apply and both texts must ship. The notices generator currently captures only LICENSE, so the Apache text is still missing — handed to GOO-642, which owns Apache NOTICE propagation.',
   },
+  {
+    expression: '(Apache-2.0 AND MIT)',
+    kind: 'conjunctive',
+    elected: '(Apache-2.0 AND MIT)',
+    packages: /^posthog-js$/,
+    reason:
+      'Not a choice. The one LICENSE file carries both: the Apache-2.0 text for posthog-js itself ("Copyright 2020 Posthog / Hiberly, Inc.", "Copyright 2015 Mixpanel, Inc.") and the MIT text for the @posthog/core code it bundles. Both sets of obligations apply. goodparts-web only, in the cookieless website analytics on the marketing pages (goodparts-oe4).',
+  },
+  {
+    expression: '(MPL-2.0 OR Apache-2.0)',
+    kind: 'disjunctive',
+    elected: 'Apache-2.0',
+    packages: /^dompurify$/,
+    reason:
+      'Apache-2.0 elected: the tarball\'s LICENSE is the Apache-2.0 text (MPL-2.0 sits apart in LICENSE-MPL), and it avoids MPL\'s file-level copyleft. Reaches goodparts-web as a dependency of posthog-js (goodparts-oe4).',
+  },
 ];
 
 /** The license a package is published under, after any recorded election. */
