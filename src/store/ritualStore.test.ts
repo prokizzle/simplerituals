@@ -242,6 +242,9 @@ vi.mock('firebase/firestore', () => ({
 const maybeRequestReview = vi.hoisted(() => vi.fn(async () => {}));
 vi.mock('../review/reviewPrompt', () => ({ maybeRequestReview }));
 
+const trackUsage = vi.hoisted(() => vi.fn());
+vi.mock('../analytics/analytics', () => ({ track: trackUsage }));
+
 vi.mock('../firebase/config', () => ({
   db: {},
   auth: {},
@@ -290,6 +293,27 @@ describe('useRitualStore (integration)', () => {
       useRitualStore.getState().toggleRitual('m1');
       const rituals = useRitualStore.getState().rituals;
       expect(rituals.morning[0].done).toBe(true);
+    });
+
+    it('reports a completion with its part of the day and done count, never the ritual (decision 035)', () => {
+      useRitualStore.setState({
+        timeSegment: 'morning',
+        rituals: {
+          morning: [
+            { id: 'm1', n: 'Stretch for ten minutes', sub: '', t: '08:00', tier: 'must', done: false },
+            { id: 'm2', n: 'B', sub: '', t: '09:00', tier: 'should', done: true },
+          ],
+          afternoon: [],
+          evening: [],
+        },
+      });
+      trackUsage.mockClear();
+      useRitualStore.getState().toggleRitual('m1');
+      expect(trackUsage.mock.calls).toEqual([['ritual_completed', { window: 'morning', count: 2 }]]);
+
+      trackUsage.mockClear();
+      useRitualStore.getState().toggleRitual('m1');
+      expect(trackUsage).not.toHaveBeenCalled();
     });
 
     it('plays one haptic per tap, and the success haptic when the window clears (SIM-186)', () => {

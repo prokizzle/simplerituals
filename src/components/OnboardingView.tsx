@@ -1,10 +1,6 @@
 import React, { useCallback, useState } from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  Alert
-} from 'react-native';
+import { View, Text, StyleSheet, Alert } from 'react-native';
+import { trackOnboardingFinished, useOnboardingStepTelemetry } from '../analytics/useOnboardingStepTelemetry';
 import { Touchable } from './Touchable';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { filterUnlockedWindows } from '../notifications/scheduler';
@@ -45,6 +41,7 @@ export function OnboardingView({ onComplete }: OnboardingViewProps) {
   const [footerHeight, handleFooterLayout] = useMeasuredHeight();
   const [step, setStep] = useState(0);
   const heroRef = useHeroFocusOnStepChange(step);
+  useOnboardingStepTelemetry(step);
   const insets = useSafeAreaInsets();
   const { isPro } = useRevenueCat();
 
@@ -119,6 +116,7 @@ export function OnboardingView({ onComplete }: OnboardingViewProps) {
       }
       await persistEnabledWindows({ ...ALL_WINDOWS_ON });
       await markOnboardingComplete();
+      trackOnboardingFinished(step);
       onComplete();
     } catch {
       // Release only here: the success path calls onComplete() and this view goes

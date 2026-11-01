@@ -35,6 +35,8 @@ vi.mock('./utils/onboardingStorage', () => ({
 // suite stays about bootstrap; the sync itself is covered by
 // notifications/useReminderSync.test.ts.
 vi.mock('./notifications/ReminderSync', () => ({ ReminderSync: () => null }));
+// The usage funnel has its own suite (src/analytics); here it is inert.
+vi.mock('./analytics/useAppUsageTelemetry', () => ({ useAppUsageTelemetry: () => {} }));
 
 type SentryHooks = {
   enableLogs: boolean;

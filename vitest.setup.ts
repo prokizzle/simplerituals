@@ -19,6 +19,15 @@ vi.mock('@sentry/react-native', () => ({
 // `[data-icon="lock"]` lets a test assert an icon IS shown (TopBar's premium locks),
 // while `aria-hidden` keeps it out of computed accessible names, which is what the
 // Row tests assert. Returning null would have silently deleted the lock coverage.
+// posthog-react-native loads Expo's winter runtime, which does not evaluate under jsdom, and the
+// store reaches it through the usage funnel (decision 035). A constructor spy with a capture spy:
+// src/analytics tests assert what is built and sent; every other suite captures into nothing.
+vi.mock('posthog-react-native', () => ({
+  default: vi.fn(function PostHogStub(this: { capture: unknown }) {
+    this.capture = vi.fn();
+  }),
+}));
+
 // expo-updates is a native module; under jsdom it has no implementation. Stubbed
 // as spies rather than no-ops so a test can assert reloadAsync is NEVER called —
 // that is the whole OTA policy (see src/updates/otaUpdates.ts).

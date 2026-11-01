@@ -25,6 +25,7 @@ import {
 } from './src/observability/sentry';
 import { testLabTags, type AndroidBuildConstants } from './src/observability/testLabDevice';
 import { useOTAUpdates } from './src/hooks/useOTAUpdates';
+import { useAppUsageTelemetry } from './src/analytics/useAppUsageTelemetry';
 import { UpdateBanner } from './src/components/UpdateBanner';
 import { UpdateBannerInsetScope } from './src/components/UpdateBannerInsetScope';
 
@@ -79,6 +80,8 @@ function App() {
   // Fetches an OTA update in the background on launch and on each foreground.
   // Nothing reloads on its own — the banner offers it. See ADR 025.
   const { updateReady, reloadNow, dismiss } = useOTAUpdates();
+  // The anonymous usage funnel: app opens and reminder taps (decision 035). Off without a key.
+  useAppUsageTelemetry();
 
   useEffect(() => {
     initialize();

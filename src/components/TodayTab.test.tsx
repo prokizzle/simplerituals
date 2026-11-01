@@ -88,6 +88,8 @@ vi.mock('../store/ritualStore', () => {
 });
 
 vi.mock('./DaysSheet', () => ({ DaysSheet: () => null }));
+// The usage funnel has its own suite (src/analytics); here it is inert.
+vi.mock('../analytics/useTodayTelemetry', () => ({ useTodayTelemetry: () => {} }));
 vi.mock('./PaywallView', () => ({ PaywallView: () => 'PAYWALL' }));
 
 describe('TodayTab ritual CRUD', () => {

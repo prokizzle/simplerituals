@@ -7,6 +7,8 @@ import { clearedDayState, prepareRitualUpdate, rollbackFailedAdd, rollbackFailed
 import { reapplyLateRitualUpdate } from './ritualStore.lateWrites';
 import type { RitualState } from './ritualStore.types';
 import { isAllClear, playToggleHaptic } from '../haptics/ritualHaptics';
+import { countDone } from './ritualSelectors';
+import { track } from '../analytics/analytics';
 import { maybeRequestReview } from '../review/reviewPrompt';
 import { keptStats } from '../utils/statsUtils';
 import {
@@ -78,6 +80,8 @@ export const useRitualStore = create<RitualState>((set, get) => ({
     if (!flipped) return;
     set({ rituals: { ...rituals, [timeSegment]: updated } });
     playToggleHaptic(before, updated);
+    // The part of the day and how many are now done there; never which ritual (decision 035).
+    if (flipped.done) track('ritual_completed', { window: timeSegment, count: countDone(updated) });
     const cleared = !isAllClear(before) && isAllClear(updated);
     // `done` is per-day state; persist it only to the completion doc, never to
     // the durable ritual document. The write carries this one tap, not the window's set.

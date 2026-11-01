@@ -1,5 +1,24 @@
 # Changelog
 
+## 2026-11-01 — An anonymous PostHog usage funnel (goodparts-5i4, store build)
+
+- `posthog-react-native` 4.81.2, pinned exactly, with `@posthog/core` 1.59.1 and `@posthog/types`
+  1.416.0: the versions GoodParts already locks, resolved with `--before=2026-10-16` so the two-day-old
+  transitive releases stayed out. All MIT; the license gate passes.
+- New `src/analytics/`: an allowlist of 13 events whose properties are fixed values or a capped count
+  (part of the day, onboarding step, paywall trigger, rituals done). No identify, no person profiles,
+  no autocapture, replay, lifecycle, exception or push capture, no flags or surveys, GeoIP off. The
+  SDK's own events are dropped in `before_send`, which also cuts every funnel event to its own keys
+  plus the ingest keys (no device name, locale, timezone, session id, `$ip`, `$set`). Decision 035, superseding 032's rejection of
+  PostHog.
+- Events: `app_opened` (cold start, or back after 30 s away), `onboarding_step_viewed`/`_completed`,
+  `ritual_completed`, `day_completed`, `locked_window_seen`, `paywall_viewed`, `purchase_started`,
+  `_completed`, `_cancelled`, `_pending`, `_failed`, `notification_opened`. The app now reads the
+  launching notification response once and clears it.
+- Off until `EXPO_PUBLIC_POSTHOG_KEY` is set on the EAS environment. No key: nothing is built or sent.
+- The fingerprint does not move (iOS `4cd97e43`, Android `80b1354a`): the SDK is pure JS. It still
+  ships as a store build, after the privacy label and policy change; AGENTS.md has the order.
+
 ## 2026-11-01 — zustand 5.0.16 (Dependabot #1234)
 
 - `zustand` moves from 5.0.15 to 5.0.16, a patch release. Measured on main plus this change, the

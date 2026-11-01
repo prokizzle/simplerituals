@@ -228,6 +228,13 @@ native dev build; device-QA auth/notifications/purchases.
 For the Supabase backend (off by default): set `EXPO_PUBLIC_SUPABASE_URL`,
 `EXPO_PUBLIC_SUPABASE_KEY`, and `EXPO_PUBLIC_USE_SUPABASE=true` (see `.env.example`).
 
+**The PostHog usage funnel (decision 035) has an order.** Its SDK is pure JS, so it does not move
+the fingerprint: an `eas update` from `main` reaches builds that predate it. What keeps those builds
+silent is the key. Set `EXPO_PUBLIC_POSTHOG_KEY` (and `EXPO_PUBLIC_POSTHOG_HOST` if the project is
+not on US cloud) on an EAS environment only **after** the App Store privacy label declares "Usage
+Data, not linked to you" and the privacy policy names PostHog. Once the key is set, any build or
+update on that environment sends the funnel.
+
 ## OTA updates (EAS Update)
 ```bash
 eas update --branch production --environment production --message "…"   # publish to the `production` BRANCH; without --environment the bundle lacks EXPO_PUBLIC_RC_* and purchases break

@@ -19,6 +19,7 @@ import { useTodayFeed } from '../hooks/useTodayFeed';
 import { useRevenueCat } from '../revenuecat/provider';
 import { isRevenueCatConfigured } from '../revenuecat/config';
 import { isWindowUnlocked } from '../config/windowAccess';
+import { useTodayTelemetry } from '../analytics/useTodayTelemetry';
 import { isTabBarEnabled } from '../config/featureFlags';
 
 interface TodayTabProps {
@@ -56,6 +57,7 @@ export function TodayTab({ onOpenSettings }: TodayTabProps) {
   const [paywallTrigger, setPaywallTrigger] = useState<PaywallTrigger>('locked_window');
   const [selectedRitual, setSelectedRitual] = useState<Ritual | null>(null);
   const unlocked = isWindowUnlocked(timeSegment, isPro, isRevenueCatConfigured);
+  useTodayTelemetry(timeSegment, unlocked);
   const availableWindows = (['morning', 'afternoon', 'evening'] as TimeOfDay[])
     .filter((window) => isWindowUnlocked(window, isPro, isRevenueCatConfigured));
   // Nothing counted (empty, or only parked rituals) is the empty state, not "all done" (SIM-238).

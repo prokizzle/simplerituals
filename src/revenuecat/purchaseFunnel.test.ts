@@ -2,6 +2,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const { logEvent, impression } = vi.hoisted(() => ({ logEvent: vi.fn(), impression: vi.fn() }));
 vi.mock('../observability/sentry', () => ({ logPurchaseFunnelEvent: logEvent }));
+const trackUsage = vi.hoisted(() => vi.fn());
+vi.mock('../analytics/analytics', () => ({ track: trackUsage }));
 vi.mock('react-native-purchases', () => ({
   default: {
     PURCHASES_ERROR_CODE: {
@@ -84,5 +86,21 @@ describe('purchase funnel telemetry', () => {
     impression.mockImplementationOnce(() => { throw new Error('RevenueCat unavailable'); });
 
     expect(() => trackPaywallView('locked_window')).not.toThrow();
+  });
+
+  it('sends the same funnel steps to the anonymous usage funnel (decision 035)', async () => {
+    trackPaywallView('locked_window');
+    await trackPurchase(vi.fn().mockResolvedValue('ok'));
+    await expect(trackPurchase(vi.fn().mockRejectedValue({ code: '1' }))).rejects.toEqual({ code: '1' });
+    await expect(trackPurchase(vi.fn().mockRejectedValue({ code: '20' }))).rejects.toEqual({ code: '20' });
+    await expect(trackPurchase(vi.fn().mockRejectedValue(new Error('network')))).rejects.toThrow('network');
+
+    expect(trackUsage.mock.calls).toEqual([
+      ['paywall_viewed', { trigger: 'locked_window' }],
+      ['purchase_started'], ['purchase_completed'],
+      ['purchase_started'], ['purchase_cancelled'],
+      ['purchase_started'], ['purchase_pending'],
+      ['purchase_started'], ['purchase_failed'],
+    ]);
   });
 });
