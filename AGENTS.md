@@ -234,6 +234,7 @@ eas update --branch production --environment production --message "…"   # publ
 eas update:list --branch production            # what has been published to it
 eas channel:view production                    # which branch that channel points at
 npx expo-updates fingerprint:generate --platform ios   # what a build will accept
+node ../../scripts/check-fingerprint.mjs simplerituals  # both platforms, held to scripts/fingerprint-floors.json
 ```
 **Branches and channels are not the same thing**, and conflating them is how an update gets
 published somewhere no build is listening. A build is stamped with a **channel** at build time

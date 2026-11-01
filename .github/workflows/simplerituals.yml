@@ -29,6 +29,8 @@ on:
       # The Test Lab detector sync check reads its authority and both copies (GOO-1112).
       - "packages/test-lab-device/**"
       - "scripts/sync-test-lab-device.mjs"
+      - "scripts/check-fingerprint.mjs"
+      - "scripts/fingerprint-floors.json"
       - "apps/goodparts/src/services/testLabDevice.ts"
       - ".github/workflows/simplerituals.yml"
   push:
@@ -49,6 +51,8 @@ on:
       # The Test Lab detector sync check reads its authority and both copies (GOO-1112).
       - "packages/test-lab-device/**"
       - "scripts/sync-test-lab-device.mjs"
+      - "scripts/check-fingerprint.mjs"
+      - "scripts/fingerprint-floors.json"
       - "apps/goodparts/src/services/testLabDevice.ts"
       - ".github/workflows/simplerituals.yml"
 
@@ -81,6 +85,13 @@ jobs:
 
       - name: Install dependencies
         run: npm ci
+
+      # goodparts-6kx: hold each platform's fingerprint to its floor in
+      # scripts/fingerprint-floors.json. This app has no fingerprint.config.cjs, so the floor is
+      # the whole check: it catches a tree that installed incompletely.
+      - name: Fingerprint sources are complete
+        working-directory: .
+        run: node scripts/check-fingerprint.mjs simplerituals
 
       - name: Typecheck
         run: npm run typecheck
