@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-11-01 — zustand 5.0.16 (Dependabot #1234)
+
+- `zustand` moves from 5.0.15 to 5.0.16, a patch release. Measured on main plus this change, the
+  fingerprint is unchanged (iOS `4cd97e43`, Android `80b1354a`), so it can ship by OTA.
+
 ## 2026-10-31 — Version 1.0.4 for the UIScene store build (SIM-253)
 
 - `expo.version` moves from 1.0.3 to 1.0.4 so App Store Connect accepts the build: 1.0.3 is released
