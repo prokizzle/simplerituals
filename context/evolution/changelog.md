@@ -1,5 +1,25 @@
 # Changelog
 
+## 2026-11-01 — Settings shows who you are signed in as, and lets you sign out (goodparts-mal)
+
+- A linked user saw no account status in Settings and had no way out but Delete account.
+  Settings > Account now shows "Signed in with Apple" / "Signed in with Google" ("Signed in" for
+  any other provider, from `auth/accountStatus.ts`) and a Sign out row. Copy, approved by Nick, is
+  in `components/settings/accountCopy.ts`.
+- `settings/useSignOut.ts`: confirm, then settle any unfinished account switch
+  (`backend/accountMigrationState.ts`, the same replay startup runs, under the write deadline),
+  end the session (`backend/signOut.ts`: Firebase `signOut`; Supabase `scope: 'local'`), then
+  clear the phone and return to setup as a fresh anonymous user. The account and its data stay.
+- Refused with "Still saving" while a pack switch, an unconfirmed check-in, any queued write
+  (`hasAnyPendingWrite`, since a timed-out write's late-commit callback still updates the store),
+  or an unsettled migration journal remains: the clean-up clears AsyncStorage, and the journal
+  can hold the only copy of the rituals being moved.
+- `account/clearLocalAccount.ts` is the clean-up lifted out of `useDeleteData`; deletion and
+  sign-out share it. It now resets the store and raises the account-reset signal even when
+  reminder or storage clean-up fails, so a gone account's rituals never stay on screen.
+- Sign out and Delete account disable each other while either runs, Google reauthentication
+  included.
+
 ## 2026-10-31 — Sync Retry, Welcome Sign in, Premium Unlock, the check ring and calendar cells reach 44pt and 48dp (goodparts-ooq)
 
 - New token `HitTarget.android` (48): Material's minimum beside Apple's `HitTarget.min` (44). A

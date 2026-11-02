@@ -1,6 +1,7 @@
 import { beforeEach, describe, it, expect, vi } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { SettingsView } from './SettingsView';
+import { SIGNED_IN_COPY, SIGN_OUT_COPY } from './settings/accountCopy';
 
 // SettingsView sits on top of the store, Firebase, RevenueCat and the
 // notification scheduler. Mock the edges so the accessibility surface — the
@@ -21,7 +22,8 @@ vi.mock('../revenuecat/provider', () => ({
   useRevenueCat: () => ({ isPro: false, restorePurchases: vi.fn() }),
 }));
 vi.mock('../revenuecat/config', () => ({ isRevenueCatConfigured: true, ENTITLEMENT_ID: 'full_day' }));
-const authState = vi.hoisted(() => ({ currentUser: null as { isAnonymous: boolean } | null }));
+type FakeUser = { isAnonymous: boolean; providerData?: { providerId: string }[] };
+const authState = vi.hoisted(() => ({ currentUser: null as FakeUser | null }));
 vi.mock('../firebase/config', () => ({ auth: authState }));
 const providers = vi.hoisted(() => ({ any: true }));
 vi.mock('../auth/signInProviders', () => ({
@@ -46,16 +48,17 @@ vi.mock('./settings/useSettingsActions', () => ({
     rate: vi.fn(),
   }),
 }));
-vi.mock('./settings/useDeleteData', () => ({
-  useDeleteData: () => ({
-    busy: false,
-    confirmDelete: vi.fn(),
-    googleReauthVisible: false,
-    continueWithGoogle: vi.fn(),
-    cancelGoogle: vi.fn(),
-    handleGoogleError: vi.fn(),
-  }),
+const deleteState = vi.hoisted(() => ({
+  busy: false,
+  confirmDelete: vi.fn(),
+  googleReauthVisible: false,
+  continueWithGoogle: vi.fn(),
+  cancelGoogle: vi.fn(),
+  handleGoogleError: vi.fn(),
 }));
+vi.mock('./settings/useDeleteData', () => ({ useDeleteData: () => deleteState }));
+const signOutState = vi.hoisted(() => ({ busy: false, confirmSignOut: vi.fn() }));
+vi.mock('./settings/useSignOut', () => ({ useSignOut: () => signOutState }));
 vi.mock('./PaywallView', () => ({ PaywallView: () => 'PAYWALL_VIEW' }));
 vi.mock('./settings/WindowReminderRows', () => ({
   WindowReminderRows: (props: { nudgesOn: boolean; nudgesLoaded: boolean }) => {
@@ -73,6 +76,10 @@ beforeEach(() => {
   nudgesState.loaded = true;
   nudgesState.toggleNudges.mockClear();
   windowRowsProps.last = null;
+  signOutState.busy = false;
+  signOutState.confirmSignOut.mockClear();
+  deleteState.busy = false;
+  deleteState.googleReauthVisible = false;
 });
 
 describe('SettingsView account card', () => {
@@ -92,9 +99,77 @@ describe('SettingsView account card', () => {
   });
 
   it('hides account creation from a user who already linked an account', () => {
-    authState.currentUser = { isAnonymous: false };
+    authState.currentUser = { isAnonymous: false, providerData: [{ providerId: 'apple.com' }] };
     render(<SettingsView />);
     expect(screen.queryByRole('button', card)).toBeNull();
+  });
+});
+
+describe('SettingsView account status and sign out (goodparts-mal)', () => {
+  const linked = (providerId: string): FakeUser => ({ isAnonymous: false, providerData: [{ providerId }] });
+
+  it.each([
+    ['apple.com', SIGNED_IN_COPY.apple],
+    ['google.com', SIGNED_IN_COPY.google],
+  ])('tells a %s user which account they are signed in with', (providerId, status) => {
+    authState.currentUser = linked(providerId);
+    render(<SettingsView />);
+    expect(screen.getByText(status)).toBeInTheDocument();
+  });
+
+  it('offers a linked user a way to sign out', () => {
+    authState.currentUser = linked('apple.com');
+    render(<SettingsView />);
+    fireEvent.click(screen.getByRole('button', { name: SIGN_OUT_COPY.row }));
+    expect(signOutState.confirmSignOut).toHaveBeenCalledTimes(1);
+  });
+
+  it('still offers sign-out to a linked user with a provider the app does not name', () => {
+    authState.currentUser = linked('password');
+    render(<SettingsView />);
+    expect(screen.getByText(SIGNED_IN_COPY.other)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: SIGN_OUT_COPY.row })).toBeInTheDocument();
+  });
+
+  it('shows progress and takes no tap while signing out', () => {
+    authState.currentUser = linked('google.com');
+    signOutState.busy = true;
+    render(<SettingsView />);
+    expect(screen.getByText(SIGN_OUT_COPY.busyRow)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: SIGN_OUT_COPY.busyRow })).toBeNull();
+  });
+
+  it('shows an anonymous user no status and no sign-out, only account creation', () => {
+    render(<SettingsView />);
+    expect(screen.queryByRole('button', { name: SIGN_OUT_COPY.row })).toBeNull();
+    for (const status of Object.values(SIGNED_IN_COPY)) expect(screen.queryByText(status)).toBeNull();
+    expect(screen.getByRole('button', { name: 'Create an account or sign in' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Delete account' })).toBeInTheDocument();
+  });
+
+  it.each([
+    ['deleting', () => { deleteState.busy = true; }],
+    ['waiting on Google reauthentication', () => { deleteState.googleReauthVisible = true; }],
+  ])('takes no sign-out tap while %s', (_label, arrange) => {
+    authState.currentUser = linked('google.com');
+    arrange();
+    render(<SettingsView />);
+    expect(screen.queryByRole('button', { name: SIGN_OUT_COPY.row })).toBeNull();
+    expect(screen.getByText(SIGN_OUT_COPY.row)).toBeInTheDocument();
+  });
+
+  it('takes no delete tap while signing out', () => {
+    authState.currentUser = linked('apple.com');
+    signOutState.busy = true;
+    render(<SettingsView />);
+    expect(screen.queryByRole('button', { name: 'Delete account' })).toBeNull();
+    expect(screen.getByText('Delete account')).toBeInTheDocument();
+  });
+
+  it('keeps Delete account for a linked user', () => {
+    authState.currentUser = linked('apple.com');
+    render(<SettingsView />);
+    expect(screen.getByRole('button', { name: 'Delete account' })).toBeInTheDocument();
   });
 });
 

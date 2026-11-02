@@ -1,6 +1,5 @@
 import { useCallback, useRef, useState } from 'react';
 import { Alert } from 'react-native';
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import { isGoogleConfigured } from '../../auth/googleConfig';
 import { deleteAllUserData, deleteAuthUser } from '../../backend/dataReset';
 import { auth } from '../../firebase/config';
@@ -14,9 +13,7 @@ import {
   type DeletionFailureStep,
 } from '../../firebase/reportDeletionFailure';
 import { revokeAppleAuthorizationCode } from '../../firebase/appleRevocation';
-import { cancelAllReminders } from '../../notifications/scheduler';
-import { withReminderLock } from '../../notifications/reminderLock';
-import { notifyAccountReset } from '../../account/accountReset';
+import { clearLocalAccount } from '../../account/clearLocalAccount';
 import { useRitualStore } from '../../store/ritualStore';
 import { DELETE_TIMEOUT_MS, withSingleFlightTimeout } from '../../store/writeTimeout';
 
@@ -29,22 +26,6 @@ interface DeleteData {
   continueWithGoogle: (idToken: string) => void;
   cancelGoogle: () => void;
   handleGoogleError: (error: unknown) => void;
-}
-
-function resetStore(): void {
-  useRitualStore.setState({
-    uid: null,
-    isAuthenticated: false,
-    isSwitching: false,
-    isLoading: false,
-    error: null,
-    activePackId: null,
-    completionSyncError: null,
-    rituals: { morning: [], afternoon: [], evening: [] },
-    completions: {},
-    todayCompleted: { morning: [], afternoon: [], evening: [] },
-    completionOps: [],
-  });
 }
 
 /** Complete account deletion with provider reauthentication before data loss. */
@@ -85,19 +66,7 @@ export function useDeleteData(): DeleteData {
           () => deleteAuthUser(u),
           DELETE_TIMEOUT_MS,
         ),
-        clearLocalData: async () => {
-          // SIM-252: under the reminder lock, so a reminder change in flight (a switch's
-          // recovery reschedule) finishes first and cannot re-add reminders after this cancel.
-          // The prefs are cleared inside it too: a change queued behind reads "nudges off".
-          await withReminderLock(async () => {
-            await cancelAllReminders();
-            await AsyncStorage.clear();
-          });
-          resetStore();
-          // SIM-246: App read the onboarding flag and signed in once, at mount. Without this the
-          // user was left on an empty list with no account and no way to add a ritual.
-          notifyAccountReset();
-        },
+        clearLocalData: clearLocalAccount,
         onStage: (nextStage) => {
           if (nextStage !== 'failed' && nextStage !== 'succeeded') {
             failingStep.current = nextStage;

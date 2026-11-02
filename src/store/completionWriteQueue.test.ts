@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { drainCompletionWrites, enqueueCompletionWrite, hasPendingWrite, reopenCompletionWrites } from './completionWriteQueue';
+import { drainCompletionWrites, enqueueCompletionWrite, hasAnyPendingWrite, hasPendingWrite, reopenCompletionWrites } from './completionWriteQueue';
 
 describe('completion write queue', () => {
   it('serializes writes for the same day/window in tap order', async () => {
@@ -53,5 +53,16 @@ describe('hasPendingWrite', () => {
     finish();
     await write;
     expect(hasPendingWrite('pending-key')).toBe(false);
+  });
+});
+
+describe('hasAnyPendingWrite (goodparts-mal)', () => {
+  it('is true while any write is in flight, including one its caller gave up on', async () => {
+    let finish!: () => void;
+    const write = enqueueCompletionWrite('any-pending', () => new Promise<void>((r) => { finish = r; }));
+    expect(hasAnyPendingWrite()).toBe(true);
+    finish();
+    await write;
+    expect(hasAnyPendingWrite()).toBe(false);
   });
 });

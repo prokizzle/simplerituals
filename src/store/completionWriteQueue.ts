@@ -29,6 +29,15 @@ export function hasPendingWrite(key: string): boolean {
 }
 
 /**
+ * True while any write is queued or in flight (goodparts-mal). A write whose caller hit its
+ * deadline stays here until it settles, and its late-commit callback still updates the store,
+ * so sign-out waits for this to be false before resetting the store under a new account.
+ */
+export function hasAnyPendingWrite(): boolean {
+  return queues.size > 0;
+}
+
+/**
  * Wait for every in-flight write to settle.
  *
  * Used before an OTA reload: `Updates.reloadAsync()` tears down the JS runtime,

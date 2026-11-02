@@ -11,8 +11,8 @@ export {
   writeRitualPositionsSupabase,
   deleteRitualSupabase,
 } from '../supabase/writes';
-export { ensureSupabaseAuth } from '../supabase/auth';
-export { resumePendingAccountMerge } from '../supabase/accountMerge';
+export { ensureSupabaseAuth, signOutSupabase } from '../supabase/auth';
+export { resumePendingAccountMerge, loadPendingMerge } from '../supabase/accountMerge';
 export { ensureAppSessionBound } from '../supabase/appSessionBind';
 export { linkApple, linkGoogle } from '../supabase/accountLinking';
 export { executeSwitchToPackSupabase } from '../supabase/switchPack';

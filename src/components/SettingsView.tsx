@@ -20,12 +20,15 @@ import { useRevenueCat } from '../revenuecat/provider';
 import { isRevenueCatConfigured } from '../revenuecat/config';
 import { auth } from '../firebase/config';
 import { hasAnySignInProvider } from '../auth/signInProviders';
+import { signedInProvider } from '../auth/accountStatus';
 import { PaywallView } from './PaywallView';
 import { SignInSheet } from './SignInSheet';
 import { GoogleReauthenticationSheet } from './GoogleReauthenticationSheet';
 import { useNudgesToggle } from '../notifications/useNudgesToggle';
 import { useSettingsActions } from './settings/useSettingsActions';
 import { useDeleteData } from './settings/useDeleteData';
+import { useSignOut } from './settings/useSignOut';
+import { SIGNED_IN_COPY, SIGN_OUT_COPY } from './settings/accountCopy';
 import { APP_VERSION } from '../config/links';
 import { getModalAnimationType, useReducedMotion } from '../hooks/useReducedMotion';
 import { Radius } from '../design-tokens/spacing';
@@ -45,11 +48,19 @@ export function SettingsView({ onBack }: SettingsViewProps) {
   // anonymous-only Android launch) never offers it: the sheet would be empty.
   const isAnonymous = auth?.currentUser?.isAnonymous !== false;
   const canCreateAccount = isAnonymous && hasAnySignInProvider;
+  // goodparts-mal: a linked user sees which account they are in and can leave it without
+  // deleting it. Before this, Delete account was the only way out.
+  const provider = signedInProvider(auth?.currentUser);
   const [paywallVisible, setPaywallVisible] = useState(false);
   const [signInVisible, setSignInVisible] = useState(false);
   const { nudges, loaded: nudgesLoaded, toggleNudges } = useNudgesToggle();
   const actions = useSettingsActions();
   const del = useDeleteData();
+  const signOut = useSignOut();
+  // Sign-out mid-deletion would drop authorisation between the deletion's sequential writes and
+  // leave the account part-erased, so each action is off while the other runs (Copilot on #1335).
+  // Google's reauthentication sheet counts as deletion in progress.
+  const deleting = del.busy || del.googleReauthVisible;
 
   return (
     <View style={styles.root}>
@@ -116,9 +127,18 @@ export function SettingsView({ onBack }: SettingsViewProps) {
         </SectionGroup>
 
         <SectionGroup header="Account">
+          {provider && (
+            <>
+              <Row icon="user" title={SIGNED_IN_COPY[provider]} />
+              <Row
+                icon="log-out" title={signOut.busy ? SIGN_OUT_COPY.busyRow : SIGN_OUT_COPY.row}
+                onPress={signOut.busy || deleting ? undefined : signOut.confirmSignOut}
+              />
+            </>
+          )}
           <Row
             icon="trash-2" title={del.busy ? 'Deleting account…' : 'Delete account'}
-            onPress={del.busy ? undefined : del.confirmDelete} isLast
+            onPress={del.busy || signOut.busy ? undefined : del.confirmDelete} isLast
           />
         </SectionGroup>
 

@@ -1,12 +1,13 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
-const { getSession, signInAnonymously } = vi.hoisted(() => ({
+const { getSession, signInAnonymously, signOut } = vi.hoisted(() => ({
   getSession: vi.fn(),
   signInAnonymously: vi.fn(),
+  signOut: vi.fn(),
 }));
-vi.mock('./config', () => ({ supabase: { auth: { getSession, signInAnonymously } } }));
+vi.mock('./config', () => ({ supabase: { auth: { getSession, signInAnonymously, signOut } } }));
 
-import { ensureSupabaseAuth } from './auth';
+import { ensureSupabaseAuth, signOutSupabase } from './auth';
 
 describe('ensureSupabaseAuth', () => {
   beforeEach(() => {
@@ -95,5 +96,22 @@ describe('ensureSupabaseAuth', () => {
     expect(await both).toEqual(['u-existing', 'u-existing']);
     expect(getSession).toHaveBeenCalledOnce();
     expect(signInAnonymously).not.toHaveBeenCalled();
+  });
+});
+
+describe('signOutSupabase (goodparts-mal)', () => {
+  beforeEach(() => signOut.mockReset());
+
+  it('signs out of the local session', async () => {
+    signOut.mockResolvedValue({ error: null });
+    await signOutSupabase();
+    // Local only: signing out on this phone must not end the user's other devices' sessions.
+    expect(signOut).toHaveBeenCalledWith({ scope: 'local' });
+  });
+
+  it('throws the SDK error, so the caller keeps the phone untouched', async () => {
+    const err = new Error('nope');
+    signOut.mockResolvedValue({ error: err });
+    await expect(signOutSupabase()).rejects.toBe(err);
   });
 });

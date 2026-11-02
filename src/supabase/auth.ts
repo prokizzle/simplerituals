@@ -30,3 +30,12 @@ export function ensureSupabaseAuth(): Promise<string> {
   });
   return inflight;
 }
+
+/**
+ * End this device's session only (goodparts-mal). `local`, not the SDK's default `global`:
+ * signing out on one phone must not revoke the account's sessions on the user's other devices.
+ */
+export async function signOutSupabase(): Promise<void> {
+  const { error } = await supabase.auth.signOut({ scope: 'local' });
+  if (error) throw error;
+}
