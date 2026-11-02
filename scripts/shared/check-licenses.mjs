@@ -86,11 +86,12 @@ export const EXCEPTIONS = [
     lockfiles: [
       ...MOBILE_LOCKFILES,
       'apps/simplerituals/package-lock.json',
+      'apps/roster/package-lock.json',
       'backend/worker/package-lock.json',
       'backend/firebase/functions/package-lock.json',
     ],
     reason:
-      'Build-time CSS compiler pulled in by @expo/metro-config in the Expo apps (including Simple Rituals) and by vitest\'s vite (dev only) in the worker and the Firebase functions; not shipped in any bundle or image, and unmodified, so MPL file-level obligations do not arise.',
+      'Build-time CSS compiler pulled in by @expo/metro-config in the Expo apps (including Simple Rituals and the Roster) and by vitest\'s vite (dev only) in the worker and the Firebase functions; not shipped in any bundle or image, and unmodified, so MPL file-level obligations do not arise.',
   },
   {
     name: /^@sentry\/cli(-.+)?$/,
