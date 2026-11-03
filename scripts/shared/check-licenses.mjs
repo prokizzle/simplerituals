@@ -96,9 +96,9 @@ export const EXCEPTIONS = [
   {
     name: /^@sentry\/cli(-.+)?$/,
     license: 'FSL-1.1-MIT',
-    lockfiles: [...MOBILE_LOCKFILES, 'apps/simplerituals/package-lock.json'],
+    lockfiles: [...MOBILE_LOCKFILES, 'apps/simplerituals/package-lock.json', 'apps/roster/package-lock.json'],
     reason:
-      'Build-time source-map upload tool for @sentry/react-native. Functional Source License only restricts building a competing product; each release becomes MIT after two years.',
+      'Build-time source-map upload tool for @sentry/react-native (the Roster since goodparts-3gt.3). Functional Source License only restricts building a competing product; each release becomes MIT after two years.',
   },
   {
     name: /^sentry$/,
