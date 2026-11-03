@@ -7,7 +7,7 @@ each morning. The day is split into three parts — morning, afternoon and
 evening — each holding a short list of rituals grouped by how binding they are
 (Must, Should, Could, and an explicit Won't for things deliberately parked).
 Tapping a circle marks a ritual done for today; the day view surfaces one next
-ritual at a time, previews what follows, and lets a ritual be postponed rather
+ritual at a time above the rest of the day's list, and lets a ritual be postponed rather
 than failed. Rituals can be written by the person or adopted from curated,
 human-authored sets. A month calendar and a five-week consistency view show
 which days were kept and which were gaps, without ever fabricating detail. One

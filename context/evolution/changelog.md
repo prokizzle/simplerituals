@@ -1,5 +1,21 @@
 # Changelog
 
+## 2026-11-03 — The Today hero keeps its Begin path and drops the repeats (goodparts-r8o)
+
+- The decision is recorded on the bead. The hero stays, because one tap to Begin is the screen's
+  main action. Removing the hero, or hiding the next ritual from the list, were both rejected.
+- `NextRitualHero` drops `ProgressDots`, because the `N OF M` count and the tier counts already
+  show progress.
+- It also drops `ThenRow`, because the next-after ritual is the next row of the list. Both
+  components are deleted, and the hero no longer takes an `afterNext` prop.
+- All-done state: the `YOU'RE THROUGH` eyebrow plus one line, 'All your <segment> musts. Done.'.
+  - The line is `title3Serif` instead of `largeTitle`, in ink so the accent full stop still reads.
+  - `time.copy` is dropped.
+  - No copy changes. `WelcomeBackHero` is unchanged.
+- Test: `NextRitualHero.test.tsx`.
+- src-only. The iOS fingerprint is unchanged (`4cd97e43…`, 103 sources), so this ships by OTA on
+  the live runtime.
+
 ## 2026-11-01 — Settings shows who you are signed in as, and lets you sign out (goodparts-mal)
 
 - A linked user saw no account status in Settings and had no way out but Delete account.

@@ -4,9 +4,7 @@ import { Colors } from '../design-tokens/colors';
 import { Typography } from '../design-tokens/typography';
 import { Spacing } from '../design-tokens/spacing';
 import { Ritual, TimeConfig } from '../data/rituals';
-import { ProgressDots } from './ProgressDots';
 import { RitualCTARow } from './RitualCTARow';
-import { ThenRow } from './ThenRow';
 import { FocusedRitual } from './FocusedRitual';
 
 interface NextRitualHeroProps {
@@ -14,7 +12,6 @@ interface NextRitualHeroProps {
   done: number;
   total: number;
   nextRitual: Ritual | undefined;
-  afterNext: Ritual | undefined;
   onBegin: () => void;
   onSkip: () => void;
 }
@@ -24,14 +21,13 @@ export function NextRitualHero({
   done,
   total,
   nextRitual,
-  afterNext,
   onBegin,
   onSkip,
 }: NextRitualHeroProps) {
   const accent = Colors.accent;
 
   return (
-    <View style={styles.container}>
+    <View testID="next-ritual-hero" style={styles.container}>
       {/* Eyebrow row */}
       <View style={styles.eyebrowRow}>
         <Text style={[Typography.captionBold, { color: Colors.textMuted, letterSpacing: 2.4 }]}>
@@ -45,9 +41,6 @@ export function NextRitualHero({
         </View>
       </View>
 
-      {/* Progress dots */}
-      <ProgressDots total={total} done={done} />
-
       {/* Content: next ritual or all-done */}
       {nextRitual ? (
         <View>
@@ -55,9 +48,6 @@ export function NextRitualHero({
 
           {/* CTA row */}
           <RitualCTARow onBegin={onBegin} onSkip={onSkip} />
-
-          {/* After this */}
-          {afterNext && <ThenRow ritual={afterNext} />}
         </View>
       ) : (
         // All-done state
@@ -65,11 +55,8 @@ export function NextRitualHero({
           <Text style={[Typography.captionBold, { color: accent, letterSpacing: 1.8, marginBottom: 10 }]}>
             YOU'RE THROUGH
           </Text>
-          <Text style={Typography.largeTitle}>
+          <Text style={[Typography.title3Serif, { color: Colors.textPrimary }]}>
             All your {time.label.toLowerCase()} musts<Text style={{ color: accent }}>.</Text> Done.
-          </Text>
-          <Text style={[Typography.subheadline, { marginTop: 10, color: Colors.textSecondary }]}>
-            {time.copy}
           </Text>
         </View>
       )}

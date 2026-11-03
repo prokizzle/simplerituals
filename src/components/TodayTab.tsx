@@ -35,7 +35,6 @@ export function TodayTab({ onOpenSettings }: TodayTabProps) {
     doneCount,
     totalCount,
     next,
-    afterNext,
     welcomeBack,
     focus,
     timeSegment,
@@ -111,7 +110,6 @@ export function TodayTab({ onOpenSettings }: TodayTabProps) {
                     done={doneCount}
                     total={totalCount}
                     nextRitual={next}
-                    afterNext={afterNext}
                     onBegin={handleBegin}
                     onSkip={handleSkip}
                   />
