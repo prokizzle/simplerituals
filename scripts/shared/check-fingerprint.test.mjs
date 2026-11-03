@@ -117,7 +117,7 @@ describe("scripts/fingerprint-floors.json", () => {
   const floors = parseFloors(readFileSync(new URL("./fingerprint-floors.json", import.meta.url), "utf8"));
 
   it("has a floor for every app with a fingerprint runtime, on both platforms", () => {
-    assert.deepEqual(Object.keys(floors).sort(), ["becomingone", "goodparts", "shanks-awareness", "simplerituals"]);
+    assert.deepEqual(Object.keys(floors).sort(), ["becomingone", "goodparts", "roster", "shanks-awareness", "simplerituals"]);
   });
 
   it("puts every floor below its measurement and GoodParts' above its silent fallback", () => {

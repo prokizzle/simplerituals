@@ -1,9 +1,10 @@
 {
-  "about": "goodparts-6kx. Minimum fingerprint source count per app and platform, read by scripts/check-fingerprint.mjs. 'measured' is origin/main after a clean npm ci on 2026-11-01 (BecomingOne and Shanks: the SAT-154 store batch on Expo SDK 58, 2026-11-01); 'floor' is about 90% of it, so ordinary dependency churn passes and an uninstalled tree or GoodParts' lost strict preset (76 iOS / 43 Android) fails. A throwing fingerprint.config.cjs is caught before counting: for BecomingOne and Shanks it costs only two sources. Raise a floor when a measurement settles well above it.",
+  "about": "goodparts-6kx. Minimum fingerprint source count per app and platform, read by scripts/check-fingerprint.mjs. 'measured' is origin/main after a clean npm ci on 2026-11-01 (BecomingOne and Shanks: the SAT-154 store batch on Expo SDK 58, 2026-11-01; the Roster: its CI wiring, goodparts-024, 2026-11-02); 'floor' is about 90% of it, so ordinary dependency churn passes and an uninstalled tree or GoodParts' lost strict preset (76 iOS / 43 Android) fails. A throwing fingerprint.config.cjs is caught before counting: for BecomingOne and Shanks it costs only two sources. Raise a floor when a measurement settles well above it.",
   "apps": {
     "goodparts": { "ios": { "measured": 226, "floor": 203 }, "android": { "measured": 181, "floor": 162 } },
     "becomingone": { "ios": { "measured": 175, "floor": 157 }, "android": { "measured": 178, "floor": 160 } },
     "shanks-awareness": { "ios": { "measured": 152, "floor": 136 }, "android": { "measured": 154, "floor": 138 } },
-    "simplerituals": { "ios": { "measured": 102, "floor": 91 }, "android": { "measured": 106, "floor": 95 } }
+    "simplerituals": { "ios": { "measured": 102, "floor": 91 }, "android": { "measured": 106, "floor": 95 } },
+    "roster": { "ios": { "measured": 63, "floor": 56 }, "android": { "measured": 68, "floor": 61 } }
   }
 }
