@@ -18,6 +18,7 @@ import { TIMES } from '../data/rituals';
 import { useRitualStore } from '../store/ritualStore';
 import { useRevenueCat } from '../revenuecat/provider';
 import { PaywallView } from './PaywallView';
+import { isPackUnlocked, isProPack } from '../config/windowAccess';
 import { PackPreviewSheet } from './PackPreviewSheet';
 import { getModalAnimationType, useReducedMotion } from '../hooks/useReducedMotion';
 import { Radius } from '../design-tokens/spacing';
@@ -40,10 +41,10 @@ export function PacksView() {
   if (activeFilter === 'morn') grid = grid.filter((p) => p.tone === 'morning');
   if (activeFilter === 'focus') grid = grid.filter((p) => p.tone === 'afternoon');
   if (activeFilter === 'wind') grid = grid.filter((p) => p.tone === 'evening');
-  if (activeFilter === 'plus') grid = grid.filter((p) => !p.free);
+  if (activeFilter === 'plus') grid = grid.filter((p) => isProPack(p));
 
   const handleSwitch = async (pack: Pack) => {
-    if (!pack.free && !isPro) {
+    if (!isPackUnlocked(pack, isPro)) {
       setPreview(null);
       setPaywallVisible(true);
       return;
@@ -67,6 +68,10 @@ export function PacksView() {
     }
     setPreview(null);
   };
+
+  // The Rituals+ chip filters to the packs the policy sells; with none on sale it would show an
+  // empty list, so it goes (decision 036).
+  const visibleFilters = PACKS.some((p) => isProPack(p)) ? FILTERS : FILTERS.filter((f) => f.id !== 'plus');
 
   const SKY = TIMES[featured.tone];
 
@@ -98,7 +103,7 @@ export function PacksView() {
           <View style={styles.featuredBody}>
             <Text style={[Typography.largeTitle, { fontSize: 26, color: '#1a1a1a' }]}>{featured.name}<Text style={{ color: Colors.accent }}>.</Text></Text>
             <Text style={[Typography.subheadline, { marginTop: 6, color: Colors.textSecondary, fontStyle: 'italic' }]}>{featured.sub}</Text>
-            {!featured.free && (
+            {isProPack(featured) && (
               <View style={styles.plusBadge}>
                 <Text style={styles.plusBadgeText}>Rituals+</Text>
               </View>
@@ -131,7 +136,7 @@ export function PacksView() {
 
         {/* Filter chips */}
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.filterRail}>
-          {FILTERS.map((f) => (
+          {visibleFilters.map((f) => (
             <Touchable
               key={f.id}
               style={[styles.filterChip, activeFilter === f.id && styles.filterChipActive]}

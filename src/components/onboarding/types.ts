@@ -2,6 +2,7 @@ import type { RefObject } from 'react';
 import type { Text } from 'react-native';
 import { Tier, TimeOfDay } from '../../data/rituals';
 import { Pack, PACKS } from '../../data/packs';
+import { isProPack } from '../../config/windowAccess';
 
 /**
  * Every onboarding screen takes the ref the flow moves screen-reader focus to on a step change,
@@ -38,4 +39,4 @@ export interface DoneScreenProps extends HeroProps {
   };
 }
 
-export const PACK_OPTIONS = PACKS.filter((p) => p.free);
+export const PACK_OPTIONS = PACKS.filter((p) => !isProPack(p));

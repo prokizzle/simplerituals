@@ -90,3 +90,4 @@ Outcomes to be documented as project evolves.
 - **Created**: 2026-08-04 (Phase: Intent)
 - **Status**: Accepted
 - **Note**: Documented from existing implementation
+- **Amended**: 2026-11-04 by [decision 036](036-every-part-of-the-day-free.md). The gate stays the single source of truth; it now reads an `AccessPolicy`, and the shipped policy opens every window.

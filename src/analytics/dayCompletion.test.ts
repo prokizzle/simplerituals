@@ -1,4 +1,9 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+
+// These tests pin the dormant 1.0 paid policy (decision 036); the shipped, free-for-all
+// behaviour is tested beside them.
+vi.mock('../config/windowAccess', async () =>
+  (await import('../config/fullDayPaidAccess.testutil')).fullDayPaidAccess());
 import type { Ritual, Tier, TimeOfDay } from '../data/rituals';
 import { isDayComplete } from './dayCompletion';
 

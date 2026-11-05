@@ -120,3 +120,4 @@ the input the gate needs, that is a placement problem — not a reason to leave 
 ## Status
 - **Created**: 2026-08-07 (Phase: Build)
 - **Status**: Accepted
+- **Amended**: 2026-11-04 by [decision 036](036-every-part-of-the-day-free.md). No window is locked now; saved sets from before it are carried over to morning only, once, so opening the day adds no reminder.

@@ -1,5 +1,7 @@
 # Feature: One-time full-day unlock
 
+> **Dormant since 2026-11-04 (goodparts-je8r, [decision 036](../decisions/036-every-part-of-the-day-free.md)).** Every part of the day and every pack is free for everyone. No lock, padlock, upgrade card, Restore row or purchase screen can be reached. The purchase code stays in the app, unreachable, so paid features can return. If they do, they return only as new features: nothing free today is locked again. The criteria below describe the 1.0 offer and apply only if a paid policy is switched back on.
+
 ## What
 Morning is always free. The afternoon and evening are locked until a single one-time purchase called Lifetime: a locked part of the day shows its name, a one-line taste of what it is for, an "Unlock your full day" action and the reassurance "One-time purchase. Morning stays free.", and locked parts carry a small padlock in the day picker. The purchase screen states plainly that it is a one-time charge with lifetime access that can be restored on a new device, lists what unlocking gives, and adapts its headline to wherever the person came from. There is no subscription, renewal, trial or plan management anywhere in the app. A previous purchase can always be restored, from the purchase screen and from settings, and the unlock follows the person's account rather than the phone.
 
@@ -30,5 +32,5 @@ A single lifetime price is the clearest possible offer for a small habit app —
 
 ## Status
 - **Created**: 2026-08-04 (Phase: Intent)
-- **Status**: Active (already implemented)
+- **Status**: Dormant (decision 036); the paid policy is kept but not shipped
 - **Note**: Extracted from the shipped locked-window state, purchase screen, window gate and their tests, then rewritten in user-facing language with all technical choices moved to the linked decisions and patterns.

@@ -124,3 +124,4 @@ its existing operations without changing the allowlist, account binding, entitle
 - **Created**: 2026-08-04 (Phase: Intent)
 - **Status**: Accepted
 - **Note**: Documented from existing implementation
+- **Superseded in part**: 2026-11-04 by [decision 036](036-every-part-of-the-day-free.md). Nothing is sold; RevenueCat stays initialised and uid-bound, and the lifetime-only allowlist still governs any future offer.

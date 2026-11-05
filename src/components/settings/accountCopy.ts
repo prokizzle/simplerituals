@@ -14,9 +14,11 @@ export const SIGN_OUT_COPY = {
   row: 'Sign out',
   busyRow: 'Signing out…',
   confirmTitle: 'Sign out?',
+  // The lifetime-unlock sentence that followed went with decision 036: nothing is sold, so there
+  // is nothing to return. Approved wording, kept for when paid features come back:
+  // 'Your lifetime unlock returns when you sign in again or restore.'
   confirmMessage:
-    'Your rituals and history stay saved to your account. This phone starts fresh until you sign in again. ' +
-    'Your lifetime unlock returns when you sign in again or restore.',
+    'Your rituals and history stay saved to your account. This phone starts fresh until you sign in again.',
   confirmButton: 'Sign out',
   pendingTitle: 'Still saving',
   pendingMessage: 'Some check-ins have not saved yet. Try again in a moment.',

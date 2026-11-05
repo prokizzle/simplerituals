@@ -5,6 +5,7 @@ import {
   StyleSheet
 } from 'react-native';
 import { Touchable } from './Touchable';
+import { isProPack } from '../config/windowAccess';
 import { Typography } from '../design-tokens/typography';
 import { Colors } from '../design-tokens/colors';
 import { TIMES } from '../data/rituals';
@@ -38,7 +39,7 @@ export function PackRow({ pack, onPreview, accent }: PackRowProps) {
           {pack.count} rituals · {pack.by}
         </Text>
       </View>
-      {!pack.free && (
+      {isProPack(pack) && (
         <View style={styles.rowPlusBadge}>
           <Text style={styles.rowPlusText}>Plus</Text>
         </View>

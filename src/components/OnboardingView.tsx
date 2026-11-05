@@ -65,6 +65,9 @@ export function OnboardingView({ onComplete }: OnboardingViewProps) {
 
   const handleSkip = async () => {
     if (!submit.begin()) return;
+    // Every way out of onboarding saves the window set, so a finished onboarding with none is
+    // known to be an install from before decision 036 (notifications/prefs.ts).
+    await persistEnabledWindows({ ...ALL_WINDOWS_ON });
     await markOnboardingComplete();
     onComplete();
   };
@@ -75,6 +78,7 @@ export function OnboardingView({ onComplete }: OnboardingViewProps) {
   // run switchToPack, which deletes every ritual outside the chosen pack.
   const handleAccountRestored = async () => {
     setSignInVisible(false);
+    await persistEnabledWindows({ ...ALL_WINDOWS_ON });
     await markOnboardingComplete();
     onComplete();
   };

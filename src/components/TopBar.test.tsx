@@ -1,4 +1,9 @@
 import { describe, it, expect, vi } from 'vitest';
+
+// These tests pin the dormant 1.0 paid policy (decision 036); the shipped, free-for-all
+// behaviour is tested beside them.
+vi.mock('../config/windowAccess', async () =>
+  (await import('../config/fullDayPaidAccess.testutil')).fullDayPaidAccess());
 import { render, screen, fireEvent } from '@testing-library/react';
 import { TopBar } from './TopBar';
 

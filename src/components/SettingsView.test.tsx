@@ -1,4 +1,9 @@
 import { beforeEach, describe, it, expect, vi } from 'vitest';
+
+// These tests pin the dormant 1.0 paid policy (decision 036); the shipped, free-for-all
+// behaviour is tested beside them.
+vi.mock('../config/windowAccess', async () =>
+  (await import('../config/fullDayPaidAccess.testutil')).fullDayPaidAccess());
 import { fireEvent, render, screen } from '@testing-library/react';
 import { SettingsView } from './SettingsView';
 import { SIGNED_IN_COPY, SIGN_OUT_COPY } from './settings/accountCopy';

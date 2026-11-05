@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { Alert } from 'react-native';
 import { PacksView } from './PacksView';
+import { PACKS } from '../data/packs';
 
 const mocks = vi.hoisted(() => ({
   switchToPack: vi.fn(),
@@ -17,7 +18,7 @@ vi.mock('../revenuecat/provider', () => ({
   useRevenueCat: () => ({ isPro: mocks.isPro }),
 }));
 
-vi.mock('./PaywallView', () => ({ PaywallView: () => null }));
+vi.mock('./PaywallView', () => ({ PaywallView: () => 'PAYWALL' }));
 
 vi.mock('../store/ritualStore', () => {
   const state = () => ({
@@ -103,5 +104,37 @@ describe('PacksView switching', () => {
     await waitFor(() => expect(alert).toHaveBeenCalledOnce());
     expect(screen.getByText("WHAT'S INSIDE")).toBeInTheDocument();
     alert.mockRestore();
+  });
+});
+
+// Decision 036 (goodparts-je8r): every pack is open, the ones marked free: false included. These
+// run the real window gate with a free user.
+describe('PacksView with every pack free', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mocks.switchToPack.mockResolvedValue(true);
+    mocks.isSwitching = false;
+    mocks.isPro = false;
+  });
+
+  it('switches a free user to a pack that used to need Pro, with no paywall', async () => {
+    const wind = PACKS.find((pack) => pack.id === 'wind')!;
+    expect(wind.free).toBe(false);
+    render(<PacksView />);
+
+    fireEvent.click(screen.getByLabelText(`Preview ${wind.name}, ${wind.count} rituals by ${wind.by}`));
+    fireEvent.click(screen.getByRole('button', { name: `Switch to ${wind.name}` }));
+
+    await waitFor(() => expect(mocks.switchToPack).toHaveBeenCalledWith(wind));
+    expect(screen.queryByText('PAYWALL')).toBeNull();
+  });
+
+  it('shows no Plus badge and no Rituals+ filter', () => {
+    render(<PacksView />);
+
+    expect(screen.queryByText('Plus')).toBeNull();
+    expect(screen.queryByText('Rituals+')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Rituals+ filter' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'All filter' })).toBeInTheDocument();
   });
 });

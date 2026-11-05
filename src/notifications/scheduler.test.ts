@@ -1,5 +1,10 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 
+// These tests pin the dormant 1.0 paid policy (decision 036); the shipped, free-for-all
+// behaviour is tested beside them.
+vi.mock('../config/windowAccess', async () =>
+  (await import('../config/fullDayPaidAccess.testutil')).fullDayPaidAccess());
+
 const platform = vi.hoisted(() => ({ OS: 'ios' }));
 const { scheduleMock, cancelMock, getPermMock, reqPermMock, channelMock } = vi.hoisted(() => ({
   scheduleMock: vi.fn(),

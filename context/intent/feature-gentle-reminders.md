@@ -8,7 +8,8 @@ A ritual you forget is a ritual you did not do, but an app that nags is deleted 
 
 ## Acceptance Criteria
 - [ ] Exactly one daily reminder exists per enabled part of the day, timed to when that part of the day starts, repeating daily rather than firing once.
-- [ ] A reminder never arrives for a part of the day the person cannot open. Someone who has not bought the full day is nudged for the morning only, however their preferences are set — the app does not interrupt them to advertise a purchase.
+- [ ] A reminder never arrives for a part of the day the person cannot open. Since decision 036 every part of the day is open to everyone; the rule stays, so a paid policy could never advertise itself through a nudge.
+- [ ] Opening every part of the day added no reminder anyone had not agreed to (decision 036). An install set up before it keeps its morning reminder as it was, and has its afternoon and evening reminders off until the person turns them on in Settings. A new install previews and gets all three.
 - [ ] Buying the full day starts the afternoon and evening reminders straight away, without the person having to turn the switch off and on again; a preference set before buying is honoured the moment it becomes available rather than forgotten.
 - [ ] Finishing first-run setup leaves every part of the day eligible for a reminder, not only the one its ritual belongs to, so buying the full day later actually adds the afternoon and evening nudges (SIM-241). Installs set up before that fix are repaired once.
 - [ ] Reminder text uses that part of the day's own label and description; reminders never play a sound or set a badge, and show as a banner and in the notification list when the app is in the foreground.
@@ -25,6 +26,7 @@ A ritual you forget is a ritual you did not do, but an app that nags is deleted 
 
 ## Related
 - [Project Intent](project-intent.md)
+- [Decision: Every part of the day is free, and the paid gate stays dormant](../decisions/036-every-part-of-the-day-free.md)
 - [Decision: On-Device Reminders](../decisions/013-on-device-reminders.md)
 - [Decision: Reminders never fire for locked windows](../decisions/026-reminders-never-fire-for-locked-windows.md)
 - [Pattern: Screen-State Hooks with Busy Guards](../knowledge/patterns/async-state-hook.md)

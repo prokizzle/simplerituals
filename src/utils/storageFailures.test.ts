@@ -20,6 +20,7 @@ import {
 import { isOnboardingComplete, markOnboardingComplete } from './onboardingStorage';
 
 const ALL_ON = { morning: true, afternoon: true, evening: true };
+const MORNING_ONLY = { morning: true, afternoon: false, evening: false };
 const failure = new Error('storage unavailable');
 
 function expectReported(code: string) {
@@ -48,16 +49,16 @@ describe('storage failures are reported and fall back (SIM-207)', () => {
     expectReported('prefs.notificationsEnabled.write');
   });
 
-  it('reading the reminder windows reports and falls back to all on', async () => {
-    expect(await getEnabledWindows()).toEqual(ALL_ON);
+  it('reading the reminder windows reports and falls back to the morning alone', async () => {
+    expect(await getEnabledWindows()).toEqual(MORNING_ONLY);
     expectReported('prefs.enabledWindows.read');
   });
 
-  it('a corrupt saved window set reports and falls back to all on', async () => {
+  it('a corrupt saved window set reports and falls back to the morning alone', async () => {
     h.getItem.mockImplementation(async (key: string) => (
-      key === 'simplerituals.enabledWindows' ? '{not json' : '2'
+      key === 'simplerituals.enabledWindows' ? '{not json' : '3'
     ));
-    expect(await getEnabledWindows()).toEqual(ALL_ON);
+    expect(await getEnabledWindows()).toEqual(MORNING_ONLY);
     expectReported('prefs.enabledWindows.read');
   });
 

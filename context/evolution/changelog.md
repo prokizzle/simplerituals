@@ -1,5 +1,34 @@
 # Changelog
 
+## 2026-11-04 — Every part of the day is free (goodparts-je8r)
+
+- Nick, 2026-11-04: "at this point i'd rather having ratings than revenue, and i've made zero
+  sales". Decision 036 records it. It supersedes the morning-only tier in decisions 011 and 012.
+- `config/windowAccess.ts` now reads an `AccessPolicy`. The shipped `FREE_FOR_ALL` opens every
+  window and every pack. `FULL_DAY_PAID`, the 1.0 policy, is kept dormant and still tested
+  (`fullDayPaidAccess.testutil.ts`). New helpers: `isProPack`, `isPackUnlocked`, `sellsUpgrade`.
+- Nothing paid can be reached:
+  - Today: no locked state, no padlocks, and Add opens the editor in every window.
+  - Packs: switching to a `free: false` pack no longer opens the paywall. The Plus and Rituals+
+    badges and the Rituals+ filter chip are gone.
+  - Onboarding: every pack and every window is offered.
+  - Settings: no upgrade card, and no Purchases section with Restore.
+  - The sign-out confirmation drops its lifetime-unlock sentence.
+- RevenueCat stays initialised and uid-bound. The paywall, purchase funnel and restore code stay
+  in the tree, unreachable.
+- Reminders: the saved window set's marker moves from `'2'` to `'3'`. An older set is carried
+  over once: morning as it was, afternoon and evening off. An existing install gets no new
+  nudge until the person turns that window on in Settings. A new install previews and gets all
+  three. An unreadable set, or one that is not an object with three booleans, now falls back
+  to morning only, not all on. An install that finished onboarding but never saved a set (a
+  skipped 1.0 setup) also gets morning only; skipping setup or restoring an account in
+  onboarding now saves the set, so that case can only be an older install.
+- The rating prompt (SIM-187) is unchanged. `day_completed` now counts all three windows, and
+  `locked_window_seen` no longer fires.
+- Tests: `windowAccess.test.ts`, `fullDayReminders.test.ts`, `PacksView.test.tsx`, and new
+  `*.freeDay.test.tsx` files for Today, the day picker, Settings and onboarding.
+- src-only, OTA. The iOS and Android fingerprints are unchanged.
+
 ## 2026-11-03 — The Today hero keeps its Begin path and drops the repeats (goodparts-r8o)
 
 - The decision is recorded on the bead. The hero stays, because one tap to Begin is the screen's

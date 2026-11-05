@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import { View, Text, ScrollView, Animated, StyleSheet, Dimensions } from 'react-native';
 import { Touchable } from './Touchable';
+import { isProPack } from '../config/windowAccess';
 import { Colors } from '../design-tokens/colors';
 import { HitTarget, Radius } from '../design-tokens/spacing';
 import { Typography } from '../design-tokens/typography';
@@ -112,7 +113,7 @@ export function PackPreviewSheet({ pack, currentId, accent, onClose, onSwitch }:
         <ScrollView style={styles.body} showsVerticalScrollIndicator={false}>
           <View style={styles.meta}>
             <Text style={[Typography.sectionEyebrow, { color: Colors.textMuted }]}>RITUAL SET</Text>
-            {!p.free && (
+            {isProPack(p) && (
               <View style={styles.plusBadge}>
                 <Text style={styles.plusBadgeText}>Plus</Text>
               </View>

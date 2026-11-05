@@ -18,6 +18,7 @@ import { PremiumCard } from './settings/PremiumCard';
 import { WindowReminderRows } from './settings/WindowReminderRows';
 import { useRevenueCat } from '../revenuecat/provider';
 import { isRevenueCatConfigured } from '../revenuecat/config';
+import { sellsUpgrade } from '../config/windowAccess';
 import { auth } from '../firebase/config';
 import { hasAnySignInProvider } from '../auth/signInProviders';
 import { signedInProvider } from '../auth/accountStatus';
@@ -97,7 +98,7 @@ export function SettingsView({ onBack }: SettingsViewProps) {
           </Touchable>
         )}
 
-        {!isPro && isRevenueCatConfigured && (
+        {!isPro && isRevenueCatConfigured && sellsUpgrade() && (
           <PremiumCard onUnlock={() => setPaywallVisible(true)} />
         )}
 
@@ -113,7 +114,7 @@ export function SettingsView({ onBack }: SettingsViewProps) {
             In tab mode the calendar returns to the Today header, so omit it. */}
         {onBack && <SettingsDaysRow />}
 
-        {isRevenueCatConfigured && (
+        {isRevenueCatConfigured && sellsUpgrade() && (
           <SectionGroup header="Purchases">
             <Row icon="rotate-ccw" title="Restore lifetime purchase" onPress={actions.restore} isLast />
           </SectionGroup>
