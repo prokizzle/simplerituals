@@ -44,6 +44,7 @@ Builds and release checks (not npm scripts — run directly):
 eas build --profile development --platform ios   # dev client; required for native features
 eas build --profile preview --platform ios
 eas build --profile production --platform ios    # autoIncrement, EXPO_PUBLIC_USE_SUPABASE=false
+node ../../scripts/eas-build-local-ios.mjs simplerituals   # LOCAL store build; pins the EAS signing cert (decision 037, docs/ios-local-store-build.md)
 
 npx expo prebuild --clean          # regenerate CNG native projects (/ios and /android are gitignored)
 npx expo-doctor@latest             # must report 0 failed checks
@@ -51,6 +52,11 @@ npx expo export --platform ios     # export compatibility gate
 npx expo export --platform android # Android export must still exit 0
 maestro test maestro/enabled-path-smoke.yaml  # single enabled-path device smoke flow
 ```
+**Local store builds** go through `scripts/eas-build-local-ios.mjs` at the repo root, never bare
+`eas build --local`: on this Mac the bare command signs with a login-keychain certificate the EAS
+profile does not include and fails in export (decision 037; `docs/ios-local-store-build.md` has the
+mechanism, the SHA-1 fallback and the side effects). Each local production build consumes one
+remote build number.
 **Production preflight** (`scripts/production-preflight.mjs`) is wired to the
 `eas-build-pre-install` hook, so EAS runs it automatically. It fails the build when an
 iOS `production` build has no `EXPO_PUBLIC_RC_IOS_KEY`, an Android `production` build has no
