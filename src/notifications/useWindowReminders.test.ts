@@ -10,7 +10,9 @@ const h = vi.hoisted(() => ({
   alert: vi.fn((..._a: unknown[]) => {}),
   report: vi.fn((..._a: unknown[]) => {}),
   isPro: true,
+  track: vi.fn(),
 }));
+vi.mock('../analytics/analytics', () => ({ track: h.track }));
 
 vi.mock('react-native', () => ({ Alert: { alert: (...a: unknown[]) => h.alert(...a) } }));
 vi.mock('./scheduler', () => ({
@@ -50,6 +52,17 @@ async function mounted() {
 }
 
 describe('useWindowReminders', () => {
+  it('reports a switch that took with its part of the day, and nothing for one that failed (goodparts-1fnw)', async () => {
+    const { result } = await mounted();
+    await act(() => result.current.toggleWindow('evening'));
+    expect(h.track.mock.calls).toEqual([['reminders_changed', { enabled: false, window: 'evening' }]]);
+
+    h.track.mockClear();
+    h.setWindows.mockResolvedValue(false);
+    await act(() => result.current.toggleWindow('afternoon'));
+    expect(h.track).not.toHaveBeenCalled();
+  });
+
   it('reflects the saved windows and which ones are unlocked', async () => {
     h.isPro = false;
     const { result } = await mounted();

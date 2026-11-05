@@ -11,6 +11,8 @@ vi.mock('../backend/writes', () => ({
 }));
 vi.mock('../backend/switchPack', () => ({ switchToPack: vi.fn() }));
 vi.mock('../utils/reportHandledError', () => ({ reportHandledError: vi.fn() }));
+const track = vi.hoisted(() => vi.fn());
+vi.mock('../analytics/analytics', () => ({ track }));
 vi.mock('react-native-safe-area-context', () => ({
   useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }),
 }));
@@ -98,5 +100,24 @@ describe('useTodayFeed welcome back', () => {
     const { result } = renderHook(() => useTodayFeed());
 
     expect(result.current.welcomeBack).toBe(false);
+  });
+});
+
+describe('the hero\'s Skip (goodparts-1fnw)', () => {
+  it('reports the skip with the part of the day and tier, never the ritual', async () => {
+    useRitualStore.setState({
+      uid: null,
+      timeSegment: 'evening',
+      rituals: {
+        morning: [],
+        afternoon: [],
+        evening: [{ id: 'e1', n: 'Call my sister', sub: '', t: '', tier: 'should', done: false }],
+      },
+      completions: {},
+    });
+    track.mockClear();
+    const { result } = renderHook(() => useTodayFeed());
+    await act(async () => { await result.current.handleSkip(); });
+    expect(track.mock.calls[0]).toEqual(['ritual_skipped', { window: 'evening', tier: 'should' }]);
   });
 });

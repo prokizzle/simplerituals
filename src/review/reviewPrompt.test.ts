@@ -6,7 +6,9 @@ const mocks = vi.hoisted(() => ({
   requestReview: vi.fn(() => Promise.resolve()),
   onboardingComplete: true,
   reportHandledError: vi.fn(),
+  track: vi.fn(),
 }));
+vi.mock('../analytics/analytics', () => ({ track: mocks.track }));
 
 vi.mock('@react-native-async-storage/async-storage', () => ({
   default: {
@@ -88,6 +90,8 @@ describe('maybeRequestReview', () => {
     expect(mocks.isAvailableAsync).toHaveBeenCalledTimes(1);
     expect(mocks.requestReview).toHaveBeenCalledTimes(1);
     expect(mocks.storage.get('simplerituals.reviewPromptedVersion')).toBe('1.0.2');
+    // The ask itself, once; whether the OS showed the sheet is never known (goodparts-1fnw).
+    expect(mocks.track.mock.calls).toEqual([['review_prompt_requested']]);
   });
 
   it('does not ask or remember when the store sheet is unavailable', async () => {
@@ -97,6 +101,7 @@ describe('maybeRequestReview', () => {
 
     expect(mocks.requestReview).not.toHaveBeenCalled();
     expect(mocks.storage.size).toBe(0);
+    expect(mocks.track).not.toHaveBeenCalled();
   });
 
   it('does not ask right after a purchase flow', async () => {

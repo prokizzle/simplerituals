@@ -15,6 +15,8 @@ const { scheduleMock, cancelMock, getPermMock, reqPermMock, channelMock } = vi.h
 }));
 
 vi.mock('react-native', () => ({ Platform: platform }));
+const track = vi.hoisted(() => vi.fn());
+vi.mock('../analytics/analytics', () => ({ track }));
 
 vi.mock('expo-notifications', () => ({
   setNotificationHandler: vi.fn(),
@@ -138,6 +140,25 @@ describe('ensureNotificationPermission', () => {
     reqPermMock.mockResolvedValue({ granted: true });
     expect(await ensureNotificationPermission()).toBe(true);
     expect(reqPermMock).toHaveBeenCalledTimes(1);
+  });
+
+  it('reports the answer to the system prompt, and nothing when no prompt was shown (goodparts-1fnw)', async () => {
+    track.mockClear();
+    getPermMock.mockResolvedValue({ granted: false, canAskAgain: true });
+    reqPermMock.mockResolvedValueOnce({ granted: true }).mockResolvedValueOnce({ granted: false });
+    await ensureNotificationPermission();
+    await ensureNotificationPermission();
+    expect(track.mock.calls).toEqual([
+      ['notification_permission', { result: 'granted' }],
+      ['notification_permission', { result: 'denied' }],
+    ]);
+
+    track.mockClear();
+    getPermMock.mockResolvedValue({ granted: true, canAskAgain: true });
+    await ensureNotificationPermission();
+    getPermMock.mockResolvedValue({ granted: false, canAskAgain: false });
+    await ensureNotificationPermission();
+    expect(track).not.toHaveBeenCalled();
   });
 
   it('does not re-prompt when permission is permanently denied', async () => {

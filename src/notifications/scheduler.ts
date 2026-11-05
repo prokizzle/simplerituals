@@ -2,6 +2,7 @@ import { Platform } from 'react-native';
 import * as Notifications from 'expo-notifications';
 import { TimeOfDay, TIMES, WINDOW_START } from '../data/rituals';
 import { isWindowUnlocked } from '../config/windowAccess';
+import { track } from '../analytics/analytics';
 
 // Foreground presentation (SDK 57 fields). Reminders are quiet by default.
 Notifications.setNotificationHandler({
@@ -77,6 +78,8 @@ export async function ensureNotificationPermission(): Promise<boolean> {
   const requested = await Notifications.requestPermissionsAsync({
     ios: { allowAlert: true, allowBadge: false, allowSound: false },
   });
+  // The answer to the system prompt, sent only when the prompt was shown (decision 035).
+  track('notification_permission', { result: requested.granted ? 'granted' : 'denied' });
   return requested.granted;
 }
 

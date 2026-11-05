@@ -8,6 +8,7 @@ import { filterUnlockedWindows, rescheduleWindowReminders, type EnabledWindows }
 import { getEnabledWindows, getNotificationsEnabled, setEnabledWindows } from './prefs';
 import { withReminderLock } from './reminderLock';
 import { reportHandledError } from '../utils/reportHandledError';
+import { track } from '../analytics/analytics';
 
 const WINDOWS: TimeOfDay[] = ['morning', 'afternoon', 'evening'];
 const ALL_ON: EnabledWindows = { morning: true, afternoon: true, evening: true };
@@ -60,6 +61,8 @@ export function useWindowReminders(): WindowReminders {
       if (!(await withReminderLock(() => applyWindowChange(next, previous, isPro)))) {
         setEnabled(previous);
         Alert.alert('Couldn’t update reminders', 'Please try again.');
+      } else {
+        track('reminders_changed', { enabled: next[window], window });
       }
     } finally {
       inFlight.current = false;

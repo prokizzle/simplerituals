@@ -11,6 +11,7 @@ import { reportHandledError } from '../utils/reportHandledError';
 import { refreshSourceJournal } from './journalRefresh';
 import { renumberWindow } from './ritualStore.positions';
 import { recordCompletionChange } from './completionOps';
+import { track } from '../analytics/analytics';
 
 type GetState = () => RitualState;
 type SetState = (
@@ -28,6 +29,7 @@ export async function postponeRitual(id: string, get: GetState, set: SetState): 
   let gaveUp = false;
   let applied: Ritual[] | null = null;
   let beforeOrder: Ritual[] | null = null;
+  let postponed: Ritual | undefined;
   try {
     await withWriteTimeout(enqueueWrite(`${uid}_ritual-order_${timeSegment}`, async () => {
       const current = get().rituals;
@@ -36,17 +38,24 @@ export async function postponeRitual(id: string, get: GetState, set: SetState): 
       if (reordered === before) return;
       beforeOrder = before;
       applied = reordered;
+      postponed = before.find((ritual) => ritual.id === id);
       set({ rituals: { ...current, [timeSegment]: reordered } });
       try {
         await writeRitualOrder(reordered, timeSegment, uid);
         await refreshSourceJournal(uid, 'postpone-ritual', { timeSegment, ritualId: id });
         const committed = applied;
-        if (gaveUp && committed) set((state) => rollbackFailedOrder(state, timeSegment, committed));
+        if (gaveUp && committed) {
+          set((state) => rollbackFailedOrder(state, timeSegment, committed));
+          // Committed after its deadline: a saved postpone, reported as one (Sentry on #1390).
+          if (postponed) track('ritual_postponed', { window: timeSegment, tier: postponed.tier });
+        }
       } catch (error) {
         if (!gaveUp) set((state) => rollbackFailedOrder(state, timeSegment, before));
         throw error;
       }
     }));
+    // Only an order that saved counts; a ritual already last in its tier did not move.
+    if (postponed) track('ritual_postponed', { window: timeSegment, tier: postponed.tier });
     return true;
   } catch (error) {
     if (error instanceof WriteTimeoutError) {
@@ -90,12 +99,15 @@ export async function deleteRitual(id: string, get: GetState, set: SetState): Pr
           },
           activePackId: null,
         }));
+        // Committed after its deadline: a saved delete, reported as one (Sentry on #1390).
+        track('ritual_deleted', { window, tier: deletedRitual.tier });
       } catch (error) {
         if (!gaveUp) restore();
         throw error;
       }
     }));
     void renumberWindow(window, uid, get);
+    track('ritual_deleted', { window, tier: deletedRitual.tier });
     if (wasDone) await recordCompletionChange(window, id, 'remove', get, set);
     return true;
   } catch (error) {
@@ -158,6 +170,8 @@ export async function switchToPack(pack: Pack, get: GetState, set: SetState): Pr
   try {
     const result = await withWriteTimeout(run);
     set(result);
+    // Our pack id, never what the person had before (decision 035).
+    track('pack_adopted', { pack_id: pack.id });
     await refreshSourceJournal(uid, 'switch-pack', { packId: pack.id });
     releaseTail();
     return true;
@@ -171,6 +185,8 @@ export async function switchToPack(pack: Pack, get: GetState, set: SetState): Pr
       (result) => {
         if (result && typeof result === 'object' && 'rituals' in result) {
           set(result as { rituals: Record<TimeOfDay, Ritual[]>; activePackId: string });
+          // Applied after its deadline: an adopted pack, reported as one (Sentry on #1390).
+          track('pack_adopted', { pack_id: pack.id });
           void refreshSourceJournal(uid, 'switch-pack-late', { packId: pack.id });
         }
       },

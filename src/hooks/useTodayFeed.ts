@@ -6,6 +6,7 @@ import { TIMES } from '../data/rituals';
 import { selectTodayFeedData } from '../store/feedSelectors';
 import { getTodayId } from '../utils/ritualUtils';
 import { isWelcomeBack, pickWelcomeFocus } from '../store/welcomeBack';
+import { track } from '../analytics/analytics';
 
 export function useTodayFeed() {
   const { list, grouped, doneCount, totalCount, next, afterNext } =
@@ -36,10 +37,12 @@ export function useTodayFeed() {
   }, [focus, toggleRitual]);
 
   const handleSkip = useCallback(async () => {
+    // The tap on the hero's Skip; `ritual_postponed` follows from the store once the order saves.
+    if (next) track('ritual_skipped', { window: timeSegment, tier: next.tier });
     if (next && !await postponeRitual(next.id)) {
       Alert.alert('Could not postpone ritual', 'Please check your connection and try again.');
     }
-  }, [next, postponeRitual]);
+  }, [next, postponeRitual, timeSegment]);
 
   return {
     time,

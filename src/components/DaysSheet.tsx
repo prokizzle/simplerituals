@@ -16,6 +16,7 @@ import { CalendarGrid } from './CalendarGrid';
 import { DayDetailCard } from './DayDetailCard';
 import { useRitualStore } from '../store/ritualStore';
 import { getModalAnimationType, useReducedMotion } from '../hooks/useReducedMotion';
+import { useScreenViewTelemetry } from '../analytics/useScreenViewTelemetry';
 
 interface DaysSheetProps {
   visible: boolean;
@@ -27,6 +28,8 @@ export function DaysSheet({ visible, onClose }: DaysSheetProps) {
   const [view, setView] = useState({ y: today.getFullYear(), m: today.getMonth() });
   const [sel, setSel] = useState({ y: today.getFullYear(), m: today.getMonth(), d: today.getDate() });
   const reducedMotion = useReducedMotion();
+  // Counted here, not by a caller: Today and Settings each own a way to open it (decision 035).
+  useScreenViewTelemetry('calendar', visible);
 
   const moveMonth = (delta: number) => setView((v) => {
     let m = v.m + delta, y = v.y;

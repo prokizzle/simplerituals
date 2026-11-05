@@ -28,6 +28,11 @@ export interface RitualState {
   activePackId: string | null;
   completionSyncError: TimeOfDay | null;
   isSwitching: boolean;
+  /**
+   * Custom rituals shown optimistically whose save has not settled. The daily snapshot waits for
+   * none, so it never counts a ritual that may still roll back (goodparts-1fnw).
+   */
+  addsInFlight: number;
   /** Day id the loaded completion overlay describes; null until first load. */
   completionsDay: string | null;
   error: string | null;

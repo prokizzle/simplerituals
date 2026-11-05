@@ -26,6 +26,7 @@ import {
 import { testLabTags, type AndroidBuildConstants } from './src/observability/testLabDevice';
 import { useOTAUpdates } from './src/hooks/useOTAUpdates';
 import { useAppUsageTelemetry } from './src/analytics/useAppUsageTelemetry';
+import { refreshThenSnapshot, useDailySnapshotTelemetry } from './src/analytics/useDailySnapshotTelemetry';
 import { UpdateBanner } from './src/components/UpdateBanner';
 import { UpdateBannerInsetScope } from './src/components/UpdateBannerInsetScope';
 
@@ -82,6 +83,8 @@ function App() {
   const { updateReady, reloadNow, dismiss } = useOTAUpdates();
   // The anonymous usage funnel: app opens and reminder taps (decision 035). Off without a key.
   useAppUsageTelemetry();
+  // One count of the library a day, from the first open, onboarding included (decision 035).
+  useDailySnapshotTelemetry();
 
   useEffect(() => {
     initialize();
@@ -103,7 +106,8 @@ function App() {
   useEffect(() => {
     const subscription = AppState.addEventListener('change', (nextState) => {
       if (nextState !== 'active') return;
-      void refreshOnForeground();
+      // The day's snapshot reads the library this refresh reloads, never the one from before it.
+      void refreshThenSnapshot(refreshOnForeground);
     });
     return () => subscription.remove();
   }, []);

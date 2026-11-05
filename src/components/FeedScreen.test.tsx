@@ -13,6 +13,8 @@ vi.mock('../config/featureFlags', () => ({
 vi.mock('../hooks/useAndroidBackToToday', () => ({
   useAndroidBackToToday: vi.fn(),
 }));
+const telemetry = vi.hoisted(() => ({ track: vi.fn() }));
+vi.mock('../analytics/analytics', () => ({ track: telemetry.track }));
 vi.mock('./CompletionSyncBanner', () => ({
   CompletionSyncBanner: () => null,
 }));
@@ -41,6 +43,18 @@ vi.mock('./TabBar', () => ({
 describe('FeedScreen', () => {
   beforeEach(() => {
     flags.tabBar = false;
+    vi.clearAllMocks();
+  });
+
+  it('reports each screen as it opens, by our name for it (goodparts-1fnw)', () => {
+    render(<FeedScreen />);
+    fireEvent.click(screen.getByRole('button', { name: 'Open settings' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Close settings' }));
+    expect(telemetry.track.mock.calls).toEqual([
+      ['screen_viewed', { screen: 'today' }],
+      ['screen_viewed', { screen: 'settings' }],
+      ['screen_viewed', { screen: 'today' }],
+    ]);
   });
 
   it('renders Today initially', () => {

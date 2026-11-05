@@ -2,6 +2,7 @@ import { useSupabaseBackend } from './flags';
 import { loadSupabaseBackend } from './supabaseBackend';
 import { isLinkingEnabled } from '../supabase/linkingConfig';
 import { appleCredential, googleCredential, linkAccount } from '../firebase/accountLinking';
+import { track } from '../analytics/analytics';
 
 // Account-linking facade. Selects Firebase (default — build the credential, then
 // linkAccount) vs Supabase (raw tokens → linkApple/linkGoogle) by the backend
@@ -30,15 +31,24 @@ function assertSupabaseLinkingEnabled(): void {
 export async function linkApple(identityToken: string, rawNonce: string): Promise<LinkOutcome> {
   if (useSupabaseBackend) {
     assertSupabaseLinkingEnabled();
-    return (await loadSupabaseBackend()).linkApple(identityToken, rawNonce);
+    return linked(await (await loadSupabaseBackend()).linkApple(identityToken, rawNonce), 'apple');
   }
-  return linkAccount(appleCredential(identityToken, rawNonce));
+  return linked(await linkAccount(appleCredential(identityToken, rawNonce)), 'apple');
 }
 
 export async function linkGoogle(idToken: string): Promise<LinkOutcome> {
   if (useSupabaseBackend) {
     assertSupabaseLinkingEnabled();
-    return (await loadSupabaseBackend()).linkGoogle(idToken);
+    return linked(await (await loadSupabaseBackend()).linkGoogle(idToken), 'google');
   }
-  return linkAccount(googleCredential(idToken));
+  return linked(await linkAccount(googleCredential(idToken)), 'google');
+}
+
+/**
+ * `account_linked` for a sign-in that landed, a restored account included. Only the provider is
+ * sent; the install stays anonymous, so nothing ties the account to its events (decision 035).
+ */
+function linked(outcome: LinkOutcome, provider: 'apple' | 'google'): LinkOutcome {
+  track('account_linked', { provider });
+  return outcome;
 }

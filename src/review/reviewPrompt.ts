@@ -3,6 +3,7 @@ import * as StoreReview from 'expo-store-review';
 import { APP_VERSION } from '../config/links';
 import { isOnboardingComplete } from '../utils/onboardingStorage';
 import { reportHandledError } from '../utils/reportHandledError';
+import { track } from '../analytics/analytics';
 
 /** Kept days (at least one ritual done that day) before we ask for a rating. */
 export const REVIEW_AFTER_KEPT_DAYS = 7;
@@ -67,6 +68,8 @@ export async function maybeRequestReview(keptDays: number, now: number = Date.no
     if (!(await StoreReview.isAvailableAsync())) return;
     // Record first: if the sheet throws, we still don't ask again this version.
     await AsyncStorage.setItem(PROMPTED_VERSION_KEY, APP_VERSION);
+    // That the app asked; the OS decides whether the sheet shows and never says (decision 035).
+    track('review_prompt_requested');
     await StoreReview.requestReview();
   } catch (error) {
     reportHandledError('Review prompt failed', error);

@@ -12,6 +12,7 @@ import { withReminderLock } from './reminderLock';
 import { useRevenueCat } from '../revenuecat/provider';
 import { isRevenueCatConfigured } from '../revenuecat/config';
 import { reportHandledError } from '../utils/reportHandledError';
+import { track } from '../analytics/analytics';
 
 interface NudgesToggle {
   nudges: boolean;
@@ -57,6 +58,7 @@ export function useNudgesToggle(): NudgesToggle {
       await rescheduleWindowReminders(await unlockedWindows());
       setNudges(true);
       await setNotificationsEnabled(true);
+      track('reminders_changed', { enabled: true, window: 'all' });
     } catch {
       setNudges(false);
       await setNotificationsEnabled(false);
@@ -113,6 +115,7 @@ export function useNudgesToggle(): NudgesToggle {
         await cancelAllReminders();
         setNudges(false);
         await setNotificationsEnabled(false);
+        track('reminders_changed', { enabled: false, window: 'all' });
       } catch {
         Alert.alert('Couldn’t turn off reminders', 'Please try again.');
       }

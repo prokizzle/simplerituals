@@ -1,5 +1,28 @@
 # Changelog
 
+## 2026-11-04 — Usage events beyond the purchase funnel (goodparts-1fnw)
+
+- Decision 035 has a new Outcomes entry listing the added events. In short:
+  - Library changes: add, edit, delete, move, postpone, skip and uncomplete, plus `pack_adopted`.
+  - Screen views, the notification prompt and reminder switches.
+  - The rating ask, account link and deletion.
+  - `daily_snapshot`: ritual counts per window × tier, plus a bucketed install age.
+- `ritual_completed` gains `tier`. Every event carries `build_channel`
+  (`src/analytics/buildChannel.ts`), so test devices can be filtered out.
+- `sanitizeAnalyticsEvent` takes the common properties as a third argument. `before_send` keeps
+  `build_channel` through `analyticsPropertyKeys`. Booleans are allowed, for `reminders_changed`.
+- New: `dailySnapshot.ts`, `useDailySnapshotTelemetry.ts` (mounted in App), `installStamps.ts`
+  and `useScreenViewTelemetry.ts`.
+- `DaysSheet` and `AddRitualSheet` count their own `screen_viewed`.
+- `clearLocalAccount` keeps the two install day stamps when it clears storage.
+- `locked_window_seen` and `paywall_viewed` stay in the allowlist. With every part of the day free
+  (goodparts-je8r) they no longer fire, and they work again if a paid policy comes back.
+- Tests:
+  - Each new event has a sanitizer test that puts typed text in every slot and checks it is dropped.
+  - Each call site has a test that a failed save sends nothing.
+- src-only. The fingerprint is unchanged (iOS `4cd97e43…`, Android `80b1354a…`), so this ships by
+  OTA. The privacy label is unchanged; decision 035 says why.
+
 ## 2026-11-04 — Every part of the day is free (goodparts-je8r)
 
 - Nick, 2026-11-04: "at this point i'd rather having ratings than revenue, and i've made zero
@@ -28,7 +51,6 @@
 - Tests: `windowAccess.test.ts`, `fullDayReminders.test.ts`, `PacksView.test.tsx`, and new
   `*.freeDay.test.tsx` files for Today, the day picker, Settings and onboarding.
 - src-only, OTA. The iOS and Android fingerprints are unchanged.
-
 ## 2026-11-03 — The Today hero keeps its Begin path and drops the repeats (goodparts-r8o)
 
 - The decision is recorded on the bead. The hero stays, because one tap to Begin is the screen's

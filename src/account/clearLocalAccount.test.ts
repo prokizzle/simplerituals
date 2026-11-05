@@ -4,6 +4,7 @@ const mocks = vi.hoisted(() => ({
   order: [] as string[],
   storageError: null as Error | null,
   setState: vi.fn(),
+  storage: new Map<string, string>(),
 }));
 
 vi.mock('@react-native-async-storage/async-storage', () => ({
@@ -11,7 +12,10 @@ vi.mock('@react-native-async-storage/async-storage', () => ({
     clear: vi.fn(async () => {
       mocks.order.push('storage');
       if (mocks.storageError) throw mocks.storageError;
+      mocks.storage.clear();
     }),
+    getItem: vi.fn(async (key: string) => mocks.storage.get(key) ?? null),
+    setItem: vi.fn(async (key: string, value: string) => { mocks.storage.set(key, value); }),
   },
 }));
 vi.mock('../notifications/scheduler', () => ({
@@ -43,6 +47,18 @@ describe('clearLocalAccount', () => {
     mocks.order.length = 0;
     mocks.storageError = null;
     mocks.setState.mockClear();
+    mocks.storage.clear();
+  });
+
+  it('keeps the install telemetry day stamps and clears everything else (Copilot on #1390)', async () => {
+    mocks.storage.set('analytics.snapshotDay', '2026-11-04');
+    mocks.storage.set('analytics.firstSeenDay', '2026-10-01');
+    mocks.storage.set('simplerituals.onboardingComplete', 'true');
+    await clearLocalAccount();
+    expect(Object.fromEntries(mocks.storage)).toEqual({
+      'analytics.snapshotDay': '2026-11-04',
+      'analytics.firstSeenDay': '2026-10-01',
+    });
   });
 
   it('cancels reminders and clears storage under the reminder lock, then resets the store and app', async () => {

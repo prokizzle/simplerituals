@@ -11,6 +11,7 @@ import { SettingsSheet } from './SettingsSheet';
 import { isPacksEnabled, isStatsEnabled, isTabBarEnabled } from '../config/featureFlags';
 import { useAndroidBackToToday } from '../hooks/useAndroidBackToToday';
 import { CompletionSyncBanner } from './CompletionSyncBanner';
+import { TAB_SCREENS, useScreenViewTelemetry } from '../analytics/useScreenViewTelemetry';
 
 export function FeedScreen() {
   const [activeTab, setActiveTab] = useState<TabId>('today');
@@ -20,6 +21,8 @@ export function FeedScreen() {
   // exists — screens switch via local state), matching the on-screen back. A visible
   // sheet takes Back first through its own onRequestClose.
   useAndroidBackToToday(activeTab === 'today', goToday);
+  // Which screens people visit (decision 035).
+  useScreenViewTelemetry(TAB_SCREENS[activeTab]);
 
   // Single-page mode (tab bar disabled): Today's header opens Settings, which is a
   // page sheet over Today so iOS has a dismiss gesture and Android Back lands on it;

@@ -38,6 +38,7 @@ export const useRitualStore = create<RitualState>((set, get) => ({
   activePackId: 'slow',
   completionSyncError: null,
   isSwitching: false,
+  addsInFlight: 0,
   completionsDay: null,
   error: null,
 
@@ -80,8 +81,9 @@ export const useRitualStore = create<RitualState>((set, get) => ({
     if (!flipped) return;
     set({ rituals: { ...rituals, [timeSegment]: updated } });
     playToggleHaptic(before, updated);
-    // The part of the day and how many are now done there; never which ritual (decision 035).
-    if (flipped.done) track('ritual_completed', { window: timeSegment, count: countDone(updated) });
+    // The part of the day, the tier and how many are now done there; never which ritual (decision 035).
+    if (flipped.done) track('ritual_completed', { window: timeSegment, tier: flipped.tier, count: countDone(updated) });
+    else track('ritual_uncompleted', { window: timeSegment });
     const cleared = !isAllClear(before) && isAllClear(updated);
     // `done` is per-day state; persist it only to the completion doc, never to
     // the durable ritual document. The write carries this one tap, not the window's set.
@@ -107,23 +109,40 @@ export const useRitualStore = create<RitualState>((set, get) => ({
         [targetWindow]: [...rituals[targetWindow], newRitual],
       },
       activePackId: null,
+      addsInFlight: get().addsInFlight + 1,
     });
+    const settled = (state: RitualState): number => Math.max(0, state.addsInFlight - 1);
     let gaveUp = false;
-    const saved = !!uid && await get().syncRitual(newRitual, targetWindow, () => {
-      if (!gaveUp) return;
-      set((state) => ({
-        rituals: {
-          ...state.rituals,
-          [targetWindow]: state.rituals[targetWindow].some((item) => item.id === newRitual.id)
-            ? state.rituals[targetWindow]
-            : [...state.rituals[targetWindow], newRitual],
-        },
-        activePackId: null,
-      }));
-    });
-    if (saved) return true;
+    let saved: boolean;
+    try {
+      saved = !!uid && await get().syncRitual(newRitual, targetWindow, () => {
+        if (!gaveUp) return;
+        // A write that gave up but committed later is a saved add too (Sentry on #1390).
+        track('ritual_added', { window: targetWindow, tier: newRitual.tier, source: 'custom' });
+        set((state) => ({
+          rituals: {
+            ...state.rituals,
+            [targetWindow]: state.rituals[targetWindow].some((item) => item.id === newRitual.id)
+              ? state.rituals[targetWindow]
+              : [...state.rituals[targetWindow], newRitual],
+          },
+          activePackId: null,
+        }));
+      });
+    } catch (error) {
+      set((state) => ({ addsInFlight: settled(state) }));
+      throw error;
+    }
+    if (saved) {
+      set((state) => ({ addsInFlight: settled(state) }));
+      // Only a ritual that saved counts; the name stays on the device (decision 035).
+      track('ritual_added', { window: targetWindow, tier: newRitual.tier, source: 'custom' });
+      return true;
+    }
     gaveUp = true;
-    set((state) => rollbackFailedAdd(state, newRitual.id, targetWindow, activePackId));
+    // One update: the rollback and the settled count land together, so nothing reads the unsaved
+    // ritual as kept in between.
+    set((state) => ({ ...rollbackFailedAdd(state, newRitual.id, targetWindow, activePackId), addsInFlight: settled(state) }));
     return false;
   },
 
@@ -146,12 +165,17 @@ export const useRitualStore = create<RitualState>((set, get) => ({
         ),
         activePackId: null,
       }));
+      // Committed after its deadline: a saved edit, reported as one (Sentry on #1390).
+      track('ritual_edited', { window: destination, tier: updated.tier });
+      if (sourceWindow !== destination) track('ritual_moved', { from_window: sourceWindow, to_window: destination });
     });
     if (!saved) {
       gaveUp = true;
       set((state) => rollbackFailedUpdate(state, update, activePackId));
       return false;
     }
+    track('ritual_edited', { window: destination, tier: updated.tier });
+    if (sourceWindow !== destination) track('ritual_moved', { from_window: sourceWindow, to_window: destination });
     if (sourceWindow !== destination && uid) void renumberWindow(sourceWindow, uid, get);
     if (updated.done && sourceWindow !== destination) {
       await Promise.all([

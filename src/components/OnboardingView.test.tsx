@@ -20,7 +20,10 @@ const mocks = vi.hoisted(() => ({
   // Empty by default: a first-run account. Populate to model a returning user
   // whose library was restored by a sign-in.
   rituals: { morning: [], afternoon: [], evening: [] } as Record<string, unknown[]>,
+  track: vi.fn(),
 }));
+
+vi.mock('../analytics/analytics', () => ({ track: mocks.track }));
 
 vi.mock('../revenuecat/provider', () => ({
   useRevenueCat: () => ({ isPro: mocks.isPro }),
@@ -136,6 +139,8 @@ describe('OnboardingView', () => {
       await completePackPath();
       await waitFor(() => expect(mocks.markOnboardingComplete).toHaveBeenCalledOnce());
       expect(mocks.switchToPack).toHaveBeenCalledOnce();
+      // "Not now" on the reminder step is a declined ask (goodparts-1fnw).
+      expect(mocks.track).toHaveBeenCalledWith('notification_permission', { result: 'skipped' });
     });
 
     // A pack write that never confirmed used to be indistinguishable from one
@@ -147,6 +152,8 @@ describe('OnboardingView', () => {
       await waitFor(() => expect(mocks.switchToPack).toHaveBeenCalledOnce());
       expect(mocks.markOnboardingComplete).not.toHaveBeenCalled();
       expect(mocks.setTimeSegment).not.toHaveBeenCalled();
+      // A failed setup is retried; the decline is counted once it saves (Sentry on #1390).
+      expect(mocks.track).not.toHaveBeenCalledWith('notification_permission', { result: 'skipped' });
     });
 
     it('never applies the pack over a restored library', async () => {

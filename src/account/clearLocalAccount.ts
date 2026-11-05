@@ -3,6 +3,7 @@ import { cancelAllReminders } from '../notifications/scheduler';
 import { withReminderLock } from '../notifications/reminderLock';
 import { useRitualStore } from '../store/ritualStore';
 import { notifyAccountReset } from './accountReset';
+import { keepInstallStamps } from '../analytics/installStamps';
 
 function resetStore(): void {
   useRitualStore.setState({
@@ -34,7 +35,8 @@ export async function clearLocalAccount(): Promise<void> {
   try {
     await withReminderLock(async () => {
       await cancelAllReminders();
-      await AsyncStorage.clear();
+      // Everything the account left on the phone, except the install's telemetry day stamps.
+      await keepInstallStamps(() => AsyncStorage.clear());
     });
   } finally {
     resetStore();

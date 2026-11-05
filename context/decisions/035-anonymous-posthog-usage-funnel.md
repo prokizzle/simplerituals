@@ -97,6 +97,52 @@ nothing.
 `vitest.setup.ts` stubs the SDK globally, as it does Sentry, because it loads Expo's runtime and
 cannot be imported under jsdom.
 
+**2026-11-04, usage beyond the purchase funnel (goodparts-1fnw).** The person asked for usage
+data, so Simple Rituals can stay free and the data can show what people use. The allowlist grows
+under the same rules: anonymous, no `identify`, every property a fixed value, a yes/no or a small
+capped integer, and nothing a person typed. Added:
+
+- `ritual_added` `{window, tier, source}`, `ritual_edited` `{window, tier}`, `ritual_deleted`
+  `{window, tier}`, `ritual_moved` `{from_window, to_window}`, all sent from the store only once
+  the write saved. `source` is `custom` today; a pack replaces the whole set and reports
+  `pack_adopted` `{pack_id}` instead, with `pack_id` limited to the ids in `src/data/packs.ts`.
+- `ritual_skipped` `{window, tier}` for a tap on the hero's Skip, and `ritual_postponed`
+  `{window, tier}` once that new order saved. The hero is the only postpone path, so the pair
+  reads as attempts versus saves. `ritual_uncompleted` `{window}` is the undo of a completion.
+  `ritual_completed` gains `tier`.
+- `screen_viewed` `{screen}`: today, settings, calendar, editor, library or stats, each sent when
+  it opens. The calendar and the editor count themselves (`DaysSheet`, `AddRitualSheet`), because
+  Settings and onboarding open their own copies.
+- `notification_permission` `{result}`: granted or denied, only when the system prompt was shown,
+  or skipped for "Not now" on onboarding's reminder step. `reminders_changed` `{enabled, window}`
+  for a Settings switch that took, with `window: all` for "Gentle nudges".
+- `review_prompt_requested` when the app asks for a rating (the OS decides whether a sheet
+  shows), `account_linked` `{provider}` for an Apple or Google sign-in that landed, and
+  `account_deleted`.
+- `daily_snapshot`, once per install per day on the first open with the library loaded: twelve
+  counts (`morning_must` … `evening_wont`), plus `days_since_install` in buckets (0, 1-6, 7-13,
+  14-29, 30-89, 90+).
+  - The hook is mounted in App, so a phone still in onboarding is counted and dated from its
+    first open.
+  - The install is dated from the earlier of the day this code first ran and the earliest
+    completion on record, so people who updated are not counted as new. That earlier day is
+    saved as the baseline, so the install's age never goes backwards.
+  - Nothing is sent after a failed library read, so the retry that succeeds sends that day.
+  - Nothing is sent while the library is empty. Offline, Firestore's memory cache answers a cold
+    start with an empty library and no error, which looks like a new install; `app_opened`
+    already counts installs that keep no ritual yet.
+  - The two day stamps (`src/analytics/installStamps.ts`) survive the storage clear on sign-out
+    and deletion. They describe the phone, not the account.
+- Every event carries `build_channel`: production, preview or development, from the EAS Update
+  channel that eas.json sets per profile. A Metro bundle, or a missing or unknown channel, counts
+  as development. It names a kind of build, never a device or account.
+
+The privacy label does not change. Every new event is "Usage Data, product interaction, not linked
+to you", the category the label already declares, and the policy's "anonymous product-usage events
+… never include ritual names or anything you type" still describes all of them. The fingerprint
+is unchanged (iOS `4cd97e43`, Android `80b1354a`), and so is the AsyncStorage the snapshot uses to
+remember its day. The funnel has already shipped under the label, so this ships by OTA.
+
 ## Related
 
 - [Project Intent](../intent/project-intent.md)

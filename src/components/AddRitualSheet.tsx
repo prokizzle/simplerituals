@@ -18,6 +18,7 @@ import {
 import { useRitualEditorActions } from '../hooks/useRitualEditorActions';
 import { Feather } from '@expo/vector-icons';
 import { getModalAnimationType, useReducedMotion } from '../hooks/useReducedMotion';
+import { useScreenViewTelemetry } from '../analytics/useScreenViewTelemetry';
 import { Radius } from '../design-tokens/spacing';
 
 export type { RitualEditorValue } from './RitualEditorFields';
@@ -58,6 +59,8 @@ export function AddRitualSheet({
 }: AddRitualSheetProps) {
   const [value, setValue] = useState(() => valueForRitual(ritual, initialWindow));
   const reducedMotion = useReducedMotion();
+  // Counted here, not by a caller: Today and onboarding each open their own editor (decision 035).
+  useScreenViewTelemetry('editor', visible);
   const editing = !!ritual;
   const {
     busy,

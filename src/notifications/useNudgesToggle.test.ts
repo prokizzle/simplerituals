@@ -16,7 +16,9 @@ const h = vi.hoisted(() => ({
   // The AppState handler the hook registers, so a foreground can be driven deterministically.
   appStateListener: null as ((state: string) => void) | null,
   isPro: false,
+  track: vi.fn(),
 }));
+vi.mock('../analytics/analytics', () => ({ track: h.track }));
 
 vi.mock('react-native', () => ({
   Alert: { alert: (...a: unknown[]) => h.alert(...a) },
@@ -73,6 +75,23 @@ beforeEach(() => {
 });
 
 describe('useNudgesToggle', () => {
+  it('reports each change that took, and nothing for one that failed (goodparts-1fnw)', async () => {
+    const { result } = renderHook(() => useNudgesToggle());
+    await waitFor(() => expect(result.current.loaded).toBe(true));
+
+    await act(async () => { await result.current.toggleNudges(); });
+    await act(async () => { await result.current.toggleNudges(); });
+    expect(h.track.mock.calls).toEqual([
+      ['reminders_changed', { enabled: true, window: 'all' }],
+      ['reminders_changed', { enabled: false, window: 'all' }],
+    ]);
+
+    h.track.mockClear();
+    h.reschedule.mockRejectedValueOnce(new Error('nope'));
+    await act(async () => { await result.current.toggleNudges(); });
+    expect(h.track).not.toHaveBeenCalled();
+  });
+
   it('schedules only unlocked windows when switched on', async () => {
     const { result } = renderHook(() => useNudgesToggle());
     await waitFor(() => expect(result.current.loaded).toBe(true));

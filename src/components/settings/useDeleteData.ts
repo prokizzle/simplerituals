@@ -16,6 +16,7 @@ import { revokeAppleAuthorizationCode } from '../../firebase/appleRevocation';
 import { clearLocalAccount } from '../../account/clearLocalAccount';
 import { useRitualStore } from '../../store/ritualStore';
 import { DELETE_TIMEOUT_MS, withSingleFlightTimeout } from '../../store/writeTimeout';
+import { track } from '../../analytics/analytics';
 
 type DeleteStage = DeletionStage | 'idle' | 'awaiting-google';
 
@@ -74,6 +75,7 @@ export function useDeleteData(): DeleteData {
           setStage(nextStage);
         },
       });
+      track('account_deleted');
       Alert.alert('Account deleted', 'Your rituals, history, and account have been removed.');
       setStage('idle');
     } catch (error) {

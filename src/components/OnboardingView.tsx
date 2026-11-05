@@ -1,6 +1,7 @@
 import React, { useCallback, useState } from 'react';
 import { View, Text, StyleSheet, Alert } from 'react-native';
 import { trackOnboardingFinished, useOnboardingStepTelemetry } from '../analytics/useOnboardingStepTelemetry';
+import { track } from '../analytics/analytics';
 import { Touchable } from './Touchable';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { filterUnlockedWindows } from '../notifications/scheduler';
@@ -83,13 +84,16 @@ export function OnboardingView({ onComplete }: OnboardingViewProps) {
     onComplete();
   };
 
+  // "Not now — open Today", shown only on the reminders step: the person declined the nudges ask.
   const handleComplete = async () => {
     if (!submit.begin()) return;
-    await finishSetup();
+    // Sent once setup has saved: a failed write releases the buttons for a retry, and each retry
+    // would otherwise count the same decline again (Sentry on #1390).
+    if (await finishSetup()) track('notification_permission', { result: 'skipped' });
   };
 
-  /** The completion write itself. Callers own the submit guard. */
-  const finishSetup = async () => {
+  /** The completion write itself; true once it saved. Callers own the submit guard. */
+  const finishSetup = async (): Promise<boolean> => {
     try {
       // switchToPack silently no-ops if auth isn't ready yet; ensure a uid first
       // and verify the write happened before marking onboarding complete.
@@ -122,14 +126,13 @@ export function OnboardingView({ onComplete }: OnboardingViewProps) {
       await markOnboardingComplete();
       trackOnboardingFinished(step);
       onComplete();
+      return true;
     } catch {
       // Release only here: the success path calls onComplete() and this view goes
       // away, but a failure has to leave the buttons usable for a retry.
       submit.release();
-      Alert.alert(
-        'Could not finish setup',
-        'Your rituals were not saved. Check your connection and try again.',
-      );
+      Alert.alert('Could not finish setup', 'Your rituals were not saved. Check your connection and try again.');
+      return false;
     }
   };
 

@@ -10,6 +10,7 @@ const m = vi.hoisted(() => ({
   switchPack: vi.fn(),
   refreshPendingMigrationSource: vi.fn(),
   reportHandledError: vi.fn(),
+  track: vi.fn(),
 }));
 
 vi.mock('../backend/writes', () => ({
@@ -28,9 +29,11 @@ vi.mock('../firebase/accountMigrationFlow', () => ({
 vi.mock('../utils/reportHandledError', () => ({
   reportHandledError: m.reportHandledError,
 }));
+vi.mock('../analytics/analytics', () => ({ track: m.track }));
 
 import { recordCompletionChange } from './completionOps';
 import { syncRitual, switchToPack } from './ritualStore.deadlines';
+import { WRITE_TIMEOUT_MS } from './writeTimeout';
 
 const RITUAL: Ritual = {
   id: 'ritual-1',
@@ -121,9 +124,34 @@ describe('source-side writes with a retained migration journal', () => {
       { morning: [RITUAL], afternoon: [], evening: [] },
     );
     expect(set).toHaveBeenCalledWith(result);
+    // The pack id is ours; nothing about the set it replaced is sent (goodparts-1fnw).
+    expect(m.track.mock.calls).toEqual([['pack_adopted', { pack_id: 'starter' }]]);
     expect(m.refreshPendingMigrationSource).toHaveBeenCalledWith('anon-uid');
     expect(m.switchPack.mock.invocationCallOrder[0])
       .toBeLessThan(m.refreshPendingMigrationSource.mock.invocationCallOrder[0]);
+  });
+
+  it('reports a pack switch that gave up and then applied late (Sentry on #1390)', async () => {
+    vi.useFakeTimers();
+    try {
+      const set = vi.fn();
+      const result = { rituals: { morning: [RITUAL], afternoon: [], evening: [] }, activePackId: 'starter' };
+      let commit: (value: typeof result) => void = () => {};
+      m.switchPack.mockImplementation(() => new Promise((resolve) => { commit = resolve; }));
+      const get = () => ({ uid: 'anon-uid', isSwitching: false, rituals: { morning: [], afternoon: [], evening: [] } });
+
+      const switching = switchToPack({ id: 'starter' } as never, get as never, set);
+      await vi.advanceTimersByTimeAsync(WRITE_TIMEOUT_MS);
+      await expect(switching).resolves.toBe(false);
+      expect(m.track).not.toHaveBeenCalled();
+
+      commit(result);
+      await vi.advanceTimersByTimeAsync(1);
+      expect(set).toHaveBeenCalledWith(result);
+      expect(m.track.mock.calls).toEqual([['pack_adopted', { pack_id: 'starter' }]]);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('keeps a committed pack switch successful when journal refresh fails', async () => {
@@ -149,5 +177,18 @@ describe('source-side writes with a retained migration journal', () => {
       expect.any(Error),
       expect.objectContaining({ uid: 'anon-uid', source: 'switch-pack', packId: 'starter' }),
     );
+  });
+});
+
+describe('pack adoption usage event (goodparts-1fnw)', () => {
+  it('reports nothing for a pack switch that failed', async () => {
+    m.switchPack.mockRejectedValue(new Error('offline'));
+    const get = () => ({
+      uid: 'anon-uid',
+      isSwitching: false,
+      rituals: { morning: [RITUAL], afternoon: [], evening: [] },
+    });
+    await expect(switchToPack({ id: 'wind' } as never, get as never, vi.fn())).resolves.toBe(false);
+    expect(m.track).not.toHaveBeenCalled();
   });
 });

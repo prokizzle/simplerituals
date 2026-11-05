@@ -295,7 +295,7 @@ describe('useRitualStore (integration)', () => {
       expect(rituals.morning[0].done).toBe(true);
     });
 
-    it('reports a completion with its part of the day and done count, never the ritual (decision 035)', () => {
+    it('reports a completion with its part of the day, tier and done count, and an undo, never the ritual (decision 035)', () => {
       useRitualStore.setState({
         timeSegment: 'morning',
         rituals: {
@@ -309,11 +309,11 @@ describe('useRitualStore (integration)', () => {
       });
       trackUsage.mockClear();
       useRitualStore.getState().toggleRitual('m1');
-      expect(trackUsage.mock.calls).toEqual([['ritual_completed', { window: 'morning', count: 2 }]]);
+      expect(trackUsage.mock.calls).toEqual([['ritual_completed', { window: 'morning', tier: 'must', count: 2 }]]);
 
       trackUsage.mockClear();
       useRitualStore.getState().toggleRitual('m1');
-      expect(trackUsage).not.toHaveBeenCalled();
+      expect(trackUsage.mock.calls).toEqual([['ritual_uncompleted', { window: 'morning' }]]);
     });
 
     it('plays one haptic per tap, and the success haptic when the window clears (SIM-186)', () => {
@@ -879,12 +879,98 @@ describe('useRitualStore (integration)', () => {
       const save = useRitualStore.getState().addRitual({
         n: 'Offline', sub: '', t: '08:00', tier: 'must', done: false,
       }, 'morning');
+      // Shown at once, counted as unsettled until the save gives up (goodparts-1fnw).
+      expect(useRitualStore.getState().addsInFlight).toBe(1);
       await vi.advanceTimersByTimeAsync(WRITE_TIMEOUT_MS);
 
       expect(await save).toBe(false);
       expect(useRitualStore.getState().rituals.morning).toHaveLength(0);
+      expect(useRitualStore.getState().addsInFlight).toBe(0);
       expect(useRitualStore.getState().activePackId).toBe('slow');
       consoleError.mockRestore();
+    });
+
+    it('reports an add that gave up and then committed late as saved (Sentry on #1390)', async () => {
+      const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});
+      let commit: () => void = () => {};
+      vi.mocked(setDoc).mockImplementationOnce(() => new Promise<void>((resolve) => { commit = resolve; }));
+      useRitualStore.setState({ uid: 'test-uid', rituals: { morning: [], afternoon: [], evening: [] } });
+      trackUsage.mockClear();
+
+      const save = useRitualStore.getState().addRitual({
+        n: 'Slow network', sub: '', t: '08:00', tier: 'should', done: false,
+      }, 'morning');
+      await vi.advanceTimersByTimeAsync(WRITE_TIMEOUT_MS);
+      expect(await save).toBe(false);
+      expect(trackUsage).not.toHaveBeenCalled();
+
+      commit();
+      await vi.advanceTimersByTimeAsync(1);
+      expect(useRitualStore.getState().rituals.morning).toHaveLength(1);
+      expect(trackUsage.mock.calls).toEqual([['ritual_added', { window: 'morning', tier: 'should', source: 'custom' }]]);
+      consoleError.mockRestore();
+    });
+
+    describe('a write that gives up and then commits late is reported as saved (Sentry on #1390)', () => {
+      const one = (id: string, tier: 'must' | 'should') => ({ id, n: id, sub: '', t: '', tier, done: false });
+      afterEach(() => vi.restoreAllMocks());
+      const hang = () => {
+        let commit: () => void = () => {};
+        const pending = new Promise<void>((resolve) => { commit = resolve; });
+        return { pending, commit: () => commit() };
+      };
+
+      beforeEach(() => { vi.spyOn(console, 'error').mockImplementation(() => {}); });
+
+      it('reports a late edit and its move', async () => {
+        const write = hang();
+        vi.mocked(setDoc).mockImplementationOnce(() => write.pending);
+        useRitualStore.setState({ uid: 'test-uid', rituals: { morning: [one('late-edit', 'must')], afternoon: [], evening: [] } });
+        trackUsage.mockClear();
+        const save = useRitualStore.getState().updateRitual('late-edit', { tier: 'should' }, 'evening');
+        await vi.advanceTimersByTimeAsync(WRITE_TIMEOUT_MS);
+        expect(await save).toBe(false);
+        expect(trackUsage).not.toHaveBeenCalled();
+        write.commit();
+        await vi.advanceTimersByTimeAsync(1);
+        expect(trackUsage.mock.calls).toEqual([
+          ['ritual_edited', { window: 'evening', tier: 'should' }],
+          ['ritual_moved', { from_window: 'morning', to_window: 'evening' }],
+        ]);
+      });
+
+      it('reports a late delete', async () => {
+        const write = hang();
+        vi.mocked(deleteDoc).mockImplementationOnce(() => write.pending);
+        useRitualStore.setState({ uid: 'test-uid', rituals: { morning: [one('late-delete', 'must')], afternoon: [], evening: [] } });
+        trackUsage.mockClear();
+        const deletion = useRitualStore.getState().deleteRitual('late-delete');
+        await vi.advanceTimersByTimeAsync(WRITE_TIMEOUT_MS);
+        expect(await deletion).toBe(false);
+        expect(trackUsage).not.toHaveBeenCalled();
+        write.commit();
+        await vi.advanceTimersByTimeAsync(1);
+        expect(useRitualStore.getState().rituals.morning).toHaveLength(0);
+        expect(trackUsage.mock.calls).toEqual([['ritual_deleted', { window: 'morning', tier: 'must' }]]);
+      });
+
+      it('reports a late postpone', async () => {
+        const write = hang();
+        batchCommit.mockImplementationOnce(() => write.pending);
+        useRitualStore.setState({
+          uid: 'test-uid',
+          timeSegment: 'morning',
+          rituals: { morning: [one('late-a', 'must'), one('late-b', 'must')], afternoon: [], evening: [] },
+        });
+        trackUsage.mockClear();
+        const move = useRitualStore.getState().postponeRitual('late-a');
+        await vi.advanceTimersByTimeAsync(WRITE_TIMEOUT_MS);
+        expect(await move).toBe(false);
+        expect(trackUsage).not.toHaveBeenCalled();
+        write.commit();
+        await vi.advanceTimersByTimeAsync(1);
+        expect(trackUsage.mock.calls).toEqual([['ritual_postponed', { window: 'morning', tier: 'must' }]]);
+      });
     });
 
     it('gives up on a delete that never settles and restores the ritual', async () => {
@@ -922,6 +1008,7 @@ describe('useRitualStore (integration)', () => {
 
       expect(await save).toBe(true);
       expect(useRitualStore.getState().rituals.morning).toHaveLength(1);
+      expect(useRitualStore.getState().addsInFlight).toBe(0);
     });
   });
 
@@ -1054,5 +1141,89 @@ describe('useRitualStore (integration)', () => {
       expect(vi.mocked(setDoc).mock.calls[0][1]).toMatchObject({ dateId: '2026-01-01', completedIds: { union: ['a'] } });
       expect(useRitualStore.getState().completionSyncError).toBeNull();
     });
+  });
+});
+
+describe('usage events from the library (goodparts-1fnw, decision 035)', () => {
+  const ritual = (id: string, tier: 'must' | 'should' | 'could' | 'wont', n = 'Stretch for ten minutes') => (
+    { id, n, sub: '', t: '08:00', tier, done: false }
+  );
+
+  beforeEach(() => {
+    useRitualStore.setState({
+      uid: 'test-uid',
+      isLoading: false,
+      rituals: { morning: [ritual('a', 'must'), ritual('b', 'must')], afternoon: [], evening: [] },
+      timeSegment: 'morning',
+      activePackId: 'slow',
+      isSwitching: false,
+      error: null,
+      todayCompleted: { morning: [], afternoon: [], evening: [] },
+      completionOps: [],
+    });
+    vi.clearAllMocks();
+    batchCommit.mockResolvedValue(undefined);
+  });
+
+  const sent = () => trackUsage.mock.calls;
+
+  it('reports a saved add with its part of the day, tier and source, never the name', async () => {
+    expect(await useRitualStore.getState().addRitual({ n: 'Call my sister', sub: '', t: '20:00', tier: 'could', done: false }, 'evening'))
+      .toBe(true);
+    expect(sent()).toEqual([['ritual_added', { window: 'evening', tier: 'could', source: 'custom' }]]);
+  });
+
+  it('reports nothing for an add that did not save', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    vi.mocked(setDoc).mockRejectedValueOnce(new Error('write failed'));
+    expect(await useRitualStore.getState().addRitual({ n: 'Unsaved', sub: '', t: '', tier: 'must', done: false })).toBe(false);
+    expect(sent()).toEqual([]);
+  });
+
+  it('reports a saved edit, and a move when the part of the day changed', async () => {
+    expect(await useRitualStore.getState().updateRitual('a', { n: 'Renamed', tier: 'should' })).toBe(true);
+    expect(sent()).toEqual([['ritual_edited', { window: 'morning', tier: 'should' }]]);
+
+    trackUsage.mockClear();
+    expect(await useRitualStore.getState().updateRitual('a', { t: '20:00' }, 'evening')).toBe(true);
+    expect(sent()).toEqual([
+      ['ritual_edited', { window: 'evening', tier: 'should' }],
+      ['ritual_moved', { from_window: 'morning', to_window: 'evening' }],
+    ]);
+  });
+
+  it('reports nothing for an edit that did not save', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    vi.mocked(setDoc).mockRejectedValueOnce(new Error('write failed'));
+    expect(await useRitualStore.getState().updateRitual('a', { n: 'Unsaved' }, 'evening')).toBe(false);
+    expect(sent()).toEqual([]);
+  });
+
+  it('reports a saved delete with the part of the day and tier it left', async () => {
+    expect(await useRitualStore.getState().deleteRitual('b')).toBe(true);
+    expect(sent()).toEqual([['ritual_deleted', { window: 'morning', tier: 'must' }]]);
+  });
+
+  it('reports nothing for a delete that did not save', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    vi.mocked(deleteDoc).mockRejectedValueOnce(new Error('write failed'));
+    expect(await useRitualStore.getState().deleteRitual('b')).toBe(false);
+    expect(sent()).toEqual([]);
+  });
+
+  it('reports a postpone once the new order saved, and nothing when nothing moved or the write failed', async () => {
+    expect(await useRitualStore.getState().postponeRitual('a')).toBe(true);
+    expect(sent()).toEqual([['ritual_postponed', { window: 'morning', tier: 'must' }]]);
+
+    trackUsage.mockClear();
+    useRitualStore.setState({ rituals: { morning: [ritual('a', 'must'), ritual('c', 'should')], afternoon: [], evening: [] } });
+    expect(await useRitualStore.getState().postponeRitual('a')).toBe(true);
+    expect(sent()).toEqual([]);
+
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    useRitualStore.setState({ rituals: { morning: [ritual('a', 'must'), ritual('b', 'must')], afternoon: [], evening: [] } });
+    batchCommit.mockRejectedValueOnce(new Error('offline'));
+    expect(await useRitualStore.getState().postponeRitual('a')).toBe(false);
+    expect(sent()).toEqual([]);
   });
 });

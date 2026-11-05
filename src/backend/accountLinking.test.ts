@@ -10,6 +10,8 @@ const { linkAccount, appleCredential, googleCredential, sbLinkApple, sbLinkGoogl
   sbLinkApple: vi.fn(),
   sbLinkGoogle: vi.fn(),
 }));
+const track = vi.hoisted(() => vi.fn());
+vi.mock('../analytics/analytics', () => ({ track }));
 
 vi.mock('../firebase/accountLinking', () => ({ linkAccount, appleCredential, googleCredential }));
 vi.mock('../supabase/accountLinking', () => ({ linkApple: sbLinkApple, linkGoogle: sbLinkGoogle }));
@@ -22,6 +24,7 @@ beforeEach(() => {
   googleCredential.mockClear();
   sbLinkApple.mockReset();
   sbLinkGoogle.mockReset();
+  track.mockReset();
 });
 
 describe('linkApple facade', () => {
@@ -77,5 +80,28 @@ describe('linkGoogle facade', () => {
     expect(sbLinkGoogle).toHaveBeenCalledWith('gtok');
     expect(linkAccount).not.toHaveBeenCalled();
     expect(outcome).toEqual({ status: 'linked', uid: 'anon-preserved' });
+  });
+});
+
+describe('account_linked usage event (goodparts-1fnw)', () => {
+  it('reports the provider of a link that landed, restored accounts included, and nothing else', async () => {
+    vi.stubEnv('EXPO_PUBLIC_USE_SUPABASE', '');
+    linkAccount.mockResolvedValueOnce({ status: 'linked', uid: 'anon' });
+    linkAccount.mockResolvedValueOnce({ status: 'switched', uid: 'existing' });
+    const { linkApple, linkGoogle } = await import('./accountLinking');
+    await linkApple('tok', 'raw');
+    await linkGoogle('tok');
+    expect(track.mock.calls).toEqual([
+      ['account_linked', { provider: 'apple' }],
+      ['account_linked', { provider: 'google' }],
+    ]);
+  });
+
+  it('reports nothing for a link that failed', async () => {
+    vi.stubEnv('EXPO_PUBLIC_USE_SUPABASE', '');
+    linkAccount.mockRejectedValue(new Error('credential already in use'));
+    const { linkApple } = await import('./accountLinking');
+    await expect(linkApple('tok', 'raw')).rejects.toThrow();
+    expect(track).not.toHaveBeenCalled();
   });
 });

@@ -3,6 +3,9 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { Alert } from 'react-native';
 import { AddRitualSheet } from './AddRitualSheet';
 
+const track = vi.hoisted(() => vi.fn());
+vi.mock('../analytics/analytics', () => ({ track }));
+
 const ritual = {
   id: 'r1',
   n: 'Morning stretch',
@@ -13,6 +16,15 @@ const ritual = {
 };
 
 describe('AddRitualSheet', () => {
+  // Today and onboarding each open their own editor, so the sheet counts itself (Copilot on #1390).
+  it('reports the editor when it opens, and nothing while it is closed (goodparts-1fnw)', () => {
+    track.mockClear();
+    const { rerender } = render(<AddRitualSheet visible={false} onClose={() => {}} onSave={vi.fn()} />);
+    expect(track).not.toHaveBeenCalled();
+    rerender(<AddRitualSheet visible onClose={() => {}} onSave={vi.fn()} />);
+    expect(track.mock.calls).toEqual([['screen_viewed', { screen: 'editor' }]]);
+  });
+
   it('starts blank and keeps unsupported schedule settings out of the form', () => {
     render(<AddRitualSheet visible onClose={() => {}} onSave={vi.fn()} />);
 

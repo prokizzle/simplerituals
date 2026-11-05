@@ -1,11 +1,13 @@
 import { act, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-const { alert, reportDeletionFailure, runAccountDeletion } = vi.hoisted(() => ({
+const { alert, reportDeletionFailure, runAccountDeletion, track } = vi.hoisted(() => ({
   alert: vi.fn(),
   reportDeletionFailure: vi.fn(),
   runAccountDeletion: vi.fn(),
+  track: vi.fn(),
 }));
+vi.mock('../../analytics/analytics', () => ({ track }));
 
 const mocks = vi.hoisted(() => ({
   deleteAllUserData: vi.fn(),
@@ -87,6 +89,22 @@ describe('useDeleteData', () => {
 
     expect(runAccountDeletion).toHaveBeenCalledOnce();
     await act(async () => finishDeletion());
+  });
+
+  it('reports a finished deletion, and nothing for one that failed (goodparts-1fnw)', async () => {
+    mocks.provider = 'apple';
+    runAccountDeletion.mockResolvedValueOnce(undefined);
+    const { result } = renderHook(useDeleteData);
+    act(() => { result.current.confirmDelete(); });
+    act(() => { confirmDestructive(); });
+    await vi.waitFor(() => expect(track.mock.calls).toEqual([['account_deleted']]));
+
+    track.mockClear();
+    runAccountDeletion.mockRejectedValueOnce(new Error('offline'));
+    act(() => { result.current.confirmDelete(); });
+    act(() => { confirmDestructive(); });
+    await vi.waitFor(() => expect(reportDeletionFailure).toHaveBeenCalled());
+    expect(track).not.toHaveBeenCalled();
   });
 
   it('reports a handled deletion failure with the failing step', async () => {

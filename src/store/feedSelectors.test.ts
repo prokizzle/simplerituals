@@ -15,6 +15,7 @@ const baseState = {
   activePackId: 'slow',
   completionSyncError: null,
   isSwitching: false,
+  addsInFlight: 0,
   completionsDay: null,
   error: null,
   initialize: async () => {},
