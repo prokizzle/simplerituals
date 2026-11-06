@@ -76,13 +76,13 @@ Status surfaces declare `accessibilityLiveRegion="polite"`.
           accessibilityState={{}}
         />
 
-// src/components/CalendarGrid.tsx — identifying data + status in one label
+// src/components/CalendarGrid.tsx — the day and its status in words, in one label (goodparts-2wl)
             <Touchable
               key={i}
               style={[/* … */]}
               onPress={() => onSelect(d)}
               accessibilityRole="button"
-              accessibilityLabel={`${year}-${String(month + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}: ${st}`}
+              accessibilityLabel={spokenDayLabel(year, month, d, st)}
               accessibilityState={{ selected: isSel }}
             >
 
@@ -90,17 +90,25 @@ Status surfaces declare `accessibilityLiveRegion="polite"`.
   it('calls onSelect with the pressed day', () => {
     const onSelect = vi.fn();
     renderGrid(onSelect);
-    fireEvent.click(screen.getByRole('button', { name: '2026-07-22: kept' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Wednesday 22 July, kept' }));
     expect(onSelect).toHaveBeenCalledWith(22);
   });
 
   it('exposes kept, missed, today, and future statuses', () => {
     renderGrid();
-    expect(screen.getByRole('button', { name: /22: kept/ })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /23: missed/ })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /24: today/ })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /25: future/ })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Wednesday 22 July, kept' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Thursday 23 July, missed' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Friday 24 July, today' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Saturday 25 July, not yet' })).toBeInTheDocument();
   });
+
+// src/components/FeatureRow.tsx — a decorative glyph is hidden; a meaningful one reads its meaning
+      <Text style={styles.featureIcon} aria-hidden>{icon}</Text>
+// src/components/onboarding/DoneScreen.tsx
+      <Text style={styles.mark} accessibilityLabel={TIERS[ritual.tier].label}>{TIERS[ritual.tier].mark}</Text>
+
+// src/components/settings/Row.tsx — a switch row is one stop: the switch carries the title
+      <Text style={/* … */} aria-hidden={toggle !== undefined || undefined}>{title}</Text>
 
 // src/components/StartupErrorView.tsx — a status surface announces itself
     <View style={styles.root} accessibilityLiveRegion="polite">

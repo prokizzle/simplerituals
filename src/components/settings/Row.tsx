@@ -41,7 +41,9 @@ export function Row({ icon, title, detail, toggle, badge, isLast, disabled, onTo
       <View style={styles.rowIcon}>
         <Feather name={icon} size={15} color={Colors.accent} accessibilityElementsHidden importantForAccessibility="no" />
       </View>
-      <Text style={[Typography.body, { color: '#1A1A1A', flex: 1 }]}>{title}</Text>
+      {/* A switch row is one screen-reader stop: the switch is named after the title, so the title
+          itself is hidden rather than read a second time (goodparts-2wl). */}
+      <Text style={[Typography.body, { color: '#1A1A1A', flex: 1 }]} aria-hidden={toggle !== undefined || undefined}>{title}</Text>
       {badge && <View style={styles.rowBadge}><Text style={styles.rowBadgeText}>{badge}</Text></View>}
       {toggle !== undefined ? (
         <Touchable

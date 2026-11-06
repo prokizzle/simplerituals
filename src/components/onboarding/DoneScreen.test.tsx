@@ -14,6 +14,11 @@ describe('DoneScreen', () => {
     expect(screen.getByRole('heading', { name: /Slow Morning is ready/ })).toBeInTheDocument();
   });
 
+  it('reads each tier mark as its tier name, not the glyph (goodparts-2wl)', () => {
+    render(<DoneScreen preview={{ sourceName: 'your own list', window: 'evening', rituals: [{ n: 'Read one page', sub: '', t: '21:00', tier: 'should' }] }} />);
+    expect(screen.getByText('◐')).toHaveAttribute('aria-label', 'Should');
+  });
+
   it('reassures the user that the setup is editable', () => {
     render(<DoneScreen />);
     expect(screen.getByText('Start here. Change anything later.')).toBeInTheDocument();

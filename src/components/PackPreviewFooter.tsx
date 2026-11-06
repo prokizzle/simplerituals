@@ -22,7 +22,9 @@ export function PackPreviewFooter({
     <View style={styles.footer}>
       {isCurrent ? (
         <View style={[styles.currentCta, { backgroundColor: accent + '12', borderColor: accent + '33' }]}>
-          <Text style={[styles.currentCtaText, { color: accent }]}>✓ This is your current set</Text>
+          <Text style={[styles.currentCtaText, { color: accent }]} accessibilityLabel="This is your current set">
+            <Text aria-hidden>✓ </Text>This is your current set
+          </Text>
         </View>
       ) : (
         <>

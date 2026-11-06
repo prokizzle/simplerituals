@@ -1,5 +1,22 @@
 # Changelog
 
+## 2026-11-06 — Screen readers hear words, not ISO dates and glyphs (goodparts-2wl)
+
+- Calendar days read "Tuesday 28 October, kept" instead of "2026-10-28: unknown". Each status
+  takes the calendar legend's word (kept, missed, today, no record), and a day still ahead reads
+  "not yet", as on the day card (`DAY_STATUS_WORDS`, `spokenDayLabel` in `dateUtils.ts`).
+- The paywall's ● and the ✓ on "This is your current set" are hidden from accessibility.
+  Onboarding's tier marks (● ◐ ○ ×) read as their tier names (Must, Should, Could, Won't),
+  since they carry meaning.
+- A settings switch row is one screen-reader stop. The visible title is hidden, and the switch,
+  already named after it, says "<title>, switch, on|off".
+- No "locked" or "needs full day" copy is added: under the shipped `FREE_FOR_ALL` policy
+  (decision 036), no window or reminder can be locked.
+- Decision 018's label table and Outcomes, the accessible-touchable pattern and the
+  accessible-interface intent describe the new labels.
+- Source only; the fingerprint does not move (iOS `4cd97e43`, 102 sources; Android `80b1354a`,
+  106 sources; the same on main).
+
 ## 2026-11-04 — Usage events beyond the purchase funnel (goodparts-1fnw)
 
 - Decision 035 has a new Outcomes entry listing the added events. In short:

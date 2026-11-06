@@ -13,7 +13,11 @@ Someone using a screen reader has to be able to complete the same daily loop as 
 - [ ] Ritual completion circles announce as checkboxes with their checked state and carry extra touch area beyond their visible size.
 - [ ] The reminders control announces as a switch with its on/off state.
 - [ ] Part-of-day, commitment-level and starter-list choices announce as radio options with their checked state.
-- [ ] Calendar days announce their date and their kept, missed or today status.
+- [ ] Calendar days announce their date in words ("Tuesday 28 October") and their status in the
+      legend's words: kept, missed, today, no record, or not yet.
+- [ ] Decorative glyphs stay silent; a mark that carries meaning, such as a ritual's priority
+      mark, is read as what it means.
+- [ ] Each settings switch row is read once, as its title, switch and on/off state.
 - [ ] Disabled actions announce that they are disabled.
 - [ ] Pressing a control visibly shrinks and tints it when motion is allowed.
 - [ ] Motion-heavy surfaces honor the OS reduce-motion setting by removing transform animation or switching instantly.
@@ -45,4 +49,6 @@ Someone using a screen reader has to be able to complete the same daily loop as 
   reduce-motion preference, so press-scale and sheet-slide motion now disappear when a person has
   asked for less motion. On 2026-10-31 (goodparts-a7s), the status announcements were made to reach
   iOS as well as Android, and onboarding step changes started moving the screen reader to the new
-  step's heading.
+  step's heading. On 2026-11-06 (goodparts-2wl), calendar days started reading in words instead of
+  ISO dates, decorative glyphs went silent, priority marks started reading as their names, and
+  settings switch rows stopped reading their title twice.

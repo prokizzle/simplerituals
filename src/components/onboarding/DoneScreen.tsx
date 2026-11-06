@@ -58,7 +58,7 @@ export function DoneScreen({ preview = DEFAULT_PREVIEW, heroRef }: DoneScreenPro
             style={[styles.ritualRow, index < count - 1 && styles.ritualDivider]}
           >
             <View style={styles.check} />
-            <Text maxFontSizeMultiplier={CHROME_MAX_FONT_SCALE} style={styles.mark}>{TIERS[ritual.tier].mark}</Text>
+            <Text maxFontSizeMultiplier={CHROME_MAX_FONT_SCALE} style={styles.mark} accessibilityLabel={TIERS[ritual.tier].label}>{TIERS[ritual.tier].mark}</Text>
             <View style={styles.ritualCopy}>
               <Text style={styles.ritualName}>{ritual.n}</Text>
               {!!ritual.sub && <Text style={styles.ritualSub}>{ritual.sub}</Text>}

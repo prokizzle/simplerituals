@@ -8,4 +8,10 @@ describe('FeatureRow', () => {
     expect(screen.getByText('●')).toBeInTheDocument();
     expect(screen.getByText('Priority support')).toBeInTheDocument();
   });
+
+  it('hides the decorative glyph from screen readers (goodparts-2wl)', () => {
+    render(<FeatureRow icon="●" text="Priority support" />);
+    expect(screen.getByText('●')).toHaveAttribute('aria-hidden', 'true');
+    expect(screen.getByText('Priority support')).not.toHaveAttribute('aria-hidden');
+  });
 });

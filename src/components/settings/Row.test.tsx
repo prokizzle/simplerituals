@@ -58,6 +58,17 @@ describe('Row', () => {
     expect(screen.queryByRole('switch', { name: 'Gentle nudges, 8:00am' })).toBeNull();
   });
 
+  it('is one stop for a screen reader: the visible title is hidden, the switch carries it (goodparts-2wl)', () => {
+    render(<Row icon="bell" title="Gentle nudges" toggle={false} onToggle={() => {}} />);
+    expect(screen.getByText('Gentle nudges')).toHaveAttribute('aria-hidden', 'true');
+    expect(screen.getByRole('switch', { name: 'Gentle nudges' })).toBeInTheDocument();
+  });
+
+  it('keeps the title readable on a row with no switch', () => {
+    render(<Row icon="lock" title="Privacy policy" />);
+    expect(screen.getByText('Privacy policy')).not.toHaveAttribute('aria-hidden');
+  });
+
   it('announces the switch state', () => {
     const { unmount } = render(<Row icon="bell" title="Nudges" toggle onToggle={() => {}} />);
     expect(screen.getByRole('switch', { name: 'Nudges' })).toHaveAttribute('aria-checked', 'true');

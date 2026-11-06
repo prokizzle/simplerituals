@@ -49,18 +49,31 @@ describe('CalendarGrid', () => {
 
   it('exposes today through its accessible status label', () => {
     renderGrid();
-    expect(screen.getByRole('button', { name: '2026-07-24: today' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Friday 24 July, today' })).toBeInTheDocument();
   });
 
   it('exposes completion status for a selected cell', () => {
     renderGrid();
-    expect(screen.getByRole('button', { name: '2026-07-23: missed' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Thursday 23 July, missed' })).toBeInTheDocument();
+  });
+
+  it('speaks each day as weekday, day and month with its status in words (goodparts-2wl)', () => {
+    render(
+      <CalendarGrid year={2026} month={6} cells={[21, 22, 23, 24, 25]} selected={{ y: 2026, m: 6, d: 24 }} onSelect={vi.fn()} completionData={{ '2026-07-22': 'kept', '2026-07-23': 'missed' }} />,
+    );
+    expect(screen.getAllByRole('button').map((b) => b.getAttribute('aria-label'))).toEqual([
+      'Tuesday 21 July, no record',
+      'Wednesday 22 July, kept',
+      'Thursday 23 July, missed',
+      'Friday 24 July, today',
+      'Saturday 25 July, not yet',
+    ]);
   });
 
   it('calls onSelect with the pressed day', () => {
     const onSelect = vi.fn();
     renderGrid(onSelect);
-    fireEvent.click(screen.getByRole('button', { name: '2026-07-22: kept' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Wednesday 22 July, kept' }));
     expect(onSelect).toHaveBeenCalledWith(22);
   });
 
@@ -100,7 +113,7 @@ describe('CalendarGrid', () => {
     for (const props of cellProps()) {
       expect(props.hitSlop).toEqual({ top: 0, bottom: 0, left: layout.slop, right: layout.slop });
     }
-    const row = screen.getByRole('button', { name: '2026-07-22: kept' }).parentElement as HTMLElement;
+    const row = screen.getByRole('button', { name: 'Wednesday 22 July, kept' }).parentElement as HTMLElement;
     expect(Number.parseFloat(row.style.paddingLeft)).toBeCloseTo(layout.rowPadding);
     expect(Number.parseFloat(row.style.paddingRight)).toBeCloseTo(layout.rowPadding);
   });
@@ -116,7 +129,7 @@ describe('CalendarGrid', () => {
       .filter((props) => props.accessibilityRole === 'button')
       .map((props) => StyleSheet.flatten(props.style) as { borderWidth: number; borderColor: string });
     expect(new Set(styles.map((style) => style.borderWidth)).size).toBe(1);
-    const today = screen.getByRole('button', { name: '2026-07-24: today' });
+    const today = screen.getByRole('button', { name: 'Friday 24 July, today' });
     expect(today).toHaveStyle({ borderColor: Colors.accent });
     expect(styles.filter((style) => style.borderColor === Colors.transparent)).toHaveLength(3);
   });
@@ -128,7 +141,7 @@ describe('CalendarGrid', () => {
     render(
       <CalendarGrid year={2026} month={6} cells={cells} selected={{ y: 2026, m: 6, d: 1 }} onSelect={vi.fn()} />,
     );
-    const first = screen.getByRole('button', { name: /07-01/ });
+    const first = screen.getByRole('button', { name: /^Wednesday 1 July,/ });
     const rows = (first.parentElement as HTMLElement).parentElement as HTMLElement;
     expect(rows.children).toHaveLength(5);
     for (const row of Array.from(rows.children)) {
@@ -138,9 +151,9 @@ describe('CalendarGrid', () => {
 
   it('exposes kept, missed, today, and future statuses', () => {
     renderGrid();
-    expect(screen.getByRole('button', { name: /22: kept/ })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /23: missed/ })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /24: today/ })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /25: future/ })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Wednesday 22 July, kept' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Thursday 23 July, missed' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Friday 24 July, today' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Saturday 25 July, not yet' })).toBeInTheDocument();
   });
 });

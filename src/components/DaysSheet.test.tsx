@@ -20,7 +20,7 @@ describe('DaysSheet', () => {
     render(<DaysSheet visible onClose={vi.fn()} />);
 
     expect(screen.getByText('July 2026')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: '2026-07-24: today' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Friday 24 July, today' })).toBeInTheDocument();
     expect(screen.getByText('Today, in motion.')).toBeInTheDocument();
   });
 
@@ -37,7 +37,7 @@ describe('DaysSheet', () => {
   it('updates the detail when a day is selected', () => {
     render(<DaysSheet visible onClose={vi.fn()} />);
 
-    fireEvent.click(screen.getByRole('button', { name: '2026-07-23: kept' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Thursday 23 July, kept' }));
 
     expect(screen.getByText('Kept.')).toBeInTheDocument();
   });

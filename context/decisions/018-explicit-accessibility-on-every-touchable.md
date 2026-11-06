@@ -18,12 +18,12 @@ and an `accessibilityState` mirroring selected / checked / disabled.
 |---|---|---|---|
 | `CheckView` | `checkbox` | the ritual name, supplied by the caller (required prop) | `{ checked }` |
 | `TabBar` tab | `tab` | `` `${tab.label} tab` `` | `{ selected: active }` |
-| `settings/Row` toggle | `switch` | `title` | `{ checked: toggle }` |
+| `settings/Row` toggle | `switch` | `title` (the visible title is `aria-hidden`, so the row is one stop) | `{ checked: toggle }` |
 | `settings/Row` link | `button` | `title`, plus `detail` when the row renders it | — |
 | `RitualEditorFields` window / tier | `radio` inside `radiogroup` | `` `${TIMES[window].label} window` ``, `` `${config.label} priority` `` | `{ checked: selected }` |
 | `PackScreen` custom row | `radio` | `` `Edit ${customRitualName}` `` / `'Create one personal ritual'` | `{ checked }` + `aria-checked` |
 | `PackScreen` pack rows | `radio` | `` `${p.name}, ${p.count} rituals` `` | `{ checked }` + `aria-checked` |
-| `CalendarGrid` cell | `button` | `` `${y}-${mm}-${dd}: ${st}` `` | `{ selected: isSel }` |
+| `CalendarGrid` cell | `button` | `spokenDayLabel(y, m, d, st)`, e.g. `'Tuesday 28 October, kept'` | `{ selected: isSel }` |
 | `TopBar` buttons | `button` | `'Open settings'` / `'Open calendar'` / `` `${seg} segment` `` / `'Add new ritual'` | `{ selected: active }` on segments |
 | `OnboardingFooter` CTA | `button` | `primaryLabel(...)`, the same value it renders | `{ disabled: !canContinue }` |
 | `OnboardingFooter` secondary | `button` | `'Skip reminders and open Today'` | — |
@@ -98,6 +98,13 @@ drifting.
   preference. The shared touchable skips its pressed scale when the OS asks for less motion, the
   shipped sheets fall back from `slide` to `none`, and `PackPreviewSheet` switches instantly
   instead of animating its translateY and scrim opacity.
+- 2026-11-06 (goodparts-2wl): labels speak words, not data. A calendar cell reads
+  `<Weekday> <day> <Month>, <status word>`, and `DAY_STATUS_WORDS` (`src/utils/dateUtils.ts`)
+  maps each status to the legend's word: kept, missed, today, no record, and "not yet" for a day
+  still ahead. Decorative glyphs (`FeatureRow`'s ●, the current-set ✓) are `aria-hidden`. A glyph
+  that carries meaning reads as its meaning instead: onboarding's tier marks read Must, Should,
+  Could, Won't. A `settings/Row` switch row is one stop, since its visible title is hidden and the
+  switch carries the name.
 
 ## Related
 - [Project Intent](../intent/project-intent.md)

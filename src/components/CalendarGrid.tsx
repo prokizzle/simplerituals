@@ -8,7 +8,7 @@ import {
 import { Touchable } from './Touchable';
 import { Colors } from '../design-tokens/colors';
 import { CHROME_MAX_FONT_SCALE, Typography } from '../design-tokens/typography';
-import { getDayStatus, type CompletionStatus } from '../utils/dateUtils';
+import { getDayStatus, spokenDayLabel, type CompletionStatus } from '../utils/dateUtils';
 import { HitTarget, Radius } from '../design-tokens/spacing';
 import { CALENDAR_BLEED, CALENDAR_COLUMNS, CALENDAR_GAP, calendarLayout } from './calendarLayout';
 
@@ -68,7 +68,7 @@ export function CalendarGrid({ year, month, cells, selected, onSelect, completio
                     hitSlop={hitSlop}
                     onPress={() => onSelect(d)}
                     accessibilityRole="button"
-                    accessibilityLabel={`${year}-${String(month + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}: ${st}`}
+                    accessibilityLabel={spokenDayLabel(year, month, d, st)}
                     accessibilityState={{ selected: isSel }}
                   >
                     {/* Seven fixed columns cannot widen, so the day numbers are capped (goodparts-2tz). */}

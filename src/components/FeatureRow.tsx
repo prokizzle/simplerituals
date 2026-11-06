@@ -11,7 +11,7 @@ interface FeatureRowProps {
 export function FeatureRow({ icon, text }: FeatureRowProps) {
   return (
     <View style={styles.featureRow}>
-      <Text style={styles.featureIcon}>{icon}</Text>
+      <Text style={styles.featureIcon} aria-hidden>{icon}</Text>
       <Text style={[Typography.bodyMedium, { color: '#1A1A1A' }]}>{text}</Text>
     </View>
   );

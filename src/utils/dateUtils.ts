@@ -8,6 +8,23 @@ export const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday',
 export type DayStatus = 'kept' | 'missed' | 'today' | 'future' | 'unknown';
 export type CompletionStatus = 'kept' | 'missed';
 
+/**
+ * What a screen reader says for each day status (goodparts-2wl): the calendar legend's words
+ * (Kept, Missed, Today, No record) and the day card's "Not yet." for a day still ahead.
+ */
+export const DAY_STATUS_WORDS: Readonly<Record<DayStatus, string>> = Object.freeze({
+  kept: 'kept',
+  missed: 'missed',
+  today: 'today',
+  future: 'not yet',
+  unknown: 'no record',
+});
+
+/** A calendar day as spoken: "Tuesday 28 October, kept". */
+export function spokenDayLabel(y: number, m: number, d: number, status: DayStatus): string {
+  return `${WEEKDAYS[new Date(y, m, d).getDay()]} ${d} ${MONTHS[m]}, ${DAY_STATUS_WORDS[status]}`;
+}
+
 export function formatDateId(y: number, m: number, d: number): string {
   return `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
 }
