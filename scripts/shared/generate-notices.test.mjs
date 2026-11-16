@@ -531,12 +531,12 @@ describe('the CI gate', () => {
     }
   });
 
-  it('keeps the ci job itself on the self-hosted linux pool', () => {
-    // Anchored to jobs.ci. A required check on a hosted runner blocks every merge once the org's
-    // Actions budget runs out, and `deps` declaring the same pool must not stand in for this.
+  it('runs the ci job itself on a GitHub-hosted runner', () => {
+    // Anchored to jobs.ci. The repo lives on a personal account, which has no account-level
+    // self-hosted runners: a self-hosted label here would leave this required check queued forever.
     const runsOn = ciJob.match(/^\s*runs-on:\s*(.+)$/m);
     assert.ok(runsOn, 'jobs.ci declares no runs-on');
-    assert.equal(runsOn[1].trim(), '[self-hosted, linux]', 'jobs.ci must stay on the self-hosted linux pool');
+    assert.equal(runsOn[1].trim(), 'ubuntu-latest', 'jobs.ci must run on a GitHub-hosted runner');
   });
 });
 

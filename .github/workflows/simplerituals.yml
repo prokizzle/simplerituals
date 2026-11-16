@@ -65,7 +65,7 @@ env:
 
 jobs:
   simplerituals:
-    runs-on: [self-hosted, linux]
+    runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
       contents: read
