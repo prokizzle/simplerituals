@@ -1,6 +1,6 @@
 /// <reference types="node" />
 import { describe, expect, it } from 'vitest';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import type { Breadcrumb, Event } from '@sentry/core';
 import {
@@ -709,13 +709,21 @@ describe('scrubEventSafely when nothing can be read', () => {
   });
 });
 
-describe('parity with the GoodParts scrubber (SIM-237)', () => {
-  // No shared package in this monorepo, so Simple Rituals keeps its own copy of the GoodParts
+// The GoodParts app lives in its own repo now. Point GOODPARTS_DIR at a checkout of it, or keep
+// one beside this repo as ../goodparts, to run the parity check; without one it is skipped.
+const GOODPARTS_DIR = process.env.GOODPARTS_DIR ?? path.join(__dirname, '../../../goodparts');
+const APP_POLICY = path.join(GOODPARTS_DIR, 'src/services/sentryScrubPolicy.ts');
+const APP_SCRUBBER = path.join(GOODPARTS_DIR, 'src/services/sentryScrub.ts');
+const HAS_GOODPARTS = existsSync(APP_POLICY) && existsSync(APP_SCRUBBER);
+if (!HAS_GOODPARTS) {
+  console.warn(`Skipping the GoodParts scrubber parity check: no GoodParts checkout at ${GOODPARTS_DIR}.`);
+}
+
+describe.skipIf(!HAS_GOODPARTS)('parity with the GoodParts scrubber (SIM-237)', () => {
+  // No shared package between the repos, so Simple Rituals keeps its own copy of the GoodParts
   // scrubber. The denylists and the code must not drift: a key GoodParts filters, Simple Rituals
   // must too, and a fix to the patterns lands in all copies.
-  const APP_POLICY = path.join(__dirname, '../../../goodparts/src/services/sentryScrubPolicy.ts');
   const SR_POLICY = path.join(__dirname, 'sentryScrubPolicy.ts');
-  const APP_SCRUBBER = path.join(__dirname, '../../../goodparts/src/services/sentryScrub.ts');
   const SR_SCRUBBER = path.join(__dirname, 'sentryScrub.ts');
 
   function listAfter(source: string, marker: string): string[] {
