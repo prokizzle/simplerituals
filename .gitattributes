@@ -1,0 +1,14 @@
+# Changelogs are append-at-top logs that almost every PR edits, so two open PRs
+# nearly always collide on the same first lines. `union` keeps both sides' lines
+# instead of stopping with a conflict, and a local `git rebase` or `git merge`
+# resolves the collision on its own.
+#
+# Limits worth knowing:
+# - GitHub's mergeability check ignores merge drivers, so a PR can still show
+#   as conflicted. Rebase locally and git settles it.
+# - The two entries can land in either order, and a blank separator line can
+#   occasionally go missing. Glance at the top of the file after a rebase.
+# - jj does not read this file.
+# - Use `union` only for append-only logs. On code it silently keeps both
+#   versions of a changed line.
+**/context/evolution/changelog.md merge=union

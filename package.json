@@ -55,7 +55,7 @@
     "test:coverage": "vitest run --coverage",
     "test:e2e": "bash e2e/onboarding.sh",
     "test:smoke": "maestro test maestro/enabled-path-smoke.yaml",
-    "lint": "cd ../.. && tools/biome/node_modules/.bin/biome lint apps/simplerituals/src",
+    "lint": "tools/biome/node_modules/.bin/biome lint src",
     "preflight:production": "node scripts/production-preflight.mjs",
     "eas-build-pre-install": "npm run preflight:production"
   },

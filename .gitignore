@@ -48,3 +48,16 @@ yarn-error.*
 # generated native folders
 /ios
 /android
+
+# coverage output (vitest --coverage)
+coverage/
+
+# Google Play service account key (eas submit android) — never commit
+play-service-account.json
+
+# Tool scratch and machine-local state
+.superpowers/
+parallel-research/
+.jj/
+.claude/scheduled_tasks.lock
+.claude/settings.local.json

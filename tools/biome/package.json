@@ -1,0 +1,12 @@
+{
+  "name": "simplerituals-biome",
+  "private": true,
+  "description": "Biome linter, pinned apart from the app lockfile so a bump never moves the Expo fingerprint. Config lives in the root biome.json.",
+  "license": "AGPL-3.0-only",
+  "scripts": {
+    "lint": "cd ../.. && tools/biome/node_modules/.bin/biome lint"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.4"
+  }
+}
