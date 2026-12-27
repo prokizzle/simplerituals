@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { DEFAULT_IDENTITY, buildEnv, describeError, easCommand, exportOptionsPlist, parseArgs, runLocalBuild } from './eas-build-local-ios.mjs';
@@ -56,45 +56,39 @@ test('the command line reports a thrown non-Error value instead of printing unde
   assert.equal(describeError({ code: 7 }), '[object Object]');
 });
 
-test('arguments name the app, default the profile and pass the rest to eas', () => {
-  assert.deepEqual(parseArgs(['simplerituals']), {
-    app: 'simplerituals', profile: 'production', identity: DEFAULT_IDENTITY, method: 'app-store', easArgs: [],
+test('arguments default the profile and pass the rest to eas', () => {
+  assert.deepEqual(parseArgs([]), {
+    profile: 'production', identity: DEFAULT_IDENTITY, method: 'app-store', easArgs: [],
   });
   assert.deepEqual(
-    parseArgs(['becomingone', '--profile', 'production', '--identity', 'X', '--method', 'ad-hoc', '--', '--non-interactive']),
-    { app: 'becomingone', profile: 'production', identity: 'X', method: 'ad-hoc', easArgs: ['--non-interactive'] },
+    parseArgs(['--profile', 'production', '--identity', 'X', '--method', 'ad-hoc', '--', '--non-interactive']),
+    { profile: 'production', identity: 'X', method: 'ad-hoc', easArgs: ['--non-interactive'] },
   );
 });
 
-test('arguments refuse a missing app, an unknown flag and a non-store method', () => {
-  assert.throws(() => parseArgs([]), /Usage/);
-  assert.throws(() => parseArgs(['simplerituals', '--platform', 'android']), /Usage/);
-  assert.throws(() => parseArgs(['simplerituals', '--method', 'development']), /method/);
-});
-
-test('arguments refuse an app that is not a plain directory name under apps/', () => {
-  assert.throws(() => parseArgs(['../backend']), /app/);
-  assert.throws(() => parseArgs(['apps/simplerituals']), /app/);
-  assert.throws(() => parseArgs(['Simple Rituals']), /app/);
-  assert.equal(parseArgs(['shanks-awareness']).app, 'shanks-awareness');
+test('arguments refuse a positional argument, an unknown flag and a non-store method', () => {
+  assert.throws(() => parseArgs(['simplerituals']), /Usage/);
+  assert.throws(() => parseArgs(['--platform', 'android']), /Usage/);
+  assert.throws(() => parseArgs(['--profile']), /Usage/);
+  assert.throws(() => parseArgs(['--method', 'development']), /method/);
 });
 
 test('arguments refuse an identity that could break the quoted xcargs', () => {
-  assert.throws(() => parseArgs(['simplerituals', '--identity', 'A "B"']), /identity/);
-  assert.throws(() => parseArgs(['simplerituals', '--identity', 'A\nB']), /identity/);
-  assert.throws(() => parseArgs(['simplerituals', '--identity', 'A $B']), /identity/);
-  assert.throws(() => parseArgs(['simplerituals', '--identity', '']), /identity/);
-  assert.equal(parseArgs(['simplerituals', '--identity', '59F9E8EC5A24A11041D1377779ABD998B5A0891B']).identity, '59F9E8EC5A24A11041D1377779ABD998B5A0891B');
-  assert.equal(parseArgs(['simplerituals', '--identity', DEFAULT_IDENTITY]).identity, DEFAULT_IDENTITY);
+  assert.throws(() => parseArgs(['--identity', 'A "B"']), /identity/);
+  assert.throws(() => parseArgs(['--identity', 'A\nB']), /identity/);
+  assert.throws(() => parseArgs(['--identity', 'A $B']), /identity/);
+  assert.throws(() => parseArgs(['--identity', '']), /identity/);
+  assert.equal(parseArgs(['--identity', '59F9E8EC5A24A11041D1377779ABD998B5A0891B']).identity, '59F9E8EC5A24A11041D1377779ABD998B5A0891B');
+  assert.equal(parseArgs(['--identity', DEFAULT_IDENTITY]).identity, DEFAULT_IDENTITY);
 });
 
 test('the usage text says --method shapes only the export', () => {
-  assert.throws(() => parseArgs([]), /--method .*export/);
+  assert.throws(() => parseArgs(['--bogus', 'x']), /--method .*export/);
 });
 
-test('the command line prints usage and exits non-zero without an app', () => {
+test('the command line prints usage and exits non-zero on a bad argument', () => {
   const script = new URL('./eas-build-local-ios.mjs', import.meta.url).pathname;
-  const bad = spawnSync(process.execPath, [script]);
+  const bad = spawnSync(process.execPath, [script, '--bogus']);
   assert.notEqual(bad.status, 0);
   assert.match(bad.stderr.toString(), /Usage/);
 });
@@ -105,7 +99,7 @@ test('the eas command is non-interactive npx by default and EAS_CLI overrides it
   assert.deepEqual(easCommand({ EAS_CLI: 'npx --no-install eas-cli' }), { command: 'npx', prefix: ['--no-install', 'eas-cli'] });
 });
 
-test('a build runs eas in apps/<app> with the gym environment and returns its status', () => {
+test('a build runs eas at the repo root with the gym environment and returns its status', () => {
   const root = mkdtempSync(join(tmpdir(), 'eas-build-local-ios-'));
   const calls = [];
   const spawn = (command, args, options) => {
@@ -113,21 +107,21 @@ test('a build runs eas in apps/<app> with the gym environment and returns its st
     return { status: 7 };
   };
   try {
-    mkdirSync(join(root, 'apps', 'simplerituals'), { recursive: true });
-    writeFileSync(join(root, 'apps', 'simplerituals', 'eas.json'), '{}');
-    const options = parseArgs(['simplerituals', '--', '--non-interactive']);
+    writeFileSync(join(root, 'eas.json'), '{}');
+    const options = parseArgs(['--', '--non-interactive']);
     const status = runLocalBuild(options, { root, spawn, env: { PATH: '/bin', EAS_CLI: 'eas' } });
     assert.equal(status, 7);
     assert.equal(calls.length, 1);
     const [{ command, args, options: spawnOptions }] = calls;
     assert.equal(command, 'eas');
     assert.deepEqual(args, ['build', '--local', '--platform', 'ios', '--profile', 'production', '--non-interactive']);
-    assert.equal(spawnOptions.cwd, join(root, 'apps', 'simplerituals'));
+    assert.equal(spawnOptions.cwd, root);
     assert.equal(spawnOptions.stdio, 'inherit');
     assert.equal(spawnOptions.env.PATH, '/bin');
     assert.equal(spawnOptions.env.GYM_XCARGS, `CODE_SIGN_IDENTITY="${DEFAULT_IDENTITY}"`);
     assert.match(spawnOptions.env.GYM_EXPORT_OPTIONS, /export-options\.plist$/);
-    assert.throws(() => runLocalBuild(parseArgs(['roster']), { root, spawn, env: {} }), /has no eas\.json/);
+    rmSync(join(root, 'eas.json'));
+    assert.throws(() => runLocalBuild(parseArgs([]), { root, spawn, env: {} }), /has no eas\.json/);
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
@@ -136,10 +130,9 @@ test('a build runs eas in apps/<app> with the gym environment and returns its st
 test('a build whose process never started fails instead of returning a status', () => {
   const root = mkdtempSync(join(tmpdir(), 'eas-build-local-ios-'));
   try {
-    mkdirSync(join(root, 'apps', 'simplerituals'), { recursive: true });
-    writeFileSync(join(root, 'apps', 'simplerituals', 'eas.json'), '{}');
+    writeFileSync(join(root, 'eas.json'), '{}');
     const spawn = () => ({ status: null, error: new Error('spawn eas ENOENT') });
-    assert.throws(() => runLocalBuild(parseArgs(['simplerituals']), { root, spawn, env: {} }), /ENOENT/);
+    assert.throws(() => runLocalBuild(parseArgs([]), { root, spawn, env: {} }), /ENOENT/);
   } finally {
     rmSync(root, { recursive: true, force: true });
   }

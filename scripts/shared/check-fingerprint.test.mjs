@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, it } from "node:test";
@@ -113,18 +113,17 @@ describe("the CLI", () => {
   });
 });
 
-describe("scripts/fingerprint-floors.json", () => {
+describe("scripts/shared/fingerprint-floors.json", () => {
   const floors = parseFloors(readFileSync(new URL("./fingerprint-floors.json", import.meta.url), "utf8"));
 
-  it("has a floor for every app with a fingerprint runtime, on both platforms", () => {
-    assert.deepEqual(Object.keys(floors).sort(), ["becomingone", "goodparts", "roster", "shanks-awareness", "simplerituals"]);
+  it("has a floor for this app, on both platforms", () => {
+    assert.deepEqual(Object.keys(floors), ["simplerituals"]);
   });
 
-  it("puts every floor below its measurement and GoodParts' above its silent fallback", () => {
+  it("puts every floor below its measurement", () => {
     for (const [app, byPlatform] of Object.entries(floors)) {
       for (const platform of PLATFORMS) assert.ok(byPlatform[platform].floor < byPlatform[platform].measured, `${app} ${platform}`);
     }
-    assert.ok(floors.goodparts.ios.floor > 76 && floors.goodparts.android.floor > 43);
   });
 
   it("rejects a floor that is not a positive integer", () => {
@@ -135,13 +134,11 @@ describe("scripts/fingerprint-floors.json", () => {
 describe("checkApp", () => {
   const FLOORS = { app: { ios: { floor: 10 }, android: { floor: 10 } } };
 
-  /** A repo root holding apps/app with a config, and a fake runner for the probe and the CLI. */
+  /** A repo root that is the app, with a config, and a fake runner for the probe and the CLI. */
   function harness({ probe = { status: 0, stdout: JSON.stringify([NOTICES]) }, byPlatform = {} } = {}) {
     const root = mkdtempSync(join(tmpdir(), "fp6kx-root-"));
-    const appDir = join(root, "apps", "app");
-    mkdirSync(appDir, { recursive: true });
-    writeFileSync(join(appDir, "package.json"), "{}");
-    writeFileSync(join(appDir, "fingerprint.config.cjs"), "module.exports = {};");
+    writeFileSync(join(root, "package.json"), "{}");
+    writeFileSync(join(root, "fingerprint.config.cjs"), "module.exports = {};");
     const generated = [];
     const run = (_command, args) => {
       if (args[0] === "-e") return probe;
