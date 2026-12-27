@@ -150,7 +150,7 @@ git commit -m "docs(security): uid-scoping matrix and cross-app isolation findin
 
 **Verification:** ADR follows the existing shape (`Context` / `Decision` / `Rationale` / `Alternatives Considered` / `Outcomes` / `Related` / `Status`) and names the rejected alternative (vendoring + drift guard) with its reason.
 
-**Approval Gate:** Confirm the recommendation with Nick before Task 4 edits another repo. If he prefers vendoring, Task 4 becomes the drift-guard variant instead.
+**Approval Gate:** Confirm the recommendation with Nick before Task 4 edits another repo. If they prefer vendoring, Task 4 becomes the drift-guard variant instead.
 
 **Linear Sync:** Comment the ADR path on SIM-209; this is the "decision recorded" acceptance criterion.
 

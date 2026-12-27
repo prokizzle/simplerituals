@@ -13,13 +13,13 @@ error: exportArchive Provisioning profile "*[expo] com.feelingmindful.simpleritu
 From the repo root, one build at a time, never alongside an EAS cloud build:
 
 ```bash
-node scripts/eas-build-local-ios.mjs simplerituals                      # production profile
-node scripts/eas-build-local-ios.mjs simplerituals -- --non-interactive  # extra arguments go to eas build
-EAS_LOCAL_BUILD_ARTIFACT_PATH=~/Desktop/sr.ipa node scripts/eas-build-local-ios.mjs simplerituals
+node scripts/shared/eas-build-local-ios.mjs                      # production profile
+node scripts/shared/eas-build-local-ios.mjs -- --non-interactive  # extra arguments go to eas build
+EAS_LOCAL_BUILD_ARTIFACT_PATH=~/Desktop/sr.ipa node scripts/shared/eas-build-local-ios.mjs
 ```
 
-The same script serves every app under `apps/` with an `eas.json` (`becomingone`, `shanks-awareness`,
-`goodparts`, `roster`); the certificate is the team's, not the app's. It is not an npm script: an
+In the monorepo the same script served every app with an `eas.json`; each split-out app repo keeps
+its own copy under `scripts/shared/`. The certificate is the team's, not the app's. It is not an npm script: an
 app's `package.json` `scripts` field is a fingerprint input, and so is `eas.json`, which is why the
 fix lives in the environment rather than in either file.
 
@@ -40,7 +40,7 @@ with `CODE_SIGN_IDENTITY = "iPhone Distribution"`: the generic family name, not 
 `@expo/build-tools` passes the exact common name only for development (`internal`) builds.
 
 Xcode resolves the family name across every keychain in the search list. Nick's login keychain
-holds other valid distribution certificates for the same team and for his personal team
+holds other valid distribution certificates for the same team and for their personal team
 (`Apple Distribution: Example Team`, `Apple Distribution: Example Person`). Xcode
 picks one of those, the EAS profile does not list it, and signing fails. The archive step and the
 export step make this choice independently: the export reads `signingCertificate` from the
@@ -81,7 +81,7 @@ certificate with that exact common name ever lands in the login keychain, pass t
 `PREPARE_CREDENTIALS` line instead:
 
 ```bash
-node scripts/eas-build-local-ios.mjs simplerituals --identity 59F9E8EC5A24A11041D1377779ABD998B5A0891B
+node scripts/shared/eas-build-local-ios.mjs --identity 59F9E8EC5A24A11041D1377779ABD998B5A0891B
 ```
 
 ### Alternatives not taken

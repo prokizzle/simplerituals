@@ -10,9 +10,8 @@ Load these BEFORE implementing anything. They are the Context Mesh: intent (what
 decisions (which technical choice + why), patterns (how to write the code here).
 
 The leading `@` is the agent file-import prefix (the same one `CLAUDE.md` uses for
-`@AGENTS.md`), not part of the path. On disk these live under `apps/simplerituals/context/`
-(the monorepo root has its own, different `context/`) — open
-`apps/simplerituals/context/intent/project-intent.md` to read the first one directly.
+`@AGENTS.md`), not part of the path. On disk these live under `context/` at the repo root — open
+`context/intent/project-intent.md` to read the first one directly.
 - `@context/intent/project-intent.md` — **always**, first, every task.
 - `@context/intent/feature-*.md` — the feature(s) your change touches (user-facing what/why;
   contains no library names, file paths or architecture by design).
@@ -33,10 +32,13 @@ npm run test:watch          # vitest
 npm run test:coverage       # vitest run --coverage
 npm run preflight:production # node scripts/production-preflight.mjs
 ```
-CI (`.github/workflows/simplerituals.yml`) runs typecheck + lint + `test:coverage` (thresholds
-enforced; plain `npm test` skips them) on PRs touching this app (lint fails on errors, not
-warnings). It is path-filtered and **not a required check**: auto-merge does not wait for it, so
-confirm it is green before arming. Native auth/notifications/IAP
+CI (`.github/workflows/simplerituals.yml`) runs the fingerprint floor check, typecheck, the
+`scripts/shared` tests, lint and `test:coverage` (thresholds enforced; plain `npm test` skips them)
+on every PR and push to `main` except changes only under `context/` (lint fails on errors, not
+warnings). In the monorepo it was **not a required check**; confirm it is green before merging.
+The GoodParts scrubber parity test in `src/observability/sentryScrub.test.ts` runs only when a
+GoodParts checkout sits beside this repo at `../goodparts` (or `GOODPARTS_DIR` points at one);
+otherwise it skips. Native auth/notifications/IAP
 need a dev build (`eas build --profile development`) — they do NOT work in Expo Go.
 
 Builds and release checks (not npm scripts — run directly):
@@ -44,7 +46,7 @@ Builds and release checks (not npm scripts — run directly):
 eas build --profile development --platform ios   # dev client; required for native features
 eas build --profile preview --platform ios
 eas build --profile production --platform ios    # autoIncrement, EXPO_PUBLIC_USE_SUPABASE=false
-node ../../scripts/eas-build-local-ios.mjs simplerituals   # LOCAL store build; pins the EAS signing cert (decision 037, docs/ios-local-store-build.md)
+node scripts/shared/eas-build-local-ios.mjs   # LOCAL store build; pins the EAS signing cert (decision 037, docs/ios-local-store-build.md)
 
 npx expo prebuild --clean          # regenerate CNG native projects (/ios and /android are gitignored)
 npx expo-doctor@latest             # must report 0 failed checks
@@ -52,7 +54,7 @@ npx expo export --platform ios     # export compatibility gate
 npx expo export --platform android # Android export must still exit 0
 maestro test maestro/enabled-path-smoke.yaml  # single enabled-path device smoke flow
 ```
-**Local store builds** go through `scripts/eas-build-local-ios.mjs` at the repo root, never bare
+**Local store builds** go through `scripts/shared/eas-build-local-ios.mjs`, never bare
 `eas build --local`: on this Mac the bare command signs with a login-keychain certificate the EAS
 profile does not include and fails in export (decision 037; `docs/ios-local-store-build.md` has the
 mechanism, the SHA-1 fallback and the side effects). Each local production build consumes one
@@ -146,8 +148,8 @@ Follow patterns from `@context/knowledge/patterns/`.
   Cloud Functions (not deployed) read a schema this app does NOT write. **Decision:
   reminders are 100% on-device local notifications (`src/notifications/scheduler.ts`),
   not backend push.** Don't wire this app to that backend. The two server pieces this
-  app does use, `simpleRitualsAppleRevoke` and `firestore.rules`, live in the monorepo's
-  `backend/firebase/` (decision 028). The function's name and region are compiled into
+  app does use, `simpleRitualsAppleRevoke` and `firestore.rules`, lived in the monorepo's
+  `backend/firebase/` (decision 028) and moved to the `goodparts-backend` repo with it. The function's name and region are compiled into
   shipped builds.
 - **Per-day `done` derives from completions** (single source of truth). The ritual
   doc holds only the durable definition; `done` is NEVER persisted on it — it's
@@ -247,7 +249,7 @@ eas update --branch production --environment production --message "…"   # publ
 eas update:list --branch production            # what has been published to it
 eas channel:view production                    # which branch that channel points at
 npx expo-updates fingerprint:generate --platform ios   # what a build will accept
-node ../../scripts/check-fingerprint.mjs simplerituals  # both platforms, held to scripts/fingerprint-floors.json
+node scripts/shared/check-fingerprint.mjs simplerituals  # both platforms, held to scripts/shared/fingerprint-floors.json
 ```
 **Branches and channels are not the same thing**, and conflating them is how an update gets
 published somewhere no build is listening. A build is stamped with a **channel** at build time
