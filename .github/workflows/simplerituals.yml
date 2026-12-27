@@ -1,60 +1,21 @@
 name: Simple Rituals
 
-# Split out of becomingone.yml ("Meditation apps"), where it was a second job behind a union
-# path filter. There, every Simple Rituals push also started the BecomingOne and Shanks matrix
-# jobs only for them to skip themselves, and every meditation push started this job to skip.
-# Each skip still took a self-hosted runner and its queue wait. With its own filter, a Simple
-# Rituals change starts one job and a meditation change starts none here.
+# Install, typecheck, lint and test the app from the repo root.
 #
-# Its install is a plain npm ci, and it lints with the root Biome install (GOO-821). The working directory is the app, so a step
-# cannot see another app's tree unless it says so.
-#
-# Path-filtered because it is not a required check. A skipped required check never reports
-# and blocks the merge; a skipped optional one costs nothing. If this is ever made required,
-# drop the filter first (see the header of ci.yml).
+# Derived from the monorepo's simplerituals.yml when the app moved to its own repo. The Test Lab
+# detector sync check is gone: its generator, scripts/sync-test-lab-device.mjs, lives in
+# goodparts-backend now. The GoodParts scrubber parity test skips itself here, because no GoodParts
+# checkout sits beside this one on the runner.
 on:
   pull_request:
-    paths:
-      - "apps/simplerituals/**"
+    paths-ignore:
       # The Context Mesh folder is documentation; nothing this workflow runs reads it.
-      - "!apps/simplerituals/context/**"
-      # Lint reads the root Biome config and the pinned binary (GOO-821).
-      - "biome.json"
-      - "tools/biome/**"
-      # biome.json sets vcs.useIgnoreFile, so the root .gitignore decides what gets linted (GOO-886).
-      - ".gitignore"
-      # The Sentry scrubber parity test reads the GoodParts copy.
-      - "apps/goodparts/src/services/sentryScrub.ts"
-      - "apps/goodparts/src/services/sentryScrubPolicy.ts"
-      # The Test Lab detector sync check reads its authority and both copies (GOO-1112).
-      - "packages/test-lab-device/**"
-      - "scripts/sync-test-lab-device.mjs"
-      - "scripts/check-fingerprint.mjs"
-      - "scripts/fingerprint-floors.json"
-      - "apps/goodparts/src/services/testLabDevice.ts"
-      - ".github/workflows/simplerituals.yml"
+      - "context/**"
   push:
     branches:
       - main
-    paths:
-      - "apps/simplerituals/**"
-      # The Context Mesh folder is documentation; nothing this workflow runs reads it.
-      - "!apps/simplerituals/context/**"
-      # Lint reads the root Biome config and the pinned binary (GOO-821).
-      - "biome.json"
-      - "tools/biome/**"
-      # biome.json sets vcs.useIgnoreFile, so the root .gitignore decides what gets linted (GOO-886).
-      - ".gitignore"
-      # The Sentry scrubber parity test reads the GoodParts copy.
-      - "apps/goodparts/src/services/sentryScrub.ts"
-      - "apps/goodparts/src/services/sentryScrubPolicy.ts"
-      # The Test Lab detector sync check reads its authority and both copies (GOO-1112).
-      - "packages/test-lab-device/**"
-      - "scripts/sync-test-lab-device.mjs"
-      - "scripts/check-fingerprint.mjs"
-      - "scripts/fingerprint-floors.json"
-      - "apps/goodparts/src/services/testLabDevice.ts"
-      - ".github/workflows/simplerituals.yml"
+    paths-ignore:
+      - "context/**"
 
 concurrency:
   group: simplerituals-ci-${{ github.event.pull_request.number || github.ref }}
@@ -69,9 +30,6 @@ jobs:
     timeout-minutes: 20
     permissions:
       contents: read
-    defaults:
-      run:
-        working-directory: apps/simplerituals
 
     steps:
       - name: Checkout
@@ -87,22 +45,20 @@ jobs:
         run: npm ci
 
       # goodparts-6kx: hold each platform's fingerprint to its floor in
-      # scripts/fingerprint-floors.json. This app has no fingerprint.config.cjs, so the floor is
-      # the whole check: it catches a tree that installed incompletely.
+      # scripts/shared/fingerprint-floors.json. This app has no fingerprint.config.cjs, so the floor
+      # is the whole check: it catches a tree that installed incompletely.
       - name: Fingerprint sources are complete
-        working-directory: .
-        run: node scripts/check-fingerprint.mjs simplerituals
+        run: node scripts/shared/check-fingerprint.mjs simplerituals
 
       - name: Typecheck
         run: npm run typecheck
 
-      # GOO-1112, decision 005: this app's Test Lab detector is a generated copy.
-      - name: Check generated Test Lab detector
-        run: node ../../scripts/sync-test-lab-device.mjs --check
+      - name: Test the build scripts
+        run: node --test scripts/shared/check-fingerprint.test.mjs scripts/shared/eas-build-local-ios.test.mjs
 
       # Biome replaced ESLint (GOO-821). The binary is pinned in tools/biome, in a lockfile of
       # its own, so a Biome bump never moves this app's fingerprint. `npm run lint` runs it
-      # from the repo root against the root biome.json.
+      # against the root biome.json.
       - name: Install Biome
         working-directory: tools/biome
         run: npm ci
