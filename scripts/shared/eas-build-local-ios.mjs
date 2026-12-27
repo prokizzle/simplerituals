@@ -29,7 +29,10 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-/** The common name EAS prints at PREPARE_CREDENTIALS for your signing team. */
+/**
+ * A placeholder for the common name EAS prints at PREPARE_CREDENTIALS. Set IOS_SIGNING_IDENTITY
+ * or pass --identity with your own certificate's common name or SHA-1.
+ */
 export const DEFAULT_IDENTITY = 'iPhone Distribution: Example Team (ABCDE12345)';
 /** Export methods a distribution certificate signs for; a development build does not need this. */
 export const STORE_METHODS = ['app-store', 'ad-hoc'];
@@ -76,7 +79,7 @@ export function buildEnv(base, { identity, plistPath }) {
 }
 
 export function parseArgs(rest) {
-  const options = { profile: 'production', identity: DEFAULT_IDENTITY, method: 'app-store', easArgs: [] };
+  const options = { profile: 'production', identity: process.env.IOS_SIGNING_IDENTITY || DEFAULT_IDENTITY, method: 'app-store', easArgs: [] };
   for (let i = 0; i < rest.length; i += 1) {
     const arg = rest[i];
     if (arg === '--') {
