@@ -31,7 +31,7 @@ configuration therefore lives in `app.json`: the `plugins` array (`expo-font`,
 `expo-splash-screen`, `expo-web-browser`, `expo-apple-authentication`,
 `expo-notifications`, `@sentry/react-native`, `expo-status-bar`), the `ios` block
 (`supportsTablet: false`, `usesAppleSignIn: true`, bundle id
-`com.feelingmindful.simplerituals`), the `android` block, and `extra`.
+`ch.prokes.simplerituals`), the `android` block, and `extra`.
 
 Builds go through three EAS profiles in `eas.json`. `development`
 (`developmentClient: true`) and `preview` are both `distribution: "internal"` and

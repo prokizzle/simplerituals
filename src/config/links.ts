@@ -15,7 +15,7 @@ export const APP_VERSION = Constants.expoConfig?.version ?? '';
 export const LINKS = {
   privacy: extra.legal?.privacyUrl ?? '',
   terms: extra.legal?.termsUrl ?? '',
-  support: `mailto:${extra.supportEmail ?? 'support@feelingmindful.com'}?subject=${encodeURIComponent('Simple Rituals support')}`,
+  support: `mailto:${extra.supportEmail ?? 'nick@prokes.ch'}?subject=${encodeURIComponent('Simple Rituals support')}`,
 };
 
 export async function openExternal(url: string, missingMessage: string): Promise<void> {

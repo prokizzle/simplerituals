@@ -3,7 +3,7 @@
 ## Context
 Since 2026-11-04 store binaries are built on Nick's Mac with `eas build --local`; EAS cloud builds
 are an exception. The first two local production builds of Simple Rituals 1.0.5 failed in export:
-`Provisioning profile "*[expo] com.feelingmindful.simplerituals AppStore …" doesn't include signing
+`Provisioning profile "*[expo] ch.prokes.simplerituals AppStore …" doesn't include signing
 certificate "Apple Distribution: Example Team (ABCDE12345)"`. 1.0.5 went out as a cloud
 build (444b98fd) under that exception. goodparts-5ftl asked for a fix that does not change keychain
 search lists or certificates.

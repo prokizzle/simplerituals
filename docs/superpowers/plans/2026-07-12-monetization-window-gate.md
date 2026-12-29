@@ -36,7 +36,7 @@
 ## Store config (out of band)
 
 - App = **Free** in App Store Connect.
-- One **non-consumable** IAP (e.g. `com.feelingmindful.simplerituals.pro`, ~$4.99) attached to the existing **`Simple Rituals Pro`** entitlement as the single package in the current RevenueCat offering.
+- One **non-consumable** IAP (e.g. `ch.prokes.simplerituals.pro`, ~$4.99) attached to the existing **`Simple Rituals Pro`** entitlement as the single package in the current RevenueCat offering.
 - `EXPO_PUBLIC_RC_IOS_KEY` set in EAS env (RevenueCat self-disables without it — with RC off, everything must fall back to free/unlocked-morning gracefully; the paywall affordance hides).
 
 ## Testables at build

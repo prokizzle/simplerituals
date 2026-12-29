@@ -35,7 +35,7 @@ In the provider: `catch` → log → clear to `null` with a comment stating why 
 
 ```typescript
 // src/revenuecat/lifetimeProduct.ts
-export const LIFETIME_PRODUCT_ID = 'com.feelingmindful.simplerituals.pro.lifetime';
+export const LIFETIME_PRODUCT_ID = 'ch.prokes.simplerituals.pro.lifetime';
 export const LIFETIME_PRODUCT_CATEGORY =
   'NON_SUBSCRIPTION' as PRODUCT_CATEGORY;
 

@@ -5,7 +5,7 @@ EAS cloud builds for emergencies, and the first two local store builds of Simple
 died in export with:
 
 ```
-error: exportArchive Provisioning profile "*[expo] com.feelingmindful.simplerituals AppStore …" doesn't include signing certificate "Apple Distribution: Example Team (ABCDE12345)".
+error: exportArchive Provisioning profile "*[expo] ch.prokes.simplerituals AppStore …" doesn't include signing certificate "Apple Distribution: Example Team (ABCDE12345)".
 ```
 
 ## The command
@@ -111,7 +111,7 @@ On the resulting `.ipa`:
 - `codesign -dvv Payload/SimpleRituals.app`: `Authority=iPhone Distribution: Example Team (ABCDE12345)`,
   `TeamIdentifier=ABCDE12345`; `codesign --verify --deep --strict` passes.
 - The leaf certificate's SHA-1 is `59F9E8EC5A24A11041D1377779ABD998B5A0891B`, the same one the
-  embedded `embedded.mobileprovision` (`*[expo] com.feelingmindful.simplerituals AppStore …`,
+  embedded `embedded.mobileprovision` (`*[expo] ch.prokes.simplerituals AppStore …`,
   no `ProvisionedDevices`, `get-task-allow` false) lists.
 - `xcrun altool --validate-app -f <ipa> -t ios --apiKey … --apiIssuer …` reached App Store Connect
   and reported no signing, provisioning or entitlement error. Its two errors were about the version

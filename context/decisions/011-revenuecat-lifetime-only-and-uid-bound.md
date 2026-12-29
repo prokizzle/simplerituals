@@ -5,7 +5,7 @@ The app sells a single one-time unlock and needs entitlement state at runtime, a
 restore path, and a catalog that can change without a build. `SPEC.md` §C8 fixes the
 product shape: "Pro = non-consumable lifetime purchase; ⊥ subscription
 products/copy/actions", and I.iap names the exact identifiers — product
-`com.feelingmindful.simplerituals.pro.lifetime` with
+`ch.prokes.simplerituals.pro.lifetime` with
 `PRODUCT_CATEGORY.NON_SUBSCRIPTION`, entitlement `Simple Rituals Pro`.
 
 But the catalog is server-controlled, so a mis-scoped offering could surface a

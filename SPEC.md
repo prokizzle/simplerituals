@@ -29,7 +29,7 @@ I.auth: `src/backend/accountLinking.ts` → `linked {uid}` \| `switched {uid}`.
 I.merge: Firestore `/users/{uid}/{rituals,completions,profile}` → existing-first ritual union + completion-id union.
 I.delete: `src/backend/dataReset.ts` → verified remote data + provider credential + auth-user deletion.
 I.revoke: `simpleRitualsAppleRevoke` in `backend/firebase/functions/src/simple-rituals-apple-revoke.ts` (monorepo root) → `POST https://us-central1-<project>.cloudfunctions.net/simpleRitualsAppleRevoke`, `Authorization: Bearer <Firebase ID token>` + `{authorizationCode}`; `204`.
-I.iap: RevenueCat current offering → product `com.feelingmindful.simplerituals.pro.lifetime` + `PRODUCT_CATEGORY.NON_SUBSCRIPTION`; entitlement `Simple Rituals Pro`.
+I.iap: RevenueCat current offering → product `ch.prokes.simplerituals.pro.lifetime` + `PRODUCT_CATEGORY.NON_SUBSCRIPTION`; entitlement `Simple Rituals Pro`.
 I.state: `src/store/ritualStore.ts` → optimistic ritual/completion state + durable backend result.
 I.startup: `App.tsx` → loading \| onboarding \| feed \| recoverable error.
 I.test: `npm run typecheck`; `npm run lint`; `npm test`; `npx expo-doctor@latest`; `npx expo export --platform ios`; `npx expo export --platform android`.
@@ -58,7 +58,7 @@ V9: account deletion success → all app data deleted + auth user deleted + loca
 V10: linked-account deletion → provider reauthentication before destructive work; cancellation/failure preserves retry path.
 V11: Apple-linked deletion → fresh authorization code + Firebase ID token; endpoint verifies uid/provider, rejects replay, keeps Apple secret server-only, idempotently revokes before auth-user deletion; failure ⊥ success.
 V12: deletion failure → actionable UI; ⊥ “Data deleted”; local session remains recoverable.
-V13: paywall purchasable packages ∀ → `product.identifier === "com.feelingmindful.simplerituals.pro.lifetime"` + `product.productCategory === PRODUCT_CATEGORY.NON_SUBSCRIPTION`.
+V13: paywall purchasable packages ∀ → `product.identifier === "ch.prokes.simplerituals.pro.lifetime"` + `product.productCategory === PRODUCT_CATEGORY.NON_SUBSCRIPTION`.
 V14: non-allowlisted RevenueCat package → filtered + diagnostic; ⊥ render/purchase.
 V15: paywall/settings copy/actions ∀ → lifetime/non-consumable semantics; restore retained; manage-subscription removed.
 V16: ritual `done` ∀ → today completion doc only.
