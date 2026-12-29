@@ -142,7 +142,7 @@ proves the whole chain.
 
 ## Amendment — 2026-10-08: no account id reaches Sentry (GOO-1016)
 
-Every Feeling Mindful app shares one sign-in, so a user id on Sentry events would let one
+Every app on the shared Firebase project shares one sign-in, so a user id on Sentry events would let one
 person's reports be joined across apps. Simple Rituals never sets a Sentry user and
 `sendDefaultPii` is false; `sentryPrivacyContract.test.ts` scans every non-test `.ts`/`.tsx` under
 `src/` and `App.tsx` for `Sentry.setUser`, a scope's `setUser` or `setUser` imported from Sentry.

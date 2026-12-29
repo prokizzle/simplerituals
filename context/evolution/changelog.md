@@ -470,8 +470,8 @@
 - Apple requires apps to be built with the iOS 27 SDK from April 2027, so the pin is temporary. The
   way out is UIScene adoption: expo-build-properties `ios.enableSceneSupport` on SDK 57 (needs
   expo ≥ 57.0.23), or SDK 58. Unpin only together with that change.
-- GoodParts, BecomingOne and Shanks Awareness get the same pin at their next store build
-  (GOO-1142, BOI-49, SAT-154); pinning them now would cut OTA to their shipped builds.
+- GoodParts and BecomingOne get the same pin at their next store build
+  (GOO-1142, BOI-49); pinning them now would cut OTA to their shipped builds.
 ## 2026-10-16 — Local storage failures are reported, not swallowed (SIM-207)
 
 - The six best-effort AsyncStorage catches in `notifications/prefs.ts` and

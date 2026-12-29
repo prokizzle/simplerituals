@@ -75,7 +75,7 @@ Nothing changes in any keychain, search list or certificate. Nothing changes in 
 Both `CODE_SIGN_IDENTITY` and `signingCertificate` accept a 40-digit SHA-1 as well as a name. The
 common name is the default because it survives a certificate rotation on EAS (a renewed certificate
 keeps its common name), and because no certificate in the login keychain shares it: the login
-keychain's Feeling Mindful certificates are `Apple Distribution: …`, the EAS one is
+keychain's own distribution certificates are `Apple Distribution: …`, the EAS one is
 `iPhone Distribution: …`, and codesign treats an exact common-name match as unambiguous. If a
 certificate with that exact common name ever lands in the login keychain, pass the SHA-1 from the
 `PREPARE_CREDENTIALS` line instead:

@@ -12,7 +12,7 @@ Expo 57's prebuild emits no scene manifest and no scene delegate on its own: a b
 this app on 2026-10-31 carried zero `UIApplicationSceneManifest`. But `expo` 57.0.23 and newer ship
 `ExpoAppSceneDelegate` and `SceneEventForwarder` natively, and `expo-build-properties` 57.0.22 adds
 `ios.enableSceneSupport`, which turns them on. SDK 58's template generates `SceneDelegate.swift`
-itself; BecomingOne and Shanks take that path (decision 022, SAT-154). Simple Rituals stays on the
+itself; BecomingOne takes that path (decision 022). Simple Rituals stays on the
 Expo 57 pins, so the property is its way.
 
 ## Decision

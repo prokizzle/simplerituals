@@ -20,7 +20,7 @@ import type { BindableSession, BindApp, BindOutcome, BindSite } from './sessionB
  * Never throws.
  */
 
-/** `<app>:bound:<session_id>`, the shape BecomingOne and Shanks use. */
+/** `<app>:bound:<session_id>`, the shape BecomingOne uses. */
 export function boundMarkerKey(app: BindApp, sessionId: string): string {
   return `${app}:bound:${sessionId}`;
 }

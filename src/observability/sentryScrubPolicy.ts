@@ -75,7 +75,7 @@ const CONTENT_KEYS: ReadonlySet<string> = new Set([
   'systemprompt',
   'body',
   'rawbody',
-  // The meditation apps (BecomingOne and Shanks Awareness, BOI-25): the moods on a reflection, the
+  // The meditation apps (BecomingOne and the previous meditation app): the moods on a reflection, the
   // intentions chosen in onboarding and a dialogue with a part. Reflections, meditation and
   // session notes and journal prompts are caught by the suffixes below.
   'mood',
