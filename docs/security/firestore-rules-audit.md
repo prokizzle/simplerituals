@@ -14,9 +14,9 @@ writable only by its owning uid, in the shared `goodparts-prod` project.
 | Ruleset | `projects/goodparts-prod/rulesets/341334ff-ca2e-4c26-bd54-e252e22d50ed` (deployed 2026-09-24, SIM-212). At this audit: `9170d047-12da-4d4d-933b-890dd1560e3d` |
 | Ruleset createTime | `2026-09-24T04:28:53.999999Z`. At this audit: `2026-06-21T08:03:30.293887Z` |
 | Release updateTime | `2026-09-24T04:28:54.252846Z`. At this audit: `2026-06-21T08:03:32.985277Z` |
-| Source of truth | `backend/firebase/firestore.rules` in the monorepo (decision 028), deployed from `1311451e`. At this audit: `feeling-mindful-backend/firestore.rules` |
+| Source of truth | `backend/firebase/firestore.rules` in the monorepo (decision 028), deployed from `1311451e`. At this audit: `firestore.rules` in the former backend repo (archived) |
 | Deployed sha256 | `2bb439801f7d0a918dc86fe7bf8e42209fe011e34d638925d0af286d03d4726c`. At this audit: `3602c673c242a61729a619d00b918bd189dd4c7b0a8f9efd9e8e44cf1dc80456` |
-| Repo sha256 | At this audit, `3602c673c242a61729a619d00b918bd189dd4c7b0a8f9efd9e8e44cf1dc80456` (`feeling-mindful-backend`). `backend/firebase/firestore.rules`: `2bb439801f7d0a918dc86fe7bf8e42209fe011e34d638925d0af286d03d4726c` |
+| Repo sha256 | At this audit, `3602c673c242a61729a619d00b918bd189dd4c7b0a8f9efd9e8e44cf1dc80456` (the former backend repo). `backend/firebase/firestore.rules`: `2bb439801f7d0a918dc86fe7bf8e42209fe011e34d638925d0af286d03d4726c` |
 | Diff verdict | **IN SYNC**. The ruleset source fetched after the 2026-09-24 deploy is identical to `backend/firebase/firestore.rules`, which adds profile owner-delete and closes the nested server-only paths. Rollback: re-release `9170d047…` (`backend/firebase/README.md`) |
 
 Fetched via the Firebase Rules REST API (`firebaserules.googleapis.com`) using
@@ -147,7 +147,7 @@ fields protected. No collection this app writes is reachable by another uid or b
 unauthenticated client.
 
 ### F2 — The guarantee is not enforced by a test (coverage gap)
-`feeling-mindful-backend/functions/src/__tests__/firestore-rules.test.ts` (run by
+`functions/src/__tests__/firestore-rules.test.ts` in the former backend repo (run by
 `npm run test:rules` in that repo's CI) covers `profile`, `rateLimits`, `insights`,
 `entries/{id}/parts|persons`, shared content, `partsKnowledgeBase` and `collectionGroup`
 — but **never** `rituals` or `completions`. The one "user-scoped documents" case uses
@@ -167,7 +167,7 @@ variable, and CI invokes `npm run test:rules` directly with no `firebase emulato
 wrapper — so the self-hosted runner never has an emulator to point at.
 
 Confirmed from the CI log of `main` run
-[`30789475476`](https://github.com/feeling-mindful/feeling-mindful-backend/actions/runs/30789475476)
+`30789475476`
 (2026-08-03), which shows both the `npm test` step and the dedicated step skipping the
 file:
 

@@ -61,7 +61,7 @@ describe('settings native actions', () => {
   });
 
   it('opens the Play listing unchanged on Android', async () => {
-    const play = 'https://play.google.com/store/apps/details?id=com.feelingmindful.simplerituals';
+    const play = 'https://play.google.com/store/apps/details?id=ch.prokes.simplerituals';
     storeUrl.mockReturnValue(play);
     const { result } = renderHook(useSettingsActions);
     await act(() => result.current.rate());

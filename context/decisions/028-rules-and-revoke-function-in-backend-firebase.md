@@ -1,7 +1,7 @@
 # Decision: The Firestore rules and the Apple revoke function live in the monorepo's backend/firebase
 
 ## Context
-Decision 027 kept `firestore.rules` and its tests in `feeling-mindful-backend`, because "the
+Decision 027 kept `firestore.rules` and its tests in the former backend repo, because "the
 test that guards them must live beside them or it will not be run when someone changes them",
 and because the rules were changed, reviewed and deployed there. Three things have changed
 since:
@@ -15,7 +15,7 @@ since:
   only on the #534 fold branch. The deployed ruleset (`9170d047`, 2026-06-21) denies it, so
   once the function is back, an Apple-linked account with a profile document would be revoked
   and partly deleted, then stop. Decision 027's pending SIM-209 Task 4 landed only as the
-  unpushed `f1fbd26` in `feeling-mindful-backend`.
+  unpushed `f1fbd26` in the former backend repo.
 
 ## Decision
 The rules and their emulator suite, and `simpleRitualsAppleRevoke` and its tests, live in the
@@ -49,10 +49,10 @@ account and a change to the rules that allow it now land in one reviewed history
 of the only copy, not the vendored copy 027 feared, so there is nothing to drift from. Keeping
 them apart had already cost this app twice: the functions were deleted from production on the
 premise that nothing in the monorepo called them, and the profile-delete fix never reached
-`feeling-mindful-backend`'s `main`.
+the former backend repo's `main`.
 
 ## Alternatives Considered
-- **Keep decision 027.** Rejected: `feeling-mindful-backend` is to be archived, its `main` has
+- **Keep decision 027.** Rejected: the former backend repo is to be archived, its `main` has
   neither the profile-delete rule nor the revoke function's check that the Apple code belongs
   to the caller, and a deploy from its full tree would recreate 23 unrelated functions.
 - **Vendor a copy here with a drift guard (027's fallback).** Rejected: after a move there is

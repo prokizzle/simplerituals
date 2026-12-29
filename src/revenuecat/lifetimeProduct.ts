@@ -1,7 +1,7 @@
 import type { PRODUCT_CATEGORY, PurchasesPackage } from 'react-native-purchases';
 import { reportHandledError } from '../utils/reportHandledError';
 
-export const LIFETIME_PRODUCT_ID = 'com.feelingmindful.simplerituals.pro.lifetime';
+export const LIFETIME_PRODUCT_ID = 'ch.prokes.simplerituals.pro.lifetime';
 export const LIFETIME_PRODUCT_CATEGORY =
   'NON_SUBSCRIPTION' as PRODUCT_CATEGORY;
 

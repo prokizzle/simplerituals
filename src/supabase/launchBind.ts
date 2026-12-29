@@ -2,7 +2,7 @@ import { accessTokenClaims } from './jwtClaims';
 import type { BindableSession, BindApp, BindOutcome, BindSite } from './sessionBind';
 
 /**
- * Ensure-bound for anonymous Simple Rituals sessions (SIM-236; port of BecomingOne's BOI-24 launchBind,
+ * Ensure-bound for anonymous Simple Rituals sessions (SIM-236; port of BecomingOne's launchBind,
  * itself GoodParts' sessionBindLaunch, #902). Called after an anonymous sign-in with the minted session, and on launch without one (it
  * then reads the live session), so a session minted before this build, or whose first bind failed,
  * still gets bound. Sign-ins bind their own permanent session; this covers only anonymous ones.
@@ -20,7 +20,7 @@ import type { BindableSession, BindApp, BindOutcome, BindSite } from './sessionB
  * Never throws.
  */
 
-/** `<app>:bound:<session_id>`, the shape BecomingOne and Shanks use. */
+/** `<app>:bound:<session_id>`, the shape BecomingOne uses. */
 export function boundMarkerKey(app: BindApp, sessionId: string): string {
   return `${app}:bound:${sessionId}`;
 }

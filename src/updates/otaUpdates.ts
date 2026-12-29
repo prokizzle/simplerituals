@@ -4,7 +4,7 @@
 // it. A downloaded bundle applies on the next cold start unless the person taps
 // "Reload now" in the banner. Nothing reloads on its own.
 //
-// The check/fetch half mirrors ~/repos/feeling-mindful/goodparts. The reload
+// The check/fetch half mirrors the goodparts repo. The reload
 // half follows wafflecamp-mobile, including its hard-won lesson: reloadAsync
 // destroys the JS runtime, so anything still in flight has to settle first.
 // See ADR 025.

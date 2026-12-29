@@ -14,7 +14,7 @@ import { isSignInActive } from './signInActivity';
 
 /**
  * The session bind's production wiring: Simple Rituals to app=simplerituals (SIM-236, ADR 022 D12;
- * a port of BecomingOne's BOI-24 wiring). Rules live in sessionBind.ts and launchBind.ts; this binds
+ * a port of BecomingOne's wiring). Rules live in sessionBind.ts and launchBind.ts; this binds
  * them to supabase-js, AsyncStorage and the Sentry reporter in observability/.
  *
  * Two entry points, neither of which throws and neither of which may be called from an

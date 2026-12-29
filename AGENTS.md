@@ -143,7 +143,7 @@ Follow patterns from `@context/knowledge/patterns/`.
   RN build (Metro-resolved) and is **absent from the default `firebase/auth`
   types** → the import in `src/firebase/config.ts` carries a scoped
   `@ts-expect-error`. Don't "fix" it by removing the import.
-- **Two separate products, one Firebase project:** `~/repos/feeling-mindful-backend`
+- **Two separate products, one Firebase project:** the former backend repo (archived)
   is a different app (IFS journaling) sharing `goodparts-prod`. Its ritual-reminder
   Cloud Functions (not deployed) read a schema this app does NOT write. **Decision:
   reminders are 100% on-device local notifications (`src/notifications/scheduler.ts`),
@@ -300,7 +300,7 @@ tells you the actual mapping.
 - Never put library names, file paths, code, or architecture into a `feature-*.md` file;
   never put user-facing rationale-free "what it does" into a decision file.
 - Never persist per-day `done` on a ritual doc — it is always derived from completions.
-- Never wire this app to the `feeling-mindful-backend` ritual-reminder Cloud Functions;
+- Never wire this app to the former backend repo's ritual-reminder Cloud Functions;
   reminders are on-device only.
 - Never grow a file past 200 lines of code or put two components in one file (`sourceShape.test.ts`).
 - Never flip `EXPO_PUBLIC_USE_SUPABASE=true` for a production build — the preflight rejects it.

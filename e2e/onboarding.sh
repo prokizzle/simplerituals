@@ -27,7 +27,7 @@
 set -euo pipefail
 
 A11Y="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/lib/a11y.py"
-BUNDLE_ID="com.feelingmindful.simplerituals"
+BUNDLE_ID="ch.prokes.simplerituals"
 RITUAL_NAME="Morning walk"
 UDID=""
 APP_PATH=""

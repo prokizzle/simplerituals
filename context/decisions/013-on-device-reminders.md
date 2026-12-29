@@ -2,7 +2,7 @@
 
 ## Context
 This app shares a Firebase project with a completely different product.
-`AGENTS.md` records the trap: "`~/repos/feeling-mindful-backend` is a different app
+`AGENTS.md` records the trap: "the former backend repo (archived) is a different app
 (IFS journaling) sharing `goodparts-prod`. Its ritual-reminder Cloud Functions read a
 schema this app does NOT write." Close enough to look reusable, and wrong to connect.
 

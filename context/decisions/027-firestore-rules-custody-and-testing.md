@@ -2,11 +2,11 @@
 
 > **Superseded by** [Decision 028: The Firestore rules and the Apple revoke function live in the monorepo's backend/firebase](028-rules-and-revoke-function-in-backend-firebase.md).
 > After the fold into the monorepo, the rules and their tests moved together, for the reason
-> this decision gives, and `feeling-mindful-backend` is no longer their source of truth.
+> this decision gives, and the former backend repo is no longer their source of truth.
 
 ## Context
 `firestore.rules` does not exist in this repo. The rules that protect SimpleRituals'
-data live in `feeling-mindful-backend`, are deployed to the shared `goodparts-prod`
+data live in the former backend repo, are deployed to the shared `goodparts-prod`
 project, and govern a `users/{uid}` tree that the sibling IFS app also writes. SIM-209
 required verifying that every document this app writes is scoped to its owning uid, and
 deciding where the rules live and how they are tested — because the rules are the only
@@ -20,7 +20,7 @@ also found that the backend's existing rules suite never exercises `rituals` or
 `describe.skip` unless `FIRESTORE_EMULATOR_HOST` is set.
 
 ## Decision
-`feeling-mindful-backend` remains the single source of truth for both `firestore.rules`
+The former backend repo remains the single source of truth for both `firestore.rules`
 and its rules tests. This repo does **not** vendor a copy of the rules.
 
 1. **Custody.** The rules are changed, reviewed and deployed where they are owned. The
@@ -73,7 +73,7 @@ which revision was verified, without trusting a copy.
   and `profile/data` confirmed owner-only. See `docs/security/firestore-rules-audit.md`.
 - Pending: backend rules-suite coverage for `rituals`/`completions` and the CI-skip fix
   (SIM-209 Task 4).
-- 2026-09-23 — Task 4 landed only as `f1fbd26` in `feeling-mindful-backend`, never pushed. It
+- 2026-09-23 — Task 4 landed only as `f1fbd26` in the former backend repo, never pushed. It
   came into the monorepo's `backend/firebase/` with the rules (SIM-212); see decision 028.
 
 ## Related

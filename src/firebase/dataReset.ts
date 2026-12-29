@@ -7,7 +7,7 @@ import { db, auth } from './config';
  *
  * The first three are what this app writes. `installations` is the per-device
  * push registration (`users/{uid}/installations/{installationId}`, written and
- * fanned out by the Cloud Functions in feeling-mindful/feeling-mindful-backend) — SimpleRituals
+ * fanned out by the Cloud Functions in the former backend repo) — SimpleRituals
  * schedules its reminders locally through expo-notifications and never creates
  * one, but this app shares the goodparts-prod project, so a person who signed
  * in with the same Apple or Google identity on both apps has that document
