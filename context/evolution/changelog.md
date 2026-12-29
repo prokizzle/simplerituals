@@ -389,7 +389,7 @@
 ## 2026-10-23 — The Supabase session binds to app=simplerituals (SIM-236)
 
 - New `src/supabase/sessionBind.ts`, with `sessionBindAnswer.ts`, `sessionBindTypes.ts`,
-  `launchBind.ts`, `jwtClaims.ts` and `signInActivity.ts`: a port of BecomingOne's BOI-24 bind,
+  `launchBind.ts`, `jwtClaims.ts` and `signInActivity.ts`: a port of BecomingOne's bind,
   for `app=simplerituals` and Apple only (GOO-822). A Google link's session is left unbound, with
   a breadcrumb.
 - `ensureAuth` awaits `ensureAppSessionBound()` on the Supabase path, after
@@ -471,7 +471,7 @@
   way out is UIScene adoption: expo-build-properties `ios.enableSceneSupport` on SDK 57 (needs
   expo ≥ 57.0.23), or SDK 58. Unpin only together with that change.
 - GoodParts and BecomingOne get the same pin at their next store build
-  (GOO-1142, BOI-49); pinning them now would cut OTA to their shipped builds.
+  (GOO-1142); pinning them now would cut OTA to their shipped builds.
 ## 2026-10-16 — Local storage failures are reported, not swallowed (SIM-207)
 
 - The six best-effort AsyncStorage catches in `notifications/prefs.ts` and
@@ -690,7 +690,7 @@
   `VIBRATE` stays for the check-off haptic. `expo-notifications` gets a small icon,
   `assets/notification-icon.png` (96×96, white on transparent, cut from the adaptive
   monochrome icon) and the accent `#4A7A4E`. `allowBackup` keeps its default.
-  `extra.supportEmail` is `support@feelingmindful.com` (was a personal address), and
+  `extra.supportEmail` is the public support address, and
   `config/links.ts` falls back to the same. **Fingerprint:** iOS `b0e905c3` → `37a1a390`,
   Android `3f748e77` → `dcf36746`; only `contents/expoConfig` moved. Installed iOS builds stop
   receiving OTAs from this merge, so it ships with the next iOS store build, and any interim

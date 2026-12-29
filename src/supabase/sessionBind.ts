@@ -41,7 +41,7 @@ export type {
 
 /**
  * Binds a session that was just minted to Simple Rituals (SIM-236, ADR 022 D12; a port of
- * BecomingOne's BOI-24 sessionBind, itself GoodParts' GOO-855 one, #902). Pure: the app, the
+ * BecomingOne's sessionBind, itself GoodParts' GOO-855 one, #902). Pure: the app, the
  * Supabase client, Sentry and the sign-in predicate are injected (wiring in appSessionBind.ts), so
  * this module imports neither config.ts, auth.ts nor react-native.
  *
@@ -52,7 +52,7 @@ export type {
  *         hashed into an Apple token: Apple tokens carry a nonce claim, and bind-session refuses one
  *         without the raw value that hashes to it (D3). Google's nonce is ignored, so none is sent.
  *   Which tokens can bind (verify.ts reads the app from the token, and refuses one that names
- *   another app as app_mismatch): Apple only, aud com.feelingmindful.simplerituals. Simple Rituals
+ *   another app as app_mismatch): Apple only, aud ch.prokes.simplerituals. Simple Rituals
  *   is Apple-only for binding (GOO-822): bind-session maps no Google client to it, so a Google
  *   link's session is left unbound. A token that could only be refused is never posted: the bind
  *   is skipped with a breadcrumb.
